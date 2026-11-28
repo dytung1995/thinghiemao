@@ -184,7 +184,17 @@ main{max-width:1700px!important}header.sticky>div{max-width:1700px!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,summary,[role=button]{touch-action:manipulation}svg text{-webkit-user-select:none;user-select:none} 
 @media (any-pointer:coarse){button,select,summary,[role=button]{min-height:44px}button{white-space:normal}input[type=checkbox],input[type=radio]{width:22px;height:22px;vertical-align:middle;flex-shrink:0}input[type=range]{min-height:32px;touch-action:pan-y;cursor:pointer}input[type=range]::-webkit-slider-thumb{width:26px;height:26px}input[type=range]::-moz-range-thumb{width:26px;height:26px}input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px}label{line-height:1.5}button:active{filter:brightness(.92)}.touch-stepper{display:flex;gap:8px;align-items:center;width:100%;margin:4px 0}.touch-stepper input{flex:1;min-width:0;margin:0!important}.touch-stepper button{flex:0 0 44px;min-width:44px;height:44px;padding:0;border:1px solid #a9bfd5;border-radius:9px;background:#eaf2fc;color:#17365c;font:bold 22px Arial;box-shadow:none}.touch-stepper button:disabled{opacity:.35} .touch-stepper button:focus-visible{outline:2px solid #2563eb}}
 #drawing,#sim-canvas-2d,#es-scene,#diode-fallback,#zener-fallback,#rlc-scene,#youngSvg,#fcSvg,#frSvg,#wrCanvas,#bio3d-canvas,#chem3d-canvas,#dna-stage,#peDialog svg{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-</style></head>
+</style>  <style>
+    .home-display-controls { text-align: center; margin: 14px auto 22px; }
+    #home-fullscreen { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; border: 1px solid #bfdbfe; border-radius: 12px; padding: 0 14px; background: #eff6ff; color: #1e40af; font: 700 14px system-ui, sans-serif; }
+    #home-fullscreen:hover, #home-fullscreen[aria-pressed="true"] { background: #dbeafe; }
+    #home-fullscreen:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
+    #home-fullscreen-status { margin-top: 5px; color: #9a3412; font-size: 13px; }
+    #lab-report-universal button, #lab-report-universal input { min-height: 44px; }
+    #lab-report-universal .rs-data { overflow-x: auto; }
+    @media (max-width: 600px) { #lab-report-universal .report-standard .rs-info { grid-template-columns: 1fr; } }
+  </style>
+</head>
 <body class="min-h-screen flex flex-col">
 
   <!-- TOP PORTAL HEADER -->
@@ -274,6 +284,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,s
         </p>
       </div>
 
+      <div class="home-display-controls no-print">
+        <button id="home-fullscreen" type="button" aria-pressed="false" aria-describedby="home-fullscreen-status" onclick="toggleHomeFullscreen()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg>
+          <span>Toàn màn hình</span>
+        </button>
+        <p id="home-fullscreen-status" role="status" hidden></p>
+      </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
         <!-- PHYSICS CARD -->
         <button onclick="openSubject('physics')" class="group text-left bg-white rounded-3xl border border-slate-200 hover:border-blue-400 p-6 shadow-xs hover:shadow-lg transition-all duration-200 flex flex-col justify-between space-y-6">
@@ -2234,7 +2251,8 @@ function renderTopicsGallery() {
 
       container.innerHTML = subData.topics.map((topic) => {
         const topicTitle = portal.lang === 'vi' ? topic.topicVi : topic.topicEn;
-        const cardsHtml = galleryEntries(topic).map((exp) => {
+        const entries = galleryEntries(topic);
+        const cardsHtml = entries.map((exp) => {
           const title = portal.lang === 'vi' ? exp.titleVi : exp.titleEn;
           const desc = portal.lang === 'vi' ? exp.descVi : exp.descEn;
           if (exp.ready) {
@@ -2245,14 +2263,14 @@ function renderTopicsGallery() {
                   <div class="p-4 space-y-1.5">
                     <div class="flex items-center justify-between gap-2">
                       <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-mono-num text-[10px] font-bold">${exp.code}</span>
-                      <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">${(portal.subject==='biology'||portal.subject==='chemistry'&&exp.id.startsWith('chem3d-')||['diode','currentbalance','battery','boylemariotte','charles','internalenergy','heattransfer','calorimetry'].includes(exp.id))?'3D Tương tác':'2D Tương tác'}</span>
+                      <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">${portal.subject === 'technology' ? 'Mô phỏng tương tác' : isCatalogModel(exp) ? 'Mô hình tương tác' : 'Thí nghiệm tương tác'}</span>
                     </div>
                     <h4 class="text-sm font-extrabold text-slate-900 group-hover:text-blue-600 transition">${title}</h4>
                     <p class="text-xs text-slate-500 leading-relaxed">${desc}</p>
                   </div>
                 </div>
                 <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-600">
-                  <span>${(portal.subject==='biology'||portal.subject==='chemistry'&&exp.id.startsWith('chem3d-')||['diode','currentbalance','battery','boylemariotte','charles','internalenergy','heattransfer','calorimetry'].includes(exp.id))?'Mở mô hình 3D':'Mở thí nghiệm 2D'}</span>
+                  <span>${portal.subject === 'technology' ? 'Mở mô phỏng' : isCatalogModel(exp) ? 'Mở mô hình' : 'Mở thí nghiệm'}</span>
                   <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i>
                 </div>
               </button>
@@ -2284,7 +2302,7 @@ function renderTopicsGallery() {
           <div class="space-y-3">
             <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-              <span>${topicTitle}</span><span class="text-xs font-normal text-slate-500">· ${galleryEntries(topic).filter(e=>e.ready).length} ${portal.lang==='vi'?'nội dung':'items'}</span>
+              <span>${topicTitle}</span><span class="text-xs font-normal text-slate-500">· ${entries.filter(e=>e.ready).length} ${portal.lang==='vi'?'nội dung':'items'}</span>
             </h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               ${cardsHtml}
@@ -2494,9 +2512,36 @@ function renderTopicsGallery() {
       draw2D();
     }
 
+    function updateHomeFullscreen() {
+      const button = document.getElementById('home-fullscreen');
+      const active = Boolean(document.fullscreenElement);
+      button.setAttribute('aria-pressed', String(active));
+      button.querySelector('span').textContent = portal.lang === 'vi'
+        ? (active ? 'Thoát toàn màn hình' : 'Toàn màn hình')
+        : (active ? 'Exit full screen' : 'Full screen');
+      document.getElementById('home-fullscreen-status').hidden = true;
+    }
+
+    async function toggleHomeFullscreen() {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+        updateHomeFullscreen();
+      } catch {
+        const status = document.getElementById('home-fullscreen-status');
+        status.textContent = portal.lang === 'vi'
+          ? 'Không thể bật hoặc tắt chế độ toàn màn hình trong cửa sổ này.'
+          : 'Full screen could not be changed in this window.';
+        status.hidden = false;
+      }
+    }
+
+    document.addEventListener('fullscreenchange', updateHomeFullscreen);
+
     function toggleLanguage() {
       portal.lang = portal.lang === 'vi' ? 'en' : 'vi';
       setTextById('lang-label', portal.lang.toUpperCase());
+      updateHomeFullscreen();
       if (portal.stage === 'topics') renderTopicsGallery();
       renderAll();
     }
@@ -6086,8 +6131,12 @@ function renderTopicsGallery() {
       if (portal.activeExp === 'internalenergy') { ieRecord(); return; }
       if (portal.activeExp === 'battery') { recordBattery(); return; }
       if (portal.activeExp === 'freefall') {
+        if (ffState.lockedTimeS === null) {
+          showBanner('Thả bi và chờ đồng hồ ghi thời gian trước khi lưu lần đo.');
+          return;
+        }
         const sM = ffState.sCm / 100;
-        const tS = ffState.lockedTimeS !== null ? ffState.lockedTimeS : Math.sqrt((2 * sM) / ffState.g0);
+        const tS = ffState.lockedTimeS;
         const gVal = (2 * sM) / (tS * tS);
         ffState.trials.push({ sM, tS, t2: tS * tS, gVal });
       } else if (portal.activeExp === 'newton2') {
@@ -6265,7 +6314,10 @@ function renderTopicsGallery() {
         });
       }
       const states={freefall:ffState,newton2:n2State,concurrent:cfState,hooke:hkState,pendulum:pdState,springpendulum:spState,standingwave:swState,springsw:sswState,interference:sndState,parallel:pfState};
-      (states[portal.activeExp]?.trials||[]).forEach(t=>applyTrialMeasurementNoise(portal.activeExp,t));
+      (states[portal.activeExp]?.trials||[]).forEach(t=>{
+        t.sample = true;
+        applyTrialMeasurementNoise(portal.activeExp,t);
+      });
       renderTable();
       renderChart();
       syncReport();
@@ -6444,6 +6496,18 @@ function renderTopicsGallery() {
     }
 
     function syncReport() {
+      populateReport();
+      const entry = SUBJECT_CATALOG[portal.subject]?.topics.flatMap(galleryEntries)
+        .find(item => item.id === portal.activeExp);
+      const purpose = document.getElementById('rep-sec1-body');
+      if (entry?.descVi && purpose) purpose.textContent = 'Mục đích: ' + entry.descVi + ' ' + purpose.textContent;
+      const rows = document.getElementById('rep-tbody');
+      if (rows && !rows.querySelector('td:not([colspan])')) {
+        setTextById('rep-summary-box', 'Chưa có số liệu đo được ghi từ thí nghiệm.');
+      }
+    }
+
+    function populateReport() {
       if(portal.activeExp==='charles'){chSyncReport();return;}
       if (portal.activeExp === 'boylemariotte') { bmSyncReport(); return; }
       if (portal.activeExp === 'heattransfer') { htSyncReport(); return; }
@@ -6459,77 +6523,87 @@ function renderTopicsGallery() {
         setTextById('rep-sec1-body', 'Dụng cụ: Giá đỡ thẳng đứng có thước đo milimet, nam châm điện giữ viên bi thép, cổng quang điện, máy đo thời gian hiện số.');
         document.getElementById('rep-sec2-body').innerHTML = `Thả viên bi thép rơi không vận tốc đầu qua cổng quang đặt cách vị trí thả một đoạn s. Gia tốc rơi tự do được xác định bởi công thức <span class="font-mono-num font-bold">g = <span class="frac"><span class="num">2s</span><span class="den">t²</span></span></span>.`;
         thead.innerHTML = `<tr><th class="py-1.5 px-2 border-r text-center">Lần</th><th class="py-1.5 px-2 border-r text-right">s (m)</th><th class="py-1.5 px-2 border-r text-right">t (s)</th><th class="py-1.5 px-2 border-r text-right">t² (s²)</th><th class="py-1.5 px-2 text-right">g (m/s²)</th></tr>`;
-        tbody.innerHTML = ffState.trials.map((r, i) => `<tr><td class="py-1.5 px-2 border-r text-center">${i + 1}</td><td class="py-1.5 px-2 border-r text-right">${r.sM.toFixed(3)}</td><td class="py-1.5 px-2 border-r text-right">${r.tS.toFixed(3)}</td><td class="py-1.5 px-2 border-r text-right">${r.t2.toFixed(4)}</td><td class="py-1.5 px-2 text-right font-bold">${r.gVal.toFixed(2)}</td></tr>`).join('');
-        const avgG = ffState.trials.length ? (ffState.trials.reduce((a, b) => a + b.gVal, 0) / ffState.trials.length).toFixed(2) : '—';
+        const ffMeasurements = ffState.trials.filter(trial => !trial.sample);
+        tbody.innerHTML = ffMeasurements.map((r, i) => `<tr><td class="py-1.5 px-2 border-r text-center">${i + 1}</td><td class="py-1.5 px-2 border-r text-right">${r.sM.toFixed(3)}</td><td class="py-1.5 px-2 border-r text-right">${r.tS.toFixed(3)}</td><td class="py-1.5 px-2 border-r text-right">${r.t2.toFixed(4)}</td><td class="py-1.5 px-2 text-right font-bold">${r.gVal.toFixed(2)}</td></tr>`).join('');
+        const avgG = ffMeasurements.length ? (ffMeasurements.reduce((a, b) => a + b.gVal, 0) / ffMeasurements.length).toFixed(2) : '—';
         summary.textContent = `Gia tốc rơi tự do trung bình đo được: ḡ = ${avgG} m/s².`;
       } else if (portal.activeExp === 'newton2') {
         setTextById('rep-main-title', 'KHẢO SÁT GIA TỐC — ĐỊNH LUẬT II NEWTON');
         setTextById('rep-sec1-body', 'Dụng cụ: Bàn thí nghiệm, xe trượt trên đường ray, ròng rọc, bộ quả nặng, cảm biến gia tốc (hoặc nam châm điện, cổng quang & đồng hồ hiện số). Lực kéo F được tính theo trọng lực quả nặng treo.');
         document.getElementById('rep-sec2-body').innerHTML = `Giả thiết lực kéo F bằng trọng lực quả nặng treo: <strong>F = m<sub>treo</sub> · g</strong> (g = 9,80 m/s²). Bỏ qua quán tính quả nặng treo và ma sát. Khảo sát mối liên hệ giữa gia tốc a, lực kéo F và khối lượng xe M<sub>xe</sub> để kiểm chứng <strong>a = F / M<sub>xe</sub></strong>.`;
         thead.innerHTML = `<tr><th class="py-1.5 px-2 border-r text-center">Lần</th><th class="py-1.5 px-2 border-r text-right">M_xe (kg)</th><th class="py-1.5 px-2 border-r text-right">F (N)</th><th class="py-1.5 px-2 border-r text-right">a (m/s²)</th><th class="py-1.5 px-2 text-right">M_xe·a (N)</th></tr>`;
-        tbody.innerHTML = n2State.trials.map((r, i) => `<tr><td class="py-1.5 px-2 border-r text-center">${i + 1}</td><td class="py-1.5 px-2 border-r text-right">${r.mCartKg.toFixed(3)}</td><td class="py-1.5 px-2 border-r text-right">${r.fPullN.toFixed(3)}</td><td class="py-1.5 px-2 border-r text-right">${r.aVal.toFixed(2)}</td><td class="py-1.5 px-2 text-right font-bold">${r.maVal.toFixed(3)}</td></tr>`).join('');
+        const n2Measurements = n2State.trials.filter(trial => !trial.sample);
+        tbody.innerHTML = n2Measurements.map((r, i) => `<tr><td class="py-1.5 px-2 border-r text-center">${i + 1}</td><td class="py-1.5 px-2 border-r text-right">${r.mCartKg.toFixed(3)}</td><td class="py-1.5 px-2 border-r text-right">${r.fPullN.toFixed(3)}</td><td class="py-1.5 px-2 border-r text-right">${r.aVal.toFixed(2)}</td><td class="py-1.5 px-2 text-right font-bold">${r.maVal.toFixed(3)}</td></tr>`).join('');
         summary.textContent = `Trong mô hình lý tưởng, F = m_treo · g và M_xe · a = F; bỏ qua quán tính quả nặng treo và ma sát.`;
       } else if (portal.activeExp === 'concurrent') {
         setTextById('rep-main-title', 'TỔNG HỢP HAI LỰC ĐỒNG QUY');
         setTextById('rep-sec1-body', 'Dụng cụ: Bảng từ có lưới ô vuông đặt thẳng đứng, thước đo góc 360°, lò xo trên, 2 lực kế ống 5 N và các đế nam châm.');
         document.getElementById('rep-sec2-body').innerHTML = `Ghi nhận số chỉ F₁, F₂ và góc hợp bởi hai lực kế α = α₁ + α₂ khi vòng dây O nằm tại tâm thước đo góc; thay bằng 1 lực kế thẳng hàng lò xo để đo hợp lực thực nghiệm và đối chiếu <span class="font-mono-num font-bold">F = √(F₁² + F₂² + 2F₁F₂cosα)</span>.`;
         thead.innerHTML = `<tr><th class="py-1.5 px-2 border-r text-center">Lần</th><th class="py-1.5 px-2 border-r text-right">F₁ (N)</th><th class="py-1.5 px-2 border-r text-right">F₂ (N)</th><th class="py-1.5 px-2 border-r text-right">α (°)</th><th class="py-1.5 px-2 border-r text-right">F_LT (N)</th><th class="py-1.5 px-2 text-right">F_TN (N)</th></tr>`;
-        tbody.innerHTML = cfState.trials.map((r, i) => `<tr><td class="py-1.5 px-2 border-r text-center">${i + 1}</td><td class="py-1.5 px-2 border-r text-right">${r.f1.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.f2.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.alpha}°</td><td class="py-1.5 px-2 border-r text-right">${r.fTheory.toFixed(2)}</td><td class="py-1.5 px-2 text-right font-bold">${r.fMeas.toFixed(2)}</td></tr>`).join('');
+        const cfMeasurements = cfState.trials.filter(trial => !trial.sample);
+        tbody.innerHTML = cfMeasurements.map((r, i) => `<tr><td class="py-1.5 px-2 border-r text-center">${i + 1}</td><td class="py-1.5 px-2 border-r text-right">${r.f1.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.f2.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.alpha}°</td><td class="py-1.5 px-2 border-r text-right">${r.fTheory.toFixed(2)}</td><td class="py-1.5 px-2 text-right font-bold">${r.fMeas.toFixed(2)}</td></tr>`).join('');
         summary.textContent = `Hợp lực đo bằng lực kế đơn phù hợp với quy tắc hình bình hành.`;
       } else if (portal.activeExp === 'hooke') {
         setTextById('rep-main-title', 'CHỨNG MINH ĐỊNH LUẬT HOOKE');
         setTextById('rep-sec1-body', 'Dụng cụ: Giá đỡ thí nghiệm, cảm biến lực kết nối đầu trên lò xo xoắn, bộ quả nặng gia trọng mỗi quả 10 g, thước thẳng chia độ milimet.');
         document.getElementById('rep-sec2-body').innerHTML = `Treo lần lượt các quả nặng bước 10 g vào đầu dưới lò xo, đọc giá trị lực đàn hồi F<sub>đh</sub> trên cảm biến lực và độ giãn Δl = l − l₀ trên thước đo. Xác định độ cứng <span class="font-mono-num font-bold">k = <span class="frac"><span class="num">F<sub>đh</sub></span><span class="den">Δl</span></span></span>.`;
         thead.innerHTML = `<tr><th class="py-1.5 px-2 border-r text-center">Lần</th><th class="py-1.5 px-2 border-r text-right">m (g)</th><th class="py-1.5 px-2 border-r text-right">Fđh (N)</th><th class="py-1.5 px-2 border-r text-right">Δl (cm)</th><th class="py-1.5 px-2 text-right">k = Fđh/Δl (N/m)</th></tr>`;
-        tbody.innerHTML = hkState.trials.map((r, i) => `<tr><td class="py-1.5 px-2 border-r text-center">${i + 1}</td><td class="py-1.5 px-2 border-r text-right">${r.massG}</td><td class="py-1.5 px-2 border-r text-right">${r.fElasticN.toFixed(2)}</td><td class="py-1.5 px-2 border-r text-right">${r.deltaLCm.toFixed(1)}</td><td class="py-1.5 px-2 text-right font-bold">${r.kMeas.toFixed(1)}</td></tr>`).join('');
-        const avgK = hkState.trials.length ? (hkState.trials.reduce((a, b) => a + b.kMeas, 0) / hkState.trials.length).toFixed(1) : '—';
+        const hkMeasurements = hkState.trials.filter(trial => !trial.sample);
+        tbody.innerHTML = hkMeasurements.map((r, i) => `<tr><td class="py-1.5 px-2 border-r text-center">${i + 1}</td><td class="py-1.5 px-2 border-r text-right">${r.massG}</td><td class="py-1.5 px-2 border-r text-right">${r.fElasticN.toFixed(2)}</td><td class="py-1.5 px-2 border-r text-right">${r.deltaLCm.toFixed(1)}</td><td class="py-1.5 px-2 text-right font-bold">${r.kMeas.toFixed(1)}</td></tr>`).join('');
+        const avgK = hkMeasurements.length ? (hkMeasurements.reduce((a, b) => a + b.kMeas, 0) / hkMeasurements.length).toFixed(1) : '—';
         summary.textContent = `Độ cứng trung bình của lò xo đo được: k̄ = ${avgK} N/m. Lực đàn hồi tỉ lệ thuận với độ giãn Δl.`;
       } else if (portal.activeExp === 'pendulum') {
         setTextById('rep-main-title', 'KHẢO SÁT DAO ĐỘNG CỦA CON LẮC ĐƠN');
         setTextById('rep-sec1-body', 'Dụng cụ: Giá đỡ thí nghiệm, dây treo không giãn điều chỉnh được chiều dài l, quả cầu kim loại, thước đo góc gắn tại điểm treo, cảm biến khoảng cách và bộ thu thập số liệu vẽ đồ thị x(t).');
         document.getElementById('rep-sec2-body').innerHTML = `Kéo quả cầu lệch góc nhỏ α₀ ≤ 10° rồi thả nhẹ. Cảm biến khoảng cách ghi lại đồ thị dao động điều hoà x(t) để xác định chu kỳ T. Kiểm chứng công thức <span class="font-mono-num font-bold">T = 2π · √(<span class="frac"><span class="num">l</span><span class="den">g</span></span>)</span>.`;
         thead.innerHTML = `<tr><th class="py-1.5 px-2 border-r text-center">Lần</th><th class="py-1.5 px-2 border-r text-right">l (m)</th><th class="py-1.5 px-2 border-r text-right">α₀ (°)</th><th class="py-1.5 px-2 border-r text-right">T (s)</th><th class="py-1.5 px-2 border-r text-right">T² (s²)</th><th class="py-1.5 px-2 text-right">T²/l (s²/m)</th></tr>`;
-        tbody.innerHTML = pdState.trials.map((r, i) => `<tr><td class="py-1.5 px-2 border-r text-center">${i + 1}</td><td class="py-1.5 px-2 border-r text-right">${r.lM.toFixed(2)}</td><td class="py-1.5 px-2 border-r text-right">${r.ampDeg}°</td><td class="py-1.5 px-2 border-r text-right">${r.periodT.toFixed(3)}</td><td class="py-1.5 px-2 border-r text-right">${r.t2.toFixed(3)}</td><td class="py-1.5 px-2 text-right font-bold">${r.t2OverL.toFixed(3)}</td></tr>`).join('');
-        const avgRatio = pdState.trials.length ? (pdState.trials.reduce((a, b) => a + b.t2OverL, 0) / pdState.trials.length).toFixed(3) : '—';
+        const pdMeasurements = pdState.trials.filter(trial => !trial.sample);
+        tbody.innerHTML = pdMeasurements.map((r, i) => `<tr><td class="py-1.5 px-2 border-r text-center">${i + 1}</td><td class="py-1.5 px-2 border-r text-right">${r.lM.toFixed(2)}</td><td class="py-1.5 px-2 border-r text-right">${r.ampDeg}°</td><td class="py-1.5 px-2 border-r text-right">${r.periodT.toFixed(3)}</td><td class="py-1.5 px-2 border-r text-right">${r.t2.toFixed(3)}</td><td class="py-1.5 px-2 text-right font-bold">${r.t2OverL.toFixed(3)}</td></tr>`).join('');
+        const avgRatio = pdMeasurements.length ? (pdMeasurements.reduce((a, b) => a + b.t2OverL, 0) / pdMeasurements.length).toFixed(3) : '—';
         summary.textContent = `Tỉ số trung bình T²/l = ${avgRatio} s²/m (phù hợp với 4π²/g ≈ 4,028 s²/m). Chu kỳ con lắc đơn tỉ lệ thuận với √l.`;
       } else if (portal.activeExp === 'springpendulum') {
         setTextById('rep-main-title', 'KHẢO SÁT DAO ĐỘNG CỦA CON LẮC LÒ XO');
         setTextById('rep-sec1-body', 'Dụng cụ: Giá đỡ thí nghiệm, lò xo xoắn, bộ quả nặng bước 10 g, cảm biến lực gắn đầu trên lò xo và cảm biến khoảng cách đặt phía dưới quả nặng.');
         document.getElementById('rep-sec2-body').innerHTML = `Kích thích cho con lắc lò xo dao động điều hoà theo phương thẳng đứng. Sử dụng cảm biến lực (đo F<sub>đh</sub>(t)) hoặc cảm biến khoảng cách (đo x(t)) để xác định chu kỳ T và kiểm chứng <span class="font-mono-num font-bold">T = 2π · √(<span class="frac"><span class="num">m</span><span class="den">k</span></span>)</span>.`;
         thead.innerHTML = `<tr><th class="py-1.5 px-2 border-r text-center">Lần</th><th class="py-1.5 px-2 border-r text-right">m (kg)</th><th class="py-1.5 px-2 border-r text-right">k (N/m)</th><th class="py-1.5 px-2 border-r text-right">T (s)</th><th class="py-1.5 px-2 border-r text-right">T² (s²)</th><th class="py-1.5 px-2 text-right">T²·k/m</th></tr>`;
-        tbody.innerHTML = spState.trials.map((r, i) => `<tr><td class="py-1.5 px-2 border-r text-center">${i + 1}</td><td class="py-1.5 px-2 border-r text-right">${r.mKg.toFixed(3)}</td><td class="py-1.5 px-2 border-r text-right">${r.kNpm}</td><td class="py-1.5 px-2 border-r text-right">${r.periodT.toFixed(3)}</td><td class="py-1.5 px-2 border-r text-right">${r.t2.toFixed(3)}</td><td class="py-1.5 px-2 text-right font-bold">${r.ratio.toFixed(2)}</td></tr>`).join('');
-        const avgRat = spState.trials.length ? (spState.trials.reduce((a, b) => a + b.ratio, 0) / spState.trials.length).toFixed(2) : '—';
+        const spMeasurements = spState.trials.filter(trial => !trial.sample);
+        tbody.innerHTML = spMeasurements.map((r, i) => `<tr><td class="py-1.5 px-2 border-r text-center">${i + 1}</td><td class="py-1.5 px-2 border-r text-right">${r.mKg.toFixed(3)}</td><td class="py-1.5 px-2 border-r text-right">${r.kNpm}</td><td class="py-1.5 px-2 border-r text-right">${r.periodT.toFixed(3)}</td><td class="py-1.5 px-2 border-r text-right">${r.t2.toFixed(3)}</td><td class="py-1.5 px-2 text-right font-bold">${r.ratio.toFixed(2)}</td></tr>`).join('');
+        const avgRat = spMeasurements.length ? (spMeasurements.reduce((a, b) => a + b.ratio, 0) / spMeasurements.length).toFixed(2) : '—';
         summary.textContent = `Tỉ số trung bình T²·k/m = ${avgRat} (xấp xỉ 4π² ≈ 39,48). Chu kỳ con lắc lò xo tỉ lệ thuận với √m và tỉ lệ nghịch với √k.`;
       } else if (portal.activeExp === 'standingwave') {
         setTextById('rep-main-title', 'THÍ NGHIỆM SÓNG DỪNG TRÊN DÂY');
         setTextById('rep-sec1-body', 'Dụng cụ: Bộ rung phát tần số f và biên độ A điều chỉnh được, dây không giãn dài L = 1,00 m, bộ tạo lực căng dây F, giá đỡ điều chỉnh đầu cố định (đầu kín) và đầu tự do (đầu hở).');
         document.getElementById('rep-sec2-body').innerHTML = `Điều chỉnh tần số bộ rung f sao cho trên dây xuất hiện các bó sóng dừng ổn định (cộng hưởng). Đếm số bụng sóng, số nút sóng và xác định tốc độ truyền sóng trên dây <span class="font-mono-num font-bold">v = λ · f</span>.`;
         thead.innerHTML = `<tr><th class="py-1.5 px-2 border-r text-center">Lần</th><th class="py-1.5 px-2 border-r text-center">Đầu dây</th><th class="py-1.5 px-2 border-r text-right">F (N)</th><th class="py-1.5 px-2 border-r text-right">f (Hz)</th><th class="py-1.5 px-2 border-r text-right">λ (m)</th><th class="py-1.5 px-2 border-r text-right">Bụng</th><th class="py-1.5 px-2 border-r text-right">Nút</th><th class="py-1.5 px-2 text-right">v = λ·f (m/s)</th></tr>`;
-        tbody.innerHTML = swState.trials.map((r, i) => `<tr><td class="py-1.5 px-2 border-r text-center">${i + 1}</td><td class="py-1.5 px-2 border-r text-center">${r.boundary === 'fixed' ? 'Cố định' : 'Tự do'}</td><td class="py-1.5 px-2 border-r text-right">${r.tensionN.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.freqHz.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.lambdaM.toFixed(3)}</td><td class="py-1.5 px-2 border-r text-right">${r.antinodes}</td><td class="py-1.5 px-2 border-r text-right">${r.nodes}</td><td class="py-1.5 px-2 text-right font-bold">${r.vSpeed.toFixed(1)}</td></tr>`).join('');
-        const avgV = swState.trials.length ? (swState.trials.reduce((a, b) => a + b.vSpeed, 0) / swState.trials.length).toFixed(1) : '—';
+        const swMeasurements = swState.trials.filter(trial => !trial.sample);
+        tbody.innerHTML = swMeasurements.map((r, i) => `<tr><td class="py-1.5 px-2 border-r text-center">${i + 1}</td><td class="py-1.5 px-2 border-r text-center">${r.boundary === 'fixed' ? 'Cố định' : 'Tự do'}</td><td class="py-1.5 px-2 border-r text-right">${r.tensionN.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.freqHz.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.lambdaM.toFixed(3)}</td><td class="py-1.5 px-2 border-r text-right">${r.antinodes}</td><td class="py-1.5 px-2 border-r text-right">${r.nodes}</td><td class="py-1.5 px-2 text-right font-bold">${r.vSpeed.toFixed(1)}</td></tr>`).join('');
+        const avgV = swMeasurements.length ? (swMeasurements.reduce((a, b) => a + b.vSpeed, 0) / swMeasurements.length).toFixed(1) : '—';
         summary.textContent = `Tốc độ truyền sóng trung bình trên dây: v̄ = ${avgV} m/s. Hai đầu cố định có L = k·(λ/2); một đầu tự do có L = (2k + 1)·(λ/4).`;
       } else if (portal.activeExp === 'springsw') {
         setTextById('rep-main-title', 'THÍ NGHIỆM SÓNG DỪNG TRÊN LÒ XO');
         setTextById('rep-sec1-body', 'Dụng cụ: Lò xo mềm dài L = 1,00 m có độ cứng k điều chỉnh được, bộ rung tạo dao động điều chỉnh tần số f & biên độ A, giá đỡ có đầu cố định (kín) và đầu tự do (hở).');
         document.getElementById('rep-sec2-body').innerHTML = `Tạo sóng dừng ngang và sóng dừng dọc (nén – giãn) trên lò xo. Xác định vị trí các nút sóng, bụng sóng, bước sóng λ và tốc độ truyền sóng <span class="font-mono-num font-bold">v = λ · f</span>.`;
         thead.innerHTML = `<tr><th class="py-1.5 px-2 border-r text-center">Lần</th><th class="py-1.5 px-2 border-r text-center">Loại sóng</th><th class="py-1.5 px-2 border-r text-center">Đầu lò xo</th><th class="py-1.5 px-2 border-r text-right">k (N/m)</th><th class="py-1.5 px-2 border-r text-right">f (Hz)</th><th class="py-1.5 px-2 border-r text-right">λ (m)</th><th class="py-1.5 px-2 border-r text-right">Bụng</th><th class="py-1.5 px-2 border-r text-right">Nút</th><th class="py-1.5 px-2 text-right">v = λ·f (m/s)</th></tr>`;
-        tbody.innerHTML = sswState.trials.map((r, i) => `<tr><td class="py-1.5 px-2 border-r text-center">${i + 1}</td><td class="py-1.5 px-2 border-r text-center">${r.waveType === 'transverse' ? 'Ngang' : 'Dọc'}</td><td class="py-1.5 px-2 border-r text-center">${r.boundary === 'fixed' ? 'Cố định' : 'Tự do'}</td><td class="py-1.5 px-2 border-r text-right">${r.kNpm}</td><td class="py-1.5 px-2 border-r text-right">${r.freqHz.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.lambdaM.toFixed(3)}</td><td class="py-1.5 px-2 border-r text-right">${r.antinodes}</td><td class="py-1.5 px-2 border-r text-right">${r.nodes}</td><td class="py-1.5 px-2 text-right font-bold">${r.vSpeed.toFixed(1)}</td></tr>`).join('');
-        const avgV = sswState.trials.length ? (sswState.trials.reduce((a, b) => a + b.vSpeed, 0) / sswState.trials.length).toFixed(1) : '—';
+        const sswMeasurements = sswMeasurements.filter(trial => !trial.sample);
+        tbody.innerHTML = sswMeasurements.map((r, i) => `<tr><td class="py-1.5 px-2 border-r text-center">${i + 1}</td><td class="py-1.5 px-2 border-r text-center">${r.waveType === 'transverse' ? 'Ngang' : 'Dọc'}</td><td class="py-1.5 px-2 border-r text-center">${r.boundary === 'fixed' ? 'Cố định' : 'Tự do'}</td><td class="py-1.5 px-2 border-r text-right">${r.kNpm}</td><td class="py-1.5 px-2 border-r text-right">${r.freqHz.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.lambdaM.toFixed(3)}</td><td class="py-1.5 px-2 border-r text-right">${r.antinodes}</td><td class="py-1.5 px-2 border-r text-right">${r.nodes}</td><td class="py-1.5 px-2 text-right font-bold">${r.vSpeed.toFixed(1)}</td></tr>`).join('');
+        const avgV = sswMeasurements.length ? (sswMeasurements.reduce((a, b) => a + b.vSpeed, 0) / sswMeasurements.length).toFixed(1) : '—';
         summary.textContent = `Tốc độ truyền sóng trung bình trên lò xo: v̄ = ${avgV} m/s. Khoảng cách giữa hai nút hoặc hai bụng liên tiếp bằng nửa bước sóng (λ/2).`;
       } else if (portal.activeExp === 'interference') {
         setTextById('rep-main-title', 'THÍ NGHIỆM ĐO TỐC ĐỘ TRUYỀN ÂM TRONG KHÔNG KHÍ');
         setTextById('rep-sec1-body', 'Dụng cụ: Ống dẫn âm thủy tinh có thước chia độ, pit-tông di chuyển bên trong ống nối dây không giãn vắt qua ròng rọc trên đỉnh ống và neo vào khoen giữ trên bộ giá thí nghiệm, loa mini phát tần số f điều chỉnh được đặt dưới ống dẫn âm, cảm biến đo cường độ âm thanh.');
         document.getElementById('rep-sec2-body').innerHTML = `Kéo pit-tông di chuyển lên trên để xác định hai vị trí cộng hưởng liên tiếp l₁ và l₂ ứng với bụng sóng (cường độ âm cực đại) hoặc nút sóng (cường độ âm cực tiểu). Khi đó khoảng cách <span class="font-mono-num font-bold">d = |l₂ − l₁| = <span class="frac"><span class="num">λ</span><span class="den">2</span></span></span>, suy ra bước sóng <span class="font-mono-num font-bold">λ = 2d</span> và tốc độ truyền âm <span class="font-mono-num font-bold">v = λ · f</span>.`;
         thead.innerHTML = `<tr><th class="py-1.5 px-2 border-r text-center">Lần</th><th class="py-1.5 px-2 border-r text-right">f (Hz)</th><th class="py-1.5 px-2 border-r text-right">l₁ (cm)</th><th class="py-1.5 px-2 border-r text-right">l₂ (cm)</th><th class="py-1.5 px-2 border-r text-right">d = |l₂ − l₁| (cm)</th><th class="py-1.5 px-2 border-r text-right">λ = 2d (cm)</th><th class="py-1.5 px-2 text-right">v = λ·f (m/s)</th></tr>`;
-        tbody.innerHTML = sndState.trials.map((r, i) => `<tr><td class="py-1.5 px-2 border-r text-center">${i + 1}</td><td class="py-1.5 px-2 border-r text-right">${r.freqHz}</td><td class="py-1.5 px-2 border-r text-right">${r.l1Cm.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.l2Cm.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.distDCm.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.lambdaCm.toFixed(1)}</td><td class="py-1.5 px-2 text-right font-bold">${r.vSpeed.toFixed(1)}</td></tr>`).join('');
-        const avgV = sndState.trials.length ? (sndState.trials.reduce((a, b) => a + b.vSpeed, 0) / sndState.trials.length).toFixed(1) : '—';
+        const sndMeasurements = sndState.trials.filter(trial => !trial.sample);
+        tbody.innerHTML = sndMeasurements.map((r, i) => `<tr><td class="py-1.5 px-2 border-r text-center">${i + 1}</td><td class="py-1.5 px-2 border-r text-right">${r.freqHz}</td><td class="py-1.5 px-2 border-r text-right">${r.l1Cm.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.l2Cm.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.distDCm.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.lambdaCm.toFixed(1)}</td><td class="py-1.5 px-2 text-right font-bold">${r.vSpeed.toFixed(1)}</td></tr>`).join('');
+        const avgV = sndMeasurements.length ? (sndMeasurements.reduce((a, b) => a + b.vSpeed, 0) / sndMeasurements.length).toFixed(1) : '—';
         summary.textContent = `Tốc độ truyền âm trung bình đo được trong không khí: v̄ = ${avgV} m/s (phù hợp với giá trị lý thuyết v ≈ 331,3 + 0,606·t°C).`;
       } else {
         setTextById('rep-main-title', 'TỔNG HỢP HAI LỰC SONG SONG');
         setTextById('rep-sec1-body', 'Dụng cụ: Bảng thí nghiệm đặt thẳng đứng, 2 lò xo treo phía trên, thanh ngang chia độ dài 40 cm, bộ quả nặng và thanh đánh dấu.');
         document.getElementById('rep-sec2-body').innerHTML = `Treo F₁ tại A và F₂ tại B, đánh dấu vị trí thanh; thay bằng hợp lực F = F₁ + F₂ tại O sao cho thanh trùng vạch dấu và kiểm nghiệm <span class="font-mono-num font-bold">F₁ · d₁ = F₂ · d₂</span>.`;
         thead.innerHTML = `<tr><th class="py-1.5 px-2 border-r text-center">Lần</th><th class="py-1.5 px-2 border-r text-right">AB (cm)</th><th class="py-1.5 px-2 border-r text-right">F₁ (N)</th><th class="py-1.5 px-2 border-r text-right">F₂ (N)</th><th class="py-1.5 px-2 border-r text-right">d₁ (cm)</th><th class="py-1.5 px-2 border-r text-right">d₂ (cm)</th><th class="py-1.5 px-2 border-r text-right">F₁·d₁</th><th class="py-1.5 px-2 text-right">F₂·d₂</th></tr>`;
-        tbody.innerHTML = pfState.trials.map((r, i) => `<tr><td class="py-1.5 px-2 border-r text-center">${i + 1}</td><td class="py-1.5 px-2 border-r text-right">${r.spanAB.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.f1.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.f2.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.d1.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.d2.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.mA.toFixed(2)}</td><td class="py-1.5 px-2 text-right">${r.mB.toFixed(2)}</td></tr>`).join('');
+        const pfMeasurements = pfState.trials.filter(trial => !trial.sample);
+        tbody.innerHTML = pfMeasurements.map((r, i) => `<tr><td class="py-1.5 px-2 border-r text-center">${i + 1}</td><td class="py-1.5 px-2 border-r text-right">${r.spanAB.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.f1.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.f2.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.d1.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.d2.toFixed(1)}</td><td class="py-1.5 px-2 border-r text-right">${r.mA.toFixed(2)}</td><td class="py-1.5 px-2 text-right">${r.mB.toFixed(2)}</td></tr>`).join('');
         summary.textContent = `Tích mômen F₁·d₁ bằng F₂·d₂ trong giới hạn sai số thực nghiệm.`;
       }
     }
@@ -6583,12 +6657,12 @@ function renderTopicsGallery() {
       if(batState.closed){showBanner('Mở K trước khi nạp số liệu mẫu.');return;}
       const cell=batState.cell;
       batState.trials=batState.trials.filter(t=>t.cell!==cell);
-      [100,70,50,35,24,15,8].forEach(R=>{const p=batteryCalc(cell,R);batState.trials.push({cell,R,I:randomMeasured(p.I),U:randomMeasured(p.U)});});
+      [100,70,50,35,24,15,8].forEach(R=>{const p=batteryCalc(cell,R);batState.trials.push({cell,R,I:randomMeasured(p.I),U:randomMeasured(p.U),sample:true});});
       renderAll();if(portal.tab==='data'){renderTable();renderChart();}
       showBanner('Đã nạp 7 cặp số liệu có sai số ngẫu nhiên 0,5–2% cho '+(cell==='new'?'pin mới.':'pin cũ.'));
     }
-    function batteryFit(cell){
-      const data=batState.trials.filter(t=>t.cell===cell), n=data.length;
+    function batteryFit(cell,trials=batState.trials){
+      const data=trials.filter(t=>t.cell===cell), n=data.length;
       if(n<2)return null;
       const sx=data.reduce((a,t)=>a+t.I,0),sy=data.reduce((a,t)=>a+t.U,0);
       const sxx=data.reduce((a,t)=>a+t.I*t.I,0),sxy=data.reduce((a,t)=>a+t.I*t.U,0);
@@ -6781,8 +6855,9 @@ function renderTopicsGallery() {
       document.getElementById('rep-sec2-body').innerHTML='Mở K; lắp nguồn, K, biến trở, ampe kế nối tiếp và vôn kế song song hai cực nguồn. Đặt R = 100 Ω, đóng K, đọc I và U, ngắt K ngay sau khi ghi. Lặp lại ở số vị trí biến trở do học sinh tự lựa chọn cho mỗi pin. Vẽ đồ thị U = E − rI, suy ra E là tung độ gốc, r là độ lớn hệ số góc.';
       const h=document.getElementById('rep-thead'),b=document.getElementById('rep-tbody');
       h.innerHTML='<tr><th class="p-2 border">Lần</th><th class="p-2 border">Pin</th><th class="p-2 border">R (Ω)</th><th class="p-2 border">I (A)</th><th class="p-2 border">U (V)</th></tr>';
-      b.innerHTML=batState.trials.map((t,i)=>`<tr><td class="p-2 border">${i+1}</td><td class="p-2 border">${t.cell==='new'?'Mới':'Cũ'}</td><td class="p-2 border">${batFmt(t.R,1)}</td><td class="p-2 border">${batFmt(t.I,4)}</td><td class="p-2 border">${batFmt(t.U,4)}</td></tr>`).join('');
-      const a=batteryFit('new'),c=batteryFit('old');
+      const measurements=batState.trials.filter(trial => !trial.sample);
+      b.innerHTML=measurements.map((t,i)=>`<tr><td class="p-2 border">${i+1}</td><td class="p-2 border">${t.cell==='new'?'Mới':'Cũ'}</td><td class="p-2 border">${batFmt(t.R,1)}</td><td class="p-2 border">${batFmt(t.I,4)}</td><td class="p-2 border">${batFmt(t.U,4)}</td></tr>`).join('');
+      const a=batteryFit('new',measurements),c=batteryFit('old',measurements);
       const f=(v)=>v?`E = ${batFmt(v.E,3)} V, r = ${batFmt(v.r,3)} Ω (n=${v.n})`:'Chưa đủ ít nhất 2 cặp số liệu';
       document.getElementById('rep-summary-box').textContent='Pin mới: '+f(a)+'; Pin cũ: '+f(c)+'. '+(a&&c?(c.r>a.r?'Pin cũ có điện trở trong lớn hơn; ':'')+(c.E<a.E?'suất điện động thấp hơn.':''):'Cần đo cả hai pin để kết luận.')+' Dữ liệu mô phỏng có sai số ngẫu nhiên 0,5–2%.';
     }
@@ -7722,14 +7797,6 @@ function calCompute(){
  }
  box.innerHTML=calc;
 }
-function calReportHtml(){
- calCompute();
- const mode=document.getElementById('cal-mode'),title=mode.selectedOptions[0].textContent;
- const rows=cal.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.t.toFixed(2)}</td><td>${r.p.toFixed(2)}</td><td>${r.T.toFixed(2)}</td><td>${r.m.toFixed(2)}</td><td>${r.Q.toFixed(2)}</td></tr>`).join('');
- const notes=document.getElementById('cal-notes').value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
- return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Báo cáo thí nghiệm nhiệt học</title><style>body{font:14px Arial,'Segoe UI',sans-serif;max-width:850px;margin:32px auto;color:#172033;line-height:1.6}h1{text-align:center;font-size:22px}table{border-collapse:collapse;width:100%;margin:15px 0}th,td{border:1px solid #64748b;padding:7px;text-align:center}th{background:#e2e8f0}.calc{padding:12px;background:#f1f5f9} @media print{body{margin:12mm}.calc{print-color-adjust:exact}}</style></head><body><h1>BÁO CÁO THÍ NGHIỆM NHIỆT HỌC</h1><p><b>Nội dung:</b> ${title}</p><p><b>Dụng cụ:</b> Biến áp nguồn, oát kế, nhiệt lượng kế có điện trở đốt nóng, cảm biến nhiệt độ và cân kỹ thuật.</p><p><b>Phương pháp:</b> Biến áp nguồn → đầu vào oát kế → đầu ra oát kế → điện trở đốt nóng trong nhiệt lượng kế. Đo công suất, thời gian, nhiệt độ và khối lượng.</p><h3>1. Bảng số liệu</h3><table><thead><tr><th>Lần</th><th>t (s)</th><th>P (W)</th><th>T (°C)</th><th>m (g)</th><th>E (J)</th></tr></thead><tbody>${rows||'<tr><td colspan="6">Chưa ghi số liệu</td></tr>'}</tbody></table><h3>2. Xử lý và tính toán</h3><div class="calc">${document.getElementById('cal-calculation').innerHTML}</div><h3>3. Nhận xét và kết luận</h3><p>${notes||'...................................................................................'}</p><p style="text-align:right;margin-top:50px">Học sinh thực hiện: ................................</p>
-</body></html>`;
-}
 function calDownloadReport(){
  const blob=new Blob([calReportHtml()],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='bao_cao_thi_nghiem_nhiet_hoc.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
@@ -8245,22 +8312,51 @@ function zenerDrawChart(p){
 }function zenerRecord(){zenerRows.push(zenerCalc());zenerUpdate()}function zenerReset(){zenerRows=[];document.getElementById('zener-slider').value=0;document.getElementById('zener-pol').value=1;document.getElementById('z-pot').value=0;document.getElementById('z-sw').checked=false;zenerUpdate()}function zenerExport(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['U(V),I(mA),Unguon(V)\n'+zenerRows.map(r=>[r.v,r.i,r.vs].join(',')).join('\n')],{type:'text/csv'}));a.download='zener.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 (()=>{const svg=document.getElementById('zener-fallback'),pot=document.getElementById('z-pot');let active=null;function set(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());let deg=Math.atan2(q.x-585,237-q.y)*180/Math.PI;pot.value=Math.round(Math.max(0,Math.min(100,(deg+135)/2.7)));zenerUpdate()}svg.addEventListener('pointerdown',e=>{if(!e.target.closest('[data-zener-knob]'))return;e.preventDefault();active=e.pointerId;svg.setPointerCapture(active);set(e)});svg.addEventListener('pointermove',e=>{if(e.pointerId===active)set(e)});for(const type of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(type,e=>{if(e.pointerId===active)active=null});svg.addEventListener('wheel',e=>{if(!e.target.closest('[data-zener-knob]'))return;e.preventDefault();pot.value=Math.max(0,Math.min(100,+pot.value+(e.deltaY<0?1:-1)));zenerUpdate()},{passive:false})})();
 </script><script>
-function khtnCatalog(){const block=KHTN_MODULE_HTML.match(/const\s+defs\s*=\s*\[([\s\S]*?)\n\];/);if(!block)return [];let art={};try{const a=KHTN_MODULE_HTML.match(/const\s+galleryArt\s*=\s*(\{[^\n]+\});/);if(a)art=JSON.parse(a[1]);}catch(e){console.warn('KHTN thumbnails',e)}return Array.from(block[1].matchAll(/\{\s*["']?id["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?name["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?group["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?grade["']?\s*:\s*['"]([^'"]+)['"]/g),m=>({key:m[3]==='Dụng cụ đo và kỹ năng thực hành'?'guides':'khtn',id:m[1],title:m[2],topic:m[3],extra:m[4],thumb:art[m[1]]?`<svg viewBox="0 0 240 130">${art[m[1]]}</svg>`:''}));}
-function subjectReadyEntries(subject){const seen=new Set();return (SUBJECT_CATALOG[subject]?.topics||[]).flatMap(galleryEntries).filter(e=>{const k=e.id+'|'+(e.mode||'');if(!e.ready||seen.has(k))return false;seen.add(k);return true;});}
-function updateSubjectCounts(){
- const labels={technology:'tech',physics:'phys',chemistry:'chem',biology:'bio'};
- const totals={};
- for(const [subject,short] of Object.entries(labels)){
-  const topics=SUBJECT_CATALOG[subject]?.topics||[],entries=subjectReadyEntries(subject);
-  const models=entries.filter(e=>e.kind==='model'||e.id.startsWith('chem3d-')||e.id.startsWith('bio-cell-')||e.id==='bio-dna').length;
-  const labs=entries.length-models,parts=[];
-  if(subject==='technology')parts.push(entries.length+' mô phỏng');else{if(labs)parts.push(labs+' thí nghiệm');if(models)parts.push(models+' mô hình'+(subject==='biology'?' tương tác':' 3D'));}
-  const badge=document.getElementById('sub-'+short+'-count');if(badge)badge.textContent=parts.join(' · ')||'0 nội dung';
-  totals[subject]={total:entries.length,labs,models};
-  if(subject==='physics'){const d=document.getElementById('sub-phys-desc');if(d)d.textContent=labs+' thí nghiệm thuộc '+topics.filter(t=>galleryEntries(t).some(e=>e.ready)).length+' chủ đề Vật lý, gồm mô phỏng 2D và 3D.';}
+function khtnCatalog(){const block=KHTN_MODULE_HTML.match(/const\s+defs\s*=\s*\[([\s\S]*?)\n\];/);if(!block)return [];let art={};try{const a=KHTN_MODULE_HTML.match(/const\s+galleryArt\s*=\s*(\{[^\n]+\});/);if(a)art=JSON.parse(a[1]);}catch(e){console.warn('KHTN thumbnails',e)}return Array.from(block[1].matchAll(/\{\s*["']?id["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?name["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?group["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?grade["']?\s*:\s*['"]([^'"]+)['"]/g),m=>({key:m[3]==='Dụng cụ đo và kỹ năng thực hành'?'guides':'khtn',id:m[1],title:m[2],topic:['reflect','refract'].includes(m[1])?'Ánh sáng':m[3],extra:m[4],thumb:art[m[1]]?`<svg viewBox="0 0 240 130">${art[m[1]]}</svg>`:''}));}
+const catalogLabels = {
+ technology:'Công nghệ', physics:'Vật lý', chemistry:'Hóa học', biology:'Sinh học',
+ khtn:'Khoa học tự nhiên', guides:'Hướng dẫn sử dụng dụng cụ'
+};
+function isCatalogModel(entry) {
+ return entry.kind === 'model' || /^(chem3d-|bio-cell-|bio-dna$)/.test(entry.id);
+}
+function activeCatalog() {
+ const rows = Object.entries(SUBJECT_CATALOG).flatMap(([key, subject]) =>
+   subject.topics.flatMap(topic => galleryEntries(topic).filter(entry => entry.ready).map(entry => ({
+     ...entry, key, title: entry.titleVi, topic: topic.topicVi, desc: entry.descVi,
+     extra: [entry.titleEn, entry.descEn, entry.code, topic.topicEn].join(' '), thumb: entry.thumbSvg
+   }))));
+ const seen = new Set();
+ return [...rows, ...khtnCatalog()].filter(entry => {
+   const identity = [entry.key, entry.id, entry.mode || ''].join('|');
+   if (seen.has(identity)) return false;
+   seen.add(identity);
+   return true;
+ });
+}
+function updateSubjectCounts() {
+ const badges = {technology:'tech', physics:'phys', chemistry:'chem', biology:'bio', khtn:'khtn', guides:'guides'};
+ const rows = activeCatalog();
+ const totals = {};
+ for (const [subject, badgeId] of Object.entries(badges)) {
+   const entries = rows.filter(entry => entry.key === subject);
+   const models = entries.filter(isCatalogModel).length;
+   const labs = entries.length - models;
+   const parts = [];
+   if (subject === 'technology') parts.push(entries.length + ' mô phỏng');
+   else if (subject === 'guides') parts.push(entries.length + ' hướng dẫn');
+   else {
+     if (labs || !models) parts.push(labs + ' thí nghiệm');
+     if (models) parts.push(models + ' mô hình');
+   }
+   document.getElementById('sub-' + badgeId + '-count').textContent = parts.join(' · ');
+   totals[subject] = {total:entries.length, labs, models};
+   if (subject === 'physics') {
+     const topics = new Set(entries.map(entry => entry.topic));
+     document.getElementById('sub-phys-desc').textContent =
+       labs + ' thí nghiệm thuộc ' + topics.size + ' chủ đề Vật lý, gồm mô phỏng 2D và 3D.';
+   }
  }
- const seen=new Set(),rows=khtnCatalog().filter(e=>{if(seen.has(e.id))return false;seen.add(e.id);return true;});
- for(const [key,label] of [['khtn','thí nghiệm'],['guides','hướng dẫn']]){const n=rows.filter(e=>e.key===key).length,badge=document.getElementById('sub-'+key+'-count');if(badge)badge.textContent=n+' '+label;totals[key]={total:n};}
  return totals;
 }
 window.addEventListener('load',updateSubjectCounts);
@@ -8359,11 +8455,63 @@ if(geneId==='bio-recombinant'){let ring=(x,y,r,open=false)=>`<path d="M${x+r} ${
 h+=geneText(480,35,d.title,22);ge('geneScene').innerHTML=h;}
 (()=>{let t=SUBJECT_CATALOG.biology.topics.find(t=>t.experiments.some(e=>e.id==='bio-dna'));for(const [id,d] of Object.entries(geneData)){let art=id==='bio-recombinant'?'<circle cx="80" cy="65" r="38" fill="none" stroke="#38bdf8" stroke-width="10"/><path d="M135 45h75m-75 18h75" stroke="#f59e0b" stroke-width="7"/>':id==='bio-translation'?'<ellipse cx="120" cy="75" rx="60" ry="30" fill="#387b8f"/><path d="M20 90H220" stroke="#f59e0b" stroke-width="8"/><circle cx="100" cy="30" r="12" fill="#fbbf24"/><circle cx="128" cy="30" r="12" fill="#86efac"/>':'<path d="M20 35Q120 110 220 35M20 90Q120 15 220 90" fill="none" stroke="#38bdf8" stroke-width="8"/><ellipse cx="120" cy="62" rx="32" ry="42" fill="#a78bfa" opacity=".7"/>';t.experiments.push({id,ready:true,kind:'model',code:'SH-GEN-'+(t.experiments.length+1),titleVi:d.title,titleEn:d.en,descVi:d.steps[0][1],descEn:d.en,thumbSvg:`<svg viewBox="0 0 240 130"><rect width="240" height="130" fill="#18334d"/>${art}</svg>`});}updateSubjectCounts();})();
 </script>
-<style>#labSearch{width:min(760px,94vw);max-height:85vh;border:1px solid #cbd5e1;border-radius:18px;padding:22px;background:#fff;color:#17324e;box-shadow:0 20px 80px #0004}#labSearch::backdrop{background:#10243c99}#labSearch input,#labSearch select{border:1px solid #b8c9dc;border-radius:9px;padding:12px;background:white;color:#17324e}#labSearchResults{max-height:55vh;overflow:auto;display:grid;gap:8px;margin-top:12px}#labSearchResults button{display:flex;align-items:center;gap:14px;text-align:left;padding:10px;border:1px solid #dce5ef;border-radius:10px;background:#f8fafc;color:#17324e;width:100%}#labSearchResults button:hover{border-color:#2563eb;background:#eff6ff}#labSearchResults .labSearchThumb{width:132px;aspect-ratio:240/130;flex:none;overflow:hidden;border-radius:8px;background:#eaf0f7;border:1px solid #d5e0ed;display:grid;place-items:center}#labSearchResults .labSearchThumb svg,#labSearchResults .labSearchThumb img{width:100%;height:100%;display:block;object-fit:contain}#labSearchResults button>span:last-child{min-width:0;overflow-wrap:anywhere}@media(max-width:480px){#labSearchResults .labSearchThumb{width:94px}} .labSearchLaunch{background:#2563eb;color:white;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer}</style>
+<style>#labSearch{width:min(760px,94vw);max-height:85vh;border:1px solid #cbd5e1;border-radius:18px;padding:22px;background:#fff;color:#17324e;box-shadow:0 20px 80px #0004}#labSearch button[aria-label="Đóng"]{min-width:44px;min-height:44px}#labSearch::backdrop{background:#10243c99}#labSearch input,#labSearch select{min-height:44px;box-sizing:border-box;border:1px solid #b8c9dc;border-radius:9px;padding:12px;background:white;color:#17324e}#labSearchResults{max-height:55vh;overflow:auto;display:grid;gap:8px;margin-top:12px}#labSearchResults button{min-height:44px;display:flex;align-items:center;gap:14px;text-align:left;padding:10px;border:1px solid #dce5ef;border-radius:10px;background:#f8fafc;color:#17324e;width:100%}#labSearchResults button:hover{border-color:#2563eb;background:#eff6ff}#labSearchResults .labSearchThumb{width:132px;aspect-ratio:240/130;flex:none;overflow:hidden;border-radius:8px;background:#eaf0f7;border:1px solid #d5e0ed;display:grid;place-items:center}#labSearchResults .labSearchThumb svg,#labSearchResults .labSearchThumb img{width:100%;height:100%;display:block;object-fit:contain}#labSearchResults button>span:last-child{min-width:0;overflow-wrap:anywhere}@media(max-width:480px){#labSearchResults .labSearchThumb{width:94px}} .labSearchLaunch{background:#2563eb;color:white;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer}</style>
 <dialog id="labSearch"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="font-size:21px;font-weight:bold">Tìm kiếm thí nghiệm và mô hình</h2><button aria-label="Đóng" onclick="document.getElementById('labSearch').close()" style="font-size:25px">×</button></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px"><input id="labSearchQuery" type="search" placeholder="Ví dụ: diode, hệ mặt trời, ADN…" style="flex:1;min-width:180px" aria-label="Từ khóa"><select id="labSearchSubject" aria-label="Môn học"><option value="">Tất cả môn học</option><option value="physics">Vật lý</option><option value="chemistry">Hóa học</option><option value="biology">Sinh học</option><option value="khtn">Khoa học tự nhiên</option><option value="technology">Công nghệ</option><option value="guides">Hướng dẫn sử dụng dụng cụ</option></select></div><p id="labSearchCount" style="font-size:13px;margin-top:12px" aria-live="polite"></p><div id="labSearchResults"></div></dialog>
 <script>
-(()=>{const $s=id=>document.getElementById(id),norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');const labels={technology:'Công nghệ',physics:'Vật lý',chemistry:'Hóa học',biology:'Sinh học',khtn:'Khoa học tự nhiên',guides:'Hướng dẫn sử dụng dụng cụ'};function index(){const rows=[];for(const [key,sub] of Object.entries(SUBJECT_CATALOG)){if(!labels[key]||key==='khtn')continue;for(const topic of sub.topics)for(const e of galleryEntries(topic))if(e.ready&&!rows.some(r=>r.key===key&&r.id===e.id&&r.mode===e.mode))rows.push({key,id:e.id,mode:e.mode,title:e.titleVi,topic:topic.topicVi,desc:e.descVi,extra:e.titleEn+' '+e.code,thumb:e.thumbSvg});}rows.push(...khtnCatalog());return rows;}
-function render(){const q=norm($s('labSearchQuery').value).trim().split(/\s+/).filter(Boolean),subject=$s('labSearchSubject').value,rows=index().filter(e=>(!subject||subject===e.key)&&q.every(w=>norm([e.title,e.topic,e.desc,e.extra,labels[e.key]].join(' ')).includes(w)));$s('labSearchCount').textContent=rows.length+' kết quả';const list=$s('labSearchResults');list.replaceChildren();for(const e of rows){const b=document.createElement('button');{const art=document.createElement('span');art.className='labSearchThumb';art.setAttribute('aria-hidden','true');art.innerHTML=e.thumb||'<svg viewBox="0 0 240 130"><rect width="240" height="130" fill="#e2e8f0"/><path d="M100 25h40m-30 0v30l-30 45h80l-30-45V25" fill="none" stroke="#64748b" stroke-width="5"/></svg>';b.append(art)}const text=document.createElement('span'),title=document.createElement('strong'),meta=document.createElement('small');title.textContent=e.title;meta.textContent=labels[e.key]+' · '+e.topic;meta.style.cssText='display:block;color:#64748b;margin-top:4px';text.append(title,meta);b.append(text);b.onclick=()=>{$s('labSearch').close();if(e.key==='khtn'||e.key==='guides'){const f=$s('khtn-frame');f.addEventListener('load',()=>f.contentWindow.postMessage({type:'lab-search-open',id:e.id},'*'),{once:true});openKHTN(e.key==='guides')}else{openSubject(e.key);openGalleryExperiment(e.id,e.mode||'')}};list.append(b)}if(!rows.length)list.textContent='Không tìm thấy nội dung phù hợp.';}
+(()=>{
+const $s = id => document.getElementById(id);
+const normalize = text => text.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
+
+function render() {
+ const words = normalize($s('labSearchQuery').value).trim().split(/\s+/).filter(Boolean);
+ const subject = $s('labSearchSubject').value;
+ const rows = activeCatalog().filter(entry => {
+   if (subject && subject !== entry.key) return false;
+   const terms = normalize([entry.title, entry.topic, entry.desc, entry.extra, catalogLabels[entry.key]].join(' '));
+   return words.every(word => terms.includes(word));
+ });
+ $s('labSearchCount').textContent = rows.length + ' kết quả';
+ const list = $s('labSearchResults');
+ const thumbnail = document.createElement('template');
+ const serializer = new XMLSerializer();
+ list.replaceChildren();
+ for (const entry of rows) {
+   const button = document.createElement('button');
+   const art = document.createElement('span');
+   art.className = 'labSearchThumb';
+   art.setAttribute('aria-hidden', 'true');
+   const img = document.createElement('img');
+   img.alt = '';
+   img.loading = 'lazy';
+   thumbnail.innerHTML = entry.thumb;
+   const svg = serializer.serializeToString(thumbnail.content.firstElementChild);
+   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+   art.append(img);
+
+   const text = document.createElement('span');
+   const title = document.createElement('strong');
+   const meta = document.createElement('small');
+   title.textContent = entry.title;
+   const grade = entry.key === 'khtn' || entry.key === 'guides' ? entry.extra : '';
+   meta.textContent = [catalogLabels[entry.key], grade, entry.topic].filter(Boolean).join(' · ');
+   meta.style.cssText = 'display:block;color:#64748b;margin-top:4px';
+   text.append(title, meta);
+   button.append(art, text);
+   button.onclick = () => {
+     $s('labSearch').close();
+     if (entry.key === 'khtn' || entry.key === 'guides') {
+       const frame = $s('khtn-frame');
+       frame.addEventListener('load', () => frame.contentWindow.postMessage({type:'lab-search-open', id:entry.id}, '*'), {once:true});
+       openKHTN(entry.key === 'guides');
+     } else {
+       openSubject(entry.key);
+       openGalleryExperiment(entry.id, entry.mode || '');
+     }
+   };
+   list.append(button);
+ }
+ if (!rows.length) list.textContent = 'Không tìm thấy nội dung phù hợp.';
+}
 function launch(){render();$s('labSearch').showModal();$s('labSearchQuery').focus()}for(const id of ['view-subjects','view-topics']){const b=document.createElement('button');b.className='labSearchLaunch';b.setAttribute('aria-label','Tìm kiếm thí nghiệm / mô hình 3D');b.title='Tìm kiếm thí nghiệm / mô hình 3D';b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>';b.onclick=launch;$s(id).prepend(b)}$s('labSearchQuery').addEventListener('input',render);$s('labSearchSubject').addEventListener('change',render);$s('labSearchQuery').addEventListener('keydown',e=>{if(e.key==='Enter')$s('labSearchResults').querySelector('button')?.click()});})();
 </script>
 <style>#titDialog{width:min(1100px,96vw);max-height:94vh;border:0;border-radius:18px;padding:20px;background:#edf3f8;color:#142b42}#titDialog::backdrop{background:#102030aa}#titDialog button{background:#2563eb;color:white;border:0;border-radius:8px;padding:9px 13px;cursor:pointer}#titDialog input{accent-color:#2563eb;width:100%}.titGrid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}.titPanel{background:white;padding:16px;border-radius:12px}.titPanel label{display:block;margin:12px 0}#titDialog svg{width:100%;display:block} @media(max-width:700px){.titGrid{grid-template-columns:1fr}}</style>
@@ -8719,16 +8867,117 @@ const old=window.labReport;let lastId='';const originalOpen=window.openExperimen
 const apparatus={rampPull:'Máng nghiêng, vật trượt, lực kế, thước đo góc',rampAccel:'Máng nghiêng, vật trượt, thước đo góc và đồng hồ',rampFriction:'Máng nghiêng, vật trượt, thước đo góc',frictionLab:'Khối trượt, mặt tiếp xúc, lực kế, động cơ kéo',youngLight:'Laser, bản hai khe, màn quan sát, thước đo',rectifierLab:'Nguồn xoay chiều, diode, tải, tụ lọc và máy hiện sóng',currentbalance:'Cân điện tử, nam châm, khung dây, nguồn DC',diode:'Nguồn DC, diode, ampe kế và vôn kế',zener:'Nguồn DC, diode Zener, ampe kế và vôn kế',rlc:'Nguồn AC, điện trở, cuộn cảm, tụ điện và thiết bị đo',photoelectric:'Nguồn sáng, tế bào quang điện, nguồn điện và thiết bị đo',electrostatics:'Máy Wimshurst, tua điện và tĩnh điện kế',waterRipple:'Bể sóng, nguồn dao động và màn quan sát',foucaultBrake:'Nam châm và vật dẫn chuyển động', 'resistor-colors':'Điện trở mẫu và bảng mã màu', 'chem-titration':'Buret, bình chứa mẫu và dung dịch chuẩn độ'};
 function meta(id){for(const sub of Object.values(SUBJECT_CATALOG))for(const topic of sub.topics||[])for(const e of topic.experiments||[])if(e.id===id)return e;return null}
 function txt(n){return n?.innerText?.trim()||n?.textContent?.trim()||''}
-function live(r){if(!r)return '';const nodes=[...r.querySelectorAll('#readout,[id*="read" i],[id*="result" i],[id*="summary" i],.readout')].filter(n=>!n.querySelector('table,canvas,svg,input,button')&&txt(n).length>0&&txt(n).length<1200);return [...new Set(nodes.filter(n=>!nodes.some(x=>x!==n&&x.contains(n))).map(txt))].join('\n')}
+const reportRecords = {
+ 'cb-app':'#cb-rows', 'diode-app':'#diode-rows', 'zener-app':'#zener-rows',
+ 'rlc-app':'#rlc-rows', peDialog:'#peTable', youngPage:'#youngTable',
+ rampPage:'#rampHistory', consPage:'#consHistory', titDialog:'#titRows',
+ 'es-overlay':'#es-log', 'khtn-lab':'#records ol'
+};
+const reportProcedures = {
+ youngLight:'Bật laser, thay đổi một trong ba đại lượng λ, a và D, rồi ghi khoảng vân. Đối chiếu với i = λD/a.',
+ 'chem-titration':'Chọn thể tích HCl, nhỏ NaOH từ buret và lắc bình. Gần điểm cuối, nhỏ từng giọt và ghi thể tích. Ở điểm tương đương, CₐVₐ = CᵦVᵦ.',
+ currentbalance:'Đưa dòng điện về 0 và chỉnh TARE. Tăng dòng điện, ghi độ chênh số chỉ cân và tính B = |Δm|g/(|I|L).'
+};
+function appendReportRecords(target, source) {
+ if (!source || !txt(source)) return;
+ const table = source.closest('table') || source.querySelector('table');
+ if (table) {
+   const hasRecords = [...table.rows].some(row => [...row.cells].some(cell => cell.tagName === 'TD' && cell.colSpan === 1 && txt(cell)));
+   if (hasRecords) target.append(clean(table));
+   return;
+ }
+ const records = clean(source);
+ records.style.whiteSpace = 'pre-wrap';
+ target.append(records);
+}
 
 const css=`.report-standard{font:14px/1.5 Arial,sans-serif;color:#0f172a;background:white;padding:24px;max-width:210mm;margin:auto}.report-standard h1{text-align:center;font-size:23px;text-transform:uppercase;margin:5px 0 18px;padding-bottom:16px;border-bottom:2px solid #1e293b}.report-standard .rs-kicker{text-align:center;font-size:12px;font-weight:bold;letter-spacing:1px;color:#64748b}.report-standard .rs-info{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#f5f7fa;border:1px solid #dbe3ef;border-radius:12px;padding:14px}.report-standard label{display:flex!important;align-items:center;gap:8px;margin:0!important}.report-standard input{min-width:0;width:100%;border:0;border-bottom:1px solid #cbd5e1;background:transparent;font:inherit}.report-standard h3{font-size:14px;margin:20px 0 6px;text-transform:uppercase}.report-standard textarea{width:100%;box-sizing:border-box;min-height:65px;font:inherit;border:1px solid #cbd5e1;border-radius:10px;padding:10px}.report-standard table{width:100%;border-collapse:collapse;font-size:12px}.report-standard th,.report-standard td{border:1px solid #cbd5e1;padding:7px;text-align:center}.report-standard th{background:#e6eefb}.report-standard .rs-summary{background:#f5f7fa;border:1px solid #dbe3ef;border-radius:10px;padding:12px;white-space:pre-wrap}.report-standard .rs-sign{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin-top:25px;min-height:90px;font-weight:bold}@media(max-width:550px){.report-standard .rs-info{grid-template-columns:1fr}.report-standard{padding:10px}}`;
 const st=document.createElement('style');st.textContent=css+'#lab-report-universal{width:min(900px,96vw)!important}';document.head.append(st);
 function clean(n){const c=n.cloneNode(true);c.removeAttribute('id');c.removeAttribute('hidden');c.removeAttribute('style');c.className='';c.querySelectorAll('[id],button,input,select,canvas,svg').forEach(x=>{if(x.matches('button,input,select,canvas,svg'))x.remove();else x.removeAttribute('id')});return c}
 function root(m){return m==='khtn-lab'?document.getElementById('khtn-frame')?.contentDocument?.getElementById('lab'):document.getElementById(m)}
-function print(a){const w=window.open('','_blank');if(!w){alert('Vui lòng cho phép mở cửa sổ in.');return}const c=a.cloneNode(true);const originals=a.querySelectorAll('input,textarea');c.querySelectorAll('input,textarea').forEach((x,i)=>{const p=document.createElement('span');p.textContent=originals[i].value||'................................';p.style.whiteSpace='pre-wrap';x.replaceWith(p)});w.document.write('<!doctype html><html lang="vi"><meta charset="utf-8"><title>Báo cáo thực hành</title><style>'+css+'@page{size:A4;margin:12mm}body{margin:0} .report-standard{padding:0}tr{break-inside:avoid}thead{display:table-header-group}*{print-color-adjust:exact}</style><body>'+c.outerHTML+'</body></html>');w.document.close();w.focus();w.print()}
-window.labReport=function(m){if(m==='workspace'&&!document.body.classList.contains('cal-integrated'))return old(m);const thermal=m==='cal-overlay'||(m==='workspace'&&document.body.classList.contains('cal-integrated'));const r=thermal?document.getElementById('cal-overlay'):root(m);body.replaceChildren();const a=document.createElement('article');a.className='report-standard';a.innerHTML=`<div class="rs-kicker">BÁO CÁO THỰC HÀNH</div><h1></h1><div class="rs-info"><label>Trường:<input placeholder="................................"></label><label>Lớp:<input placeholder="........"></label><label>Nhóm / Họ và tên:<input placeholder="................................"></label><label>Ngày thực hành:<input class="rs-date"></label></div><h3>I. Mục đích và dụng cụ thí nghiệm</h3><textarea class="rs-purpose" placeholder="Nhập mục đích và dụng cụ thí nghiệm..."></textarea><h3>II. Cơ sở lý thuyết &amp; Quy trình</h3><textarea class="rs-theory" placeholder="Nhập cơ sở lý thuyết và quy trình..."></textarea><h3>III. Bảng kết quả thí nghiệm</h3><div class="rs-data"></div><h3>IV. Kết quả tính toán &amp; Nhận xét</h3><div class="rs-summary"></div><textarea class="rs-notes" placeholder="Nhập nhận xét và kết luận của nhóm thực hành..."></textarea><div class="rs-sign"><div>Nhận xét của Giáo viên</div><div>Đại diện nhóm thực hành<br><small>(Ký và ghi rõ họ tên)</small></div></div>`;
+function reportHtml(article) {
+ const copy = article.cloneNode(true);
+ const fields = article.querySelectorAll('input, textarea');
+ copy.querySelectorAll('input, textarea').forEach((field, index) => {
+   const text = document.createElement('span');
+   text.textContent = fields[index].value || '................................';
+   text.style.whiteSpace = 'pre-wrap';
+   field.replaceWith(text);
+ });
+ return '<!doctype html><html lang="vi"><meta charset="utf-8"><title>Báo cáo thực hành</title><style>'+
+   css+'@page{size:A4;margin:12mm}body{margin:0}.report-standard{padding:0}tr{break-inside:avoid}thead{display:table-header-group}*{print-color-adjust:exact}</style><body>'+
+   copy.outerHTML+'</body></html>';
+}
+function print(article) {
+ const popup = window.open('', '_blank');
+ if (!popup) { alert('Vui lòng cho phép mở cửa sổ in.'); return; }
+ popup.document.write(reportHtml(article));
+ popup.document.close();
+ popup.focus();
+ popup.print();
+}
+function buildReport(m) {
+ const thermal = m === 'cal-overlay' || (m === 'workspace' && document.body.classList.contains('cal-integrated'));
+ const r = thermal ? document.getElementById('cal-overlay') : root(m);
+ const a=document.createElement('article');a.className='report-standard';a.innerHTML=`<div class="rs-kicker">BÁO CÁO THỰC HÀNH</div><h1></h1><div class="rs-info"><label>Trường:<input placeholder="................................"></label><label>Lớp:<input placeholder="........"></label><label>Nhóm / Họ và tên:<input placeholder="................................"></label><label>Ngày thực hành:<input class="rs-date"></label></div><h3>I. Mục đích và dụng cụ thí nghiệm</h3><textarea class="rs-purpose" placeholder="Nhập mục đích và dụng cụ thí nghiệm..."></textarea><h3>II. Cơ sở lý thuyết &amp; Quy trình</h3><textarea class="rs-theory" placeholder="Nhập cơ sở lý thuyết và quy trình..."></textarea><h3>III. Bảng kết quả thí nghiệm</h3><div class="rs-data"></div><h3>IV. Kết quả tính toán &amp; Nhận xét</h3><div class="rs-summary"></div><textarea class="rs-notes" placeholder="Nhập nhận xét và kết luận của nhóm thực hành..."></textarea><div class="rs-sign"><div>Nhận xét của Giáo viên</div><div>Đại diện nhóm thực hành<br><small>(Ký và ghi rõ họ tên)</small></div></div>`;
 const q=x=>a.querySelector(x);q('h1').textContent=(thermal?document.getElementById('cal-mode')?.selectedOptions[0]?.textContent:r?.querySelector('h1,h2,#title')?.textContent)||document.getElementById('bc-exp')?.textContent||'Thí nghiệm';const e=meta(lastId);if(e&&m!=='khtn-lab'&&!thermal)q('h1').textContent=e.titleVi;q('.rs-date').value=new Date().toLocaleDateString('vi-VN');
-if(thermal){q('.rs-purpose').value='Dụng cụ: Biến áp nguồn, oát kế, nhiệt lượng kế có điện trở đốt nóng, cảm biến nhiệt độ và cân kỹ thuật.';q('.rs-theory').value='Đo công suất, thời gian, nhiệt độ và khối lượng trong quá trình gia nhiệt.';if(typeof calCompute==='function')calCompute();q('.rs-summary').textContent=document.getElementById('cal-calculation')?.textContent||'';q('.rs-notes').value=document.getElementById('cal-notes')?.value||'';if(typeof cal!=='undefined'){const t=document.createElement('table');t.innerHTML='<thead><tr><th>Lần</th><th>t (s)</th><th>P (W)</th><th>T (°C)</th><th>m (g)</th><th>E (J)</th></tr></thead><tbody></tbody>';cal.rows.forEach((v,i)=>{const tr=t.tBodies[0].insertRow();[i+1,v.t,v.p,v.T,v.m,v.Q].forEach(n=>tr.insertCell().textContent=typeof n==='number'?Number(n.toFixed(2)):n)});q('.rs-data').append(t)}}else{const theory=[...r?.querySelectorAll('.lab-local-theory-hidden,#theory')||[]].map(n=>n.textContent.trim()).filter(Boolean);q('.rs-theory').value=[...new Set(theory)].join('\n');if(m!=='rcPage')for(const t of r?.querySelectorAll('table')||[]){if(t.closest('#rcTable')||/mã màu|vạch màu/i.test(t.caption?.textContent||''))continue;q('.rs-data').append(clean(t))}q('.rs-summary').textContent=[...r?.querySelectorAll('[id*="result" i],[id*="summary" i]')||[]].filter(n=>!n.querySelector('table,canvas,input,button')&&n.textContent.trim().length<1500).map(n=>n.textContent.trim()).filter(Boolean).join('\n')}
-if(!thermal){const name=q('h1').textContent;const desc=m==='khtn-lab'?txt(r?.querySelector('#hint')):e?.descVi||'';const model=/^(chem3d-|bio-cell-|bio-dna)/.test(lastId);const goal=model?'Quan sát cấu trúc và nhận diện các thành phần của '+name+'.':'Khảo sát '+name.charAt(0).toLowerCase()+name.slice(1)+'; ghi nhận và phân tích kết quả.';q('.rs-purpose').value='Mục đích: '+goal+'\nDụng cụ: '+(apparatus[lastId]&&m!=='khtn-lab'?apparatus[lastId]:model&&m!=='khtn-lab'?'Mô hình tương tác 3D và công cụ quan sát':'Bộ mô phỏng '+name+(desc?' — '+desc:''))+'.';if(!q('.rs-theory').value.trim())q('.rs-theory').value=(desc?desc+'\n':'')+'Quy trình: Điều chỉnh thông số hoặc thao tác trên mô hình, quan sát kết quả; ghi nhận và so sánh các lần thực hiện.';const result=live(r);if(result)q('.rs-summary').textContent=result;else if(!q('.rs-summary').textContent.trim())q('.rs-summary').textContent='Chưa có giá trị đo hoặc kết quả định lượng được cung cấp bởi mô-đun này. Đối chiếu các quan sát với mục tiêu thí nghiệm.';if(m==='khtn-lab'){const records=r?.querySelector('#records');if(records&&txt(records)&&!records.querySelector('table')){const p=document.createElement('p');p.textContent=txt(records);q('.rs-data').append(p)}}}
-if(!q('.rs-data').children.length){const t=document.createElement('table');t.innerHTML='<thead><tr><th>Lần</th><th>Thông số / Quan sát</th><th>Kết quả</th></tr></thead><tbody></tbody>';for(let i=1;i<=3;i++){const tr=t.tBodies[0].insertRow();tr.insertCell().textContent=i;for(let j=0;j<2;j++)tr.insertCell().contentEditable='true'}q('.rs-data').append(t)}if(!q('.rs-summary').textContent.trim())q('.rs-summary').textContent='Chưa có kết quả tính toán tự động.';body.append(a);const b=document.createElement('button');b.textContent='In / Lưu PDF (A4)';b.onclick=()=>print(a);body.append(b);d.querySelector('strong').textContent='Báo cáo thí nghiệm';if(!d.open)d.showModal()};
+if (thermal) {
+ const mode = document.getElementById('cal-mode').value;
+ const entry = activeCatalog().find(item => item.id === 'calorimetry' && item.mode === mode);
+ q('.rs-purpose').value = 'Mục đích: ' + (entry?.desc || 'Khảo sát quá trình gia nhiệt.') +
+   '\nDụng cụ: Biến áp nguồn, oát kế, nhiệt lượng kế, điện trở đốt nóng, cảm biến nhiệt độ và cân kỹ thuật.';
+ const relationships = {
+   specific:'Tính nhiệt dung riêng từ năng lượng truyền cho nước và độ tăng nhiệt độ (Q = mcΔT).',
+   fusion:'Dùng năng lượng để làm tan nước đá ở gần 0 °C (Q = mλ).',
+   vapor:'Dùng năng lượng làm hóa hơi nước ở nhiệt độ sôi (Q = LΔm).'
+ };
+ q('.rs-theory').value = 'Ghi thời gian, công suất, nhiệt độ và khối lượng trong quá trình gia nhiệt. Chọn hai lần đo phù hợp. ' + relationships[mode];
+ q('.rs-summary').textContent = document.getElementById('cal-calculation').innerText;
+ q('.rs-notes').value = document.getElementById('cal-notes').value;
+ appendReportRecords(q('.rs-data'), document.getElementById('cal-rows'));
+} else {
+ const embedded = m === 'khtn-lab';
+ const name = q('h1').textContent;
+ const model = !embedded && e && isCatalogModel(e);
+ const goal = model ? 'Quan sát cấu trúc và nhận diện các thành phần của ' + name + '.' :
+   'Khảo sát ' + name.charAt(0).toLowerCase() + name.slice(1) + ', ghi nhận và phân tích kết quả.';
+ const tools = embedded ? 'Dụng cụ và bộ điều khiển của mô phỏng.' :
+   (apparatus[lastId] || (model ? 'Mô hình tương tác và công cụ quan sát.' : 'Bộ mô phỏng ' + name + '.'));
+ q('.rs-purpose').value = 'Mục đích: ' + goal + '\nDụng cụ: ' + tools;
+ const theory = [...r?.querySelectorAll('.lab-local-theory-hidden,#theory') || []].map(txt).filter(Boolean);
+ const procedure = (!embedded && reportProcedures[lastId]) ||
+   (model ? 'Thao tác trên mô hình để quan sát và mô tả cấu trúc.' :
+   'Thiết lập một cấu hình, thay đổi từng thông số, ghi kết quả quan sát rồi so sánh các lần thực hiện.');
+ q('.rs-theory').value = [[...new Set(theory)].join('\n') || (embedded ? '' : e?.descVi), 'Quy trình: ' + procedure].filter(Boolean).join('\n');
+ const selector = reportRecords[m];
+ if (selector) appendReportRecords(q('.rs-data'), r?.querySelector(selector));
+}
+if (!q('.rs-data').children.length) {
+ const table = document.createElement('table');
+ table.innerHTML = '<thead><tr><th>Lần</th><th>Thông số / Quan sát</th><th>Kết quả</th></tr></thead><tbody></tbody>';
+ for (let i = 1; i <= 3; i++) {
+   const row = table.tBodies[0].insertRow();
+   row.insertCell().textContent = i;
+   row.insertCell().contentEditable = 'true';
+   row.insertCell().contentEditable = 'true';
+ }
+ q('.rs-data').append(table);
+}
+if (!q('.rs-summary').textContent.trim()) {
+ q('.rs-summary').textContent = 'Nhận xét dựa trên kết quả đã ghi hoặc quan sát từ mô phỏng.';
+}
+return a;
+}
+window.calReportHtml = () => reportHtml(buildReport('cal-overlay'));
+window.labReport = function(m) {
+ if (m === 'workspace' && !document.body.classList.contains('cal-integrated')) return old(m);
+ const article = buildReport(m);
+ const button = document.createElement('button');
+ button.type = 'button';
+ button.textContent = 'In / Lưu PDF (A4)';
+ button.onclick = () => print(article);
+ body.replaceChildren(article, button);
+ d.querySelector('strong').textContent = 'Báo cáo thí nghiệm';
+ if (!d.open) d.showModal();
+};
 })();</script>

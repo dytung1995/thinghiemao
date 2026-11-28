@@ -1,7 +1,7 @@
 (() => {
   const tools = window.labCircuitGeometry;
   if (!tools) return;
-  const {T, setup, mat, box, cyl, label, tube} = tools;
+  const {T, setup, mat, box, cyl, label} = tools;
   const $ = id => document.getElementById(id);
   const round = (n, digits = 2) => Number(n).toFixed(digits);
   const style = `
@@ -195,10 +195,14 @@
     return plane;
   }
 
-  function terminal(b, x, z, polarity = 'red', y = .52) {
+  function cableEnd(x, y, z, direction = null, floor = .32) {
+    return {point:new T.Vector3(x,y,z),direction,floor};
+  }
+
+  function terminal(b, x, z, polarity = 'red', y = .52, direction = null) {
     cyl(b.root, .13, .07, b.palette.steel, x, y, z);
-    cyl(b.root, .09, .15, b.palette[polarity], x, y + .08, z);
-    return [x, y + .16, z];
+    cyl(b.root, .09, .16, b.palette[polarity], x, y + .09, z);
+    return cableEnd(x,y+.16,z,direction);
   }
 
   function mark(b, item, action) {
@@ -209,10 +213,46 @@
     return item;
   }
 
-  function line(b, start, end, color = 'red', via = [], radius = .052) {
-    const points = [start, ...via.map(([x,z,y = .27]) => [x,y,z]), end];
-    tube(b.root, points, b.palette[color], radius);
-    return b.root.children.at(-1);
+  function socketExit(end) {
+    const {point,direction,floor}=end;
+    if (!direction) return [point];
+    const [dx,dz]=direction;
+    // Leave the socket above the faceplate before dropping toward the board.
+    return [point,
+      new T.Vector3(point.x+dx*.12,point.y+.05,point.z+dz*.12),
+      new T.Vector3(point.x+dx*.41,point.y+.025,point.z+dz*.41),
+      new T.Vector3(point.x+dx*.51,floor,point.z+dz*.51)];
+  }
+
+  function roundedCable(points) {
+    const route = points.filter((point,index)=>index===0 || point.distanceTo(points[index-1])>.012);
+    const curve = new T.CurvePath();
+    let from = route[0];
+    for (let i=1;i<route.length-1;i++) {
+      const corner=route[i], before=route[i-1], after=route[i+1];
+      // Trim the bend on the original segments. A spline can dip under the
+      // board or cut a device corner when the route changes height sharply.
+      const radius=Math.min(.23,corner.distanceTo(before)*.38,corner.distanceTo(after)*.38);
+      const entry=corner.clone().lerp(before,radius/corner.distanceTo(before));
+      const exit=corner.clone().lerp(after,radius/corner.distanceTo(after));
+      curve.add(new T.LineCurve3(from,entry));
+      curve.add(new T.QuadraticBezierCurve3(entry,corner,exit));
+      from=exit;
+    }
+    curve.add(new T.LineCurve3(from,route.at(-1)));
+    return curve;
+  }
+
+  function line(b, start, end, color = 'red', via = []) {
+    const points=[...socketExit(start),...via.map(([x,z,y=.28])=>new T.Vector3(x,y,z)),
+      ...socketExit(end).reverse()];
+    const path=roundedCable(points);
+    const segments=Math.max(28,Math.ceil(path.getLength()*22));
+    const cable=new T.Mesh(new T.TubeGeometry(path,segments,.054,8,false),b.palette[color]);
+    cable.castShadow=true;
+    cable.receiveShadow=true;
+    b.root.add(cable);
+    return cable;
   }
 
   function register(b, update) {
@@ -224,21 +264,21 @@
     mark(b, plate(b, x, z, width, 1.72, b.palette.case, .46, .65), action);
     plate(b, x, z, width - .18, 1.57, b.palette.plastic, .82, .08);
     const title = text(b, x, z - .51, width - .31, .3, name, {y:.87});
-    const screen = text(b, x, z, width - .34, .52, '—', {color, background:'#071519', y:.87});
+    const screen = text(b, x, z-.015, width - .28, .58, '—', {color, background:'#071519', y:.875});
     return {
       title, screen,
-      red: terminal(b, x - width * .34, z + .62, 'red', .87),
-      black: terminal(b, x + width * .34, z + .62, 'black', .87)
+      red: terminal(b, x - width * .34, z + .64, 'red', .87, [0,1]),
+      black: terminal(b, x + width * .34, z + .64, 'black', .87, [0,1])
     };
   }
 
   function lever(b, x, z, action, isClosed, name = 'KHÓA K') {
     mark(b, plate(b, x, z, 1.83, 1.22, b.palette.plastic), action);
     text(b, x, z + .43, 1.55, .24, name);
-    const left = terminal(b, x - .63, z, 'brass');
-    const right = terminal(b, x + .63, z, 'brass');
+    const left = terminal(b, x - .63, z, 'brass', .52, [-1,0]);
+    const right = terminal(b, x + .63, z, 'brass', .52, [1,0]);
     const pivot = new T.Group();
-    pivot.position.set(...left);
+    pivot.position.copy(left.point);
     b.root.add(pivot);
     mark(b, box(pivot, 1.26, .075, .16, b.palette.brass, .63, 0, 0), action);
     mark(b, box(pivot, .25, .22, .30, b.palette.black, 1.04, .09, 0), action);
@@ -255,7 +295,7 @@
   function module(b, x, z, name, kind, options = {}) {
     const {action, width = 2.38, read, reversed} = options;
     mark(b, plate(b, x, z, width, 1.15, b.palette.plastic, .28, .26), action);
-    text(b, x, z - .40, width - .15, .26, name, {y:.42});
+    text(b,x,z+(read?-.43:.41),width-.15,.27,name,{y:.43});
     const reach = width * .39;
     axle(b, x, .55, z, .045, reach * 2, b.palette.steel);
     if (kind === 'coil') {
@@ -285,27 +325,28 @@
       const screen = text(b, x, z + .43, width - .13, .28, '—', {y:.43});
       register(b, state => screen.set(read(state)));
     }
-    return {left:terminal(b, x - reach, z), right:terminal(b, x + reach, z, 'black')};
+    return {left:terminal(b,x-reach,z,'red',.52,[-1,0]),right:terminal(b,x+reach,z,'black',.52,[1,0])};
   }
 
   function dial(b, x, z, title, action, value, display) {
     mark(b, plate(b, x, z, 2.56, 1.9, b.palette.case, .40, .54), action);
     text(b, x, z - .68, 2.32, .27, title, {y:.69,color:'#edf5ff'});
-    cyl(b.root, .55, .12, b.palette.steel, x, .75, z);
+    const knobX=x-.28;
+    cyl(b.root,.55,.12,b.palette.steel,knobX,.75,z);
     const pointer = new T.Group();
-    pointer.position.set(x, .91, z);
+    pointer.position.set(knobX,.91,z);
     b.root.add(pointer);
     mark(b, cyl(pointer, .42, .32, b.palette.black, 0, 0, 0), action);
     box(pointer, .07, .022, .27, b.palette.plastic, 0, .17, -.17);
-    const screen = text(b, x, z + .55, 1.12, .31, '—', {y:.7,color:'#d9f9ff',background:'#0c1c2b'});
+    const screen = text(b,x+.68,z+.25,.97,.36,'—',{y:.7,color:'#d9f9ff',background:'#0c1c2b'});
     register(b, state => {
       pointer.rotation.y = 2.36 - value(state) * 4.72;
       screen.set(display(state));
     });
     return {
-      plus:terminal(b, x + .98, z + .67, 'red', .68),
-      minus:terminal(b, x - .98, z + .67, 'black', .68),
-      wiper:terminal(b, x, z + .90, 'red', .68)
+      plus:terminal(b,x+.98,z+.67,'red',.68,[.6,.8]),
+      minus:terminal(b,x-.98,z+.67,'black',.68,[-.6,.8]),
+      wiper:terminal(b,x,z+.88,'red',.68,[0,1])
     };
   }
 
@@ -321,7 +362,7 @@
     b.root.add(bulb);
     mark(b, bulb, action);
     register(b, state => { material.emissiveIntensity = brightness(state) * 1.7; });
-    return {red:terminal(b, x - .56, z + .45), black:terminal(b, x + .56, z + .45, 'black')};
+    return {red:terminal(b,x-.56,z+.45,'red',.57,[0,1]),black:terminal(b,x+.56,z+.45,'black',.57,[0,1])};
   }
 
   function layer(b, build) {
@@ -336,8 +377,13 @@
 
   function voltageLeads(b, volt, pairs) {
     const layers = Object.entries(pairs).map(([key,[positive,negative]]) => [key, layer(b, () => {
-      line(b, volt.red, positive, 'red', [[positive[0] - .18, 3.27], [positive[0] - .13, positive[2] + .67]]);
-      line(b, volt.black, negative, 'black', [[negative[0] + .19, 3.53], [negative[0] + .15, negative[2] + .74]]);
+      const left=positive.point, right=negative.point;
+      line(b,volt.red,positive,'red',[
+        [-1.56,3.58],[-1.58,1.48],[left.x-.55,1.46],[left.x-.57,left.z+.36]
+      ]);
+      line(b,volt.black,negative,'black',[
+        [1.56,3.60],[1.62,1.49],[right.x+.56,1.44],[right.x+.61,right.z+.35]
+      ]);
     })]);
     register(b, state => {
       for (const [key, group] of layers) group.visible = key === state.target;
@@ -352,15 +398,15 @@
     const limit = module(b,-.53,.12,'ĐIỆN TRỞ 10 Ω','resistor');
     const pot = dial(b,3.52,.58,'BIẾN TRỞ 100 Ω','pot',s=>s.r/100,s=>s.r+' Ω');
     const volt = meter(b,-2.55,2.64,'VÔN KẾ');
-    line(b,source.red,key.left,'red',[[-4.82,-3.34],[-1.58,-3.33]]);
-    line(b,key.right,amp.red,'red',[[.48,-1.31],[2.56,-1.34]]);
-    line(b,amp.black,diode.left,'red',[[4.83,-.86],[1.15,-.86],[-4.68,-.86]]);
+    line(b,source.red,key.left,'red',[[-4.55,-1.19],[-1.88,-1.30],[-1.78,-2.45]]);
+    line(b,key.right,amp.red,'red',[[.86,-2.45],[1.62,-1.46],[2.64,-1.30]]);
+    line(b,amp.black,diode.left,'red',[[4.92,-1.21],[4.90,-.91],[-5.02,-.92],[-5.04,.12]]);
     line(b,diode.right,limit.left);
-    line(b,limit.right,pot.wiper,'red',[[1.2,.83],[2.87,1.69]]);
-    line(b,source.red,pot.plus,'red',[[-5.12,-2.63],[-4.7,-3.59],[4.96,-3.5],[5.12,1.11]]);
-    line(b,source.black,pot.minus,'black',[[-2.46,-1.05],[1.83,-1.02],[1.83,1.31]]);
-    line(b,diode.left,volt.red,'red',[[-4.86,2.85],[-4.02,3.37]]);
-    line(b,diode.right,volt.black,'black',[[-2.12,1.09],[-1.42,2.56]]);
+    line(b,limit.right,pot.wiper,'red',[[1.00,1.39],[1.73,2.18],[3.50,2.22]]);
+    line(b,source.red,pot.plus,'red',[[-5.14,-1.15],[-5.25,-3.53],[5.17,-3.53],[5.19,1.78]]);
+    line(b,source.black,pot.minus,'black',[[-2.62,-1.08],[1.23,-1.09],[1.59,1.77],[2.14,1.80]]);
+    line(b,diode.left,volt.red,'red',[[-5.14,.31],[-5.11,3.55],[-3.41,3.74]]);
+    line(b,diode.right,volt.black,'black',[[-2.05,1.07],[-1.14,1.47],[-1.09,3.64],[-1.66,3.74]]);
     const polarity = text(b, 2.72, 2.87, 3.85, .36, 'PHÂN CỰC THUẬN', {y:.19});
     register(b, s => {
       source.screen.set(round(s.vs)+' V');
@@ -380,21 +426,24 @@
     const key = lever(b,0,-2.46,'power',s=>s.on);
     const am = meter(b,3.55,-2.4,'AMPE KẾ',{color:'#ffc773'});
     const volt = meter(b,0,2.64,'VÔN KẾ',{action:single||isRLC?null:'total'});
-    line(b,source.red,key.left,'red',[[-4.65,-3.37],[-.84,-3.38]]);
-    line(b,key.right,am.red,'red',[[1.02,-1.32],[2.55,-1.35]]);
+    line(b,source.red,key.left,'red',[[-4.40,-1.15],[-1.38,-1.16],[-1.33,-2.46]]);
+    line(b,key.right,am.red,'red',[[1.31,-2.46],[1.62,-1.50],[2.63,-1.23]]);
     const modules = isRLC ?
       [['r',-3.55,.22,'ĐIỆN TRỞ R','resistor','Ω'],['l',0,.22,'CUỘN CẢM L','coil','mH'],['c',3.55,.22,'TỤ ĐIỆN C','capacitor','µF']] :
       single ? [['r',0,.25,'ĐIỆN TRỞ R','resistor','Ω']] :
-      parallel ? [['r1',0,-.13,'ĐIỆN TRỞ R₁','resistor','Ω'],['r2',0,1.22,'ĐIỆN TRỞ R₂','resistor','Ω']] :
+      parallel ? [['r1',0,-.13,'ĐIỆN TRỞ R₁','resistor','Ω'],['r2',0,1.05,'ĐIỆN TRỞ R₂','resistor','Ω']] :
       [['r1',-2.10,.25,'ĐIỆN TRỞ R₁','resistor','Ω'],['r2',2.10,.25,'ĐIỆN TRỞ R₂','resistor','Ω']];
     const parts = modules.map(([key,x,z,title,type,unit]) =>
       [key,module(b,x,z,title,type,{action:key,read:s=>s[key]+' '+unit})]);
     const first = parts[0][1], last = parts.at(-1)[1];
-    line(b,am.black,first.left,'red',[[4.88,-.8],[first.left[0]-.20,-.71]]);
-    line(b,last.right,source.black,'black',[[last.right[0]+.24,last.right[2]+.46],[5.02,1.95],[4.95,3.55],[-5.03,3.57],[-5.05,-1.33],[-2.52,-1.25]]);
+    const left=first.left.point;
+    const right=last.right.point;
+    line(b,am.black,first.left,'red',[[4.95,-1.20],[4.91,-.84],[left.x-.63,-.84],[left.x-.60,left.z]]);
+    line(b,last.right,source.black,'black',[[right.x+.62,right.z+.34],[5.13,1.98],[5.12,3.55],
+      [-5.19,3.53],[-5.18,-.97],[-2.72,-.96]]);
     if (parallel) {
-      line(b,first.left,last.left,'red',[[-1.6,.37],[-1.53,.98]]);
-      line(b,first.right,last.right,'black',[[1.65,.37],[1.59,.98]]);
+      line(b,first.left,last.left,'red',[[-1.60,.28],[-1.62,.71]]);
+      line(b,first.right,last.right,'black',[[1.59,.28],[1.60,.71]]);
     } else {
       for (let i=1;i<parts.length;i++) line(b,parts[i-1][1].right,parts[i][1].left);
     }
@@ -413,51 +462,50 @@
     const source = meter(b,-4,-1.58,'NGUỒN AC',{action:'power',width:2.15});
     const key = lever(b,-2.56,-2.91,'power',s=>s.on);
     const load = lamp(b,3.97,-1.60,null,s=>s.bright,'ĐÈN 6 V');
-    line(b,source.red,key.left,'red',[[-5.08,-1.5],[-4.92,-3.48],[-3.38,-3.52]]);
+    line(b,source.red,key.left,'red',[[-5.39,-.31],[-5.39,-3.56],[-3.86,-3.56],[-3.91,-2.91]]);
     const capacitor = module(b,3.48,.65,'TỤ LỌC','filter',{action:'filter',read:s=>s.cap?s.capValue+' µF':'NGẮT'});
     const power = meter(b,-3.50,2.13,'ĐẦU RA RMS',{width:2.54});
-    const A = [-2.37,.38,-.33], B = [1.36,.38,-.33];
-    const P = [-.48,.38,-2.19], N = [-.48,.38,1.53];
     const emitting = mat(0x4f915c,.13,.39,{emissive:0x27a244,emissiveIntensity:.6});
     const diodeVisuals = [];
     const layers = [
       layer(b,()=>{
-        line(b,key.right,load.red,'red',[[-.94,-3.08],[2.56,-2.94],[2.92,-1.69]]);
-        line(b,load.black,source.black,'black',[[4.8,2.74],[-2.2,2.8],[-2.05,-.9]]);
+        line(b,key.right,load.red,'red',[[-.94,-3.09],[2.81,-3.08],[2.80,-.54]]);
+        line(b,load.black,source.black,'black',[[5.04,-.51],[5.08,2.74],[-2.22,2.77],[-2.12,-.32]]);
       }),
       layer(b,()=>{
         const diode = module(b,-.25,-.95,'DIODE','diode');
-        line(b,key.right,diode.left,'red',[[-1.83,-2.18],[-1.53,-1.31]]);
-        line(b,diode.right,load.red);
-        line(b,load.black,source.black,'black',[[4.84,2.91],[-2.23,2.88],[-2.20,-.5]]);
+        line(b,key.right,diode.left,'red',[[-1.37,-2.08],[-1.54,-1.63]]);
+        line(b,diode.right,load.red,'red',[[2.73,-.95],[2.82,-.56]]);
+        line(b,load.black,source.black,'black',[[5.06,-.48],[5.11,2.89],[-2.22,2.89],[-2.14,-.33]]);
       }),
       layer(b,()=>{
-        for (const [x,,z] of [A,B,P,N]) terminal(b,x,z,'steel',.25);
+        const [A,B,P,N]=[[-2.37,-.33],[1.36,-.33],[-.48,-2.19],[-.48,1.53]]
+          .map(([x,z])=>terminal(b,x,z,'steel',.25));
         const bridges = [[A,P],[B,P],[N,A],[N,B]];
-        bridges.forEach(([from,to],index)=>{
-          const x=(from[0]+to[0])/2,z=(from[2]+to[2])/2;
-          const group=new T.Group();group.position.set(x,0,z);
-          group.rotation.y=-Math.atan2(to[2]-from[2],to[0]-from[0]);
+        bridges.forEach(([start,end],index)=>{
+          const from=start.point,to=end.point;
+          const x=(from.x+to.x)/2,z=(from.z+to.z)/2;
+          const group=new T.Group();group.position.set(x,from.y,z);
+          group.rotation.y=-Math.atan2(to.z-from.z,to.x-from.x);
           const current=b.root;current.add(group);b.root=group;
-          const span=Math.hypot(to[0]-from[0],to[2]-from[2]);
-          axle(b,0,.38,0,.043,span,b.palette.steel);
-          diodeVisuals.push(axle(b,0,.38,0,.14,.69,b.palette.black));
-          axle(b,.23,.38,0,.144,.070,b.palette.steel);
+          axle(b,0,0,0,.043,from.distanceTo(to),b.palette.steel);
+          diodeVisuals.push(axle(b,0,0,0,.14,.69,b.palette.black));
+          axle(b,.23,0,0,.144,.070,b.palette.steel);
           b.root=current;
           text(b,x,z+.30,.57,.21,'D'+(index+1),{y:.22});
         });
-        line(b,key.right,A,'red',[[-2.12,-2.13],[-2.65,-.73]]);
+        line(b,key.right,A,'red',[[-1.38,-2.06],[-2.12,-1.72],[-2.59,-.77]]);
         line(b,source.black,B,'black',[[-2.8,.91],[1.31,.87]]);
-        line(b,P,load.red,'red',[[1.43,-2.24],[2.93,-1.78]]);
-        line(b,load.black,N,'black',[[4.95,-.24],[4.82,1.65],[.55,1.77]]);
+        line(b,P,load.red,'red',[[1.43,-2.27],[2.83,-2.25],[2.84,-.56]]);
+        line(b,load.black,N,'black',[[5.06,-.52],[5.08,1.67],[.55,1.77]]);
       })
     ];
     const cap = layer(b,()=>{
-      line(b,load.red,capacitor.left);
-      line(b,capacitor.right,load.black,'black');
+      line(b,load.red,capacitor.left,'red',[[2.53,-.53],[1.87,-.05]]);
+      line(b,capacitor.right,load.black,'black',[[5.17,.64],[5.16,-.55]]);
     });
     line(b,power.red,load.red,'red',[[-2.2,3.31],[2.04,3.34],[2.12,-.07]]);
-    line(b,power.black,load.black,'black',[[-1.55,2.61],[4.75,2.63],[4.88,.35]]);
+    line(b,power.black,load.black,'black',[[-1.62,3.06],[5.32,3.04],[5.32,-.65],[4.84,-.65]]);
     const modeLabel = text(b,.7,3.14,3.64,.35,'',{y:.2});
     register(b,s=>{
       source.screen.set(round(s.u)+' V');
@@ -472,55 +520,23 @@
     });
   }
 
-  function photoBench(b) {
-    plate(b, 0,-.35,9.7,5.2,b.palette.plastic,.37,.48);
-    text(b,0,-2.49,8,.39,'THIẾT BỊ KHẢO SÁT DÒNG QUANG ĐIỆN',{y:.64});
-    const diode = new T.MeshStandardMaterial({color:0x213248,emissive:0xff0000,emissiveIntensity:0});
-    const led = axle(b,-3,1,-1.25,.32,.72,diode);
-    mark(b, led, 'color');
-    axle(b,-.22,1,-1.25,.38,4.93,b.palette.black);
-    for (const x of [-2.48,1.84]) axle(b,x,1,-1.25,.405,.15,b.palette.steel);
-    const detector = plate(b,2.8,-1.25,1.23,1.32,b.palette.case,.87,.85);
-    text(b,2.8,-1.27,1.13,.29,'TẾ BÀO',{y:1.32,color:'#ecf5ff'});
-    const iMeter = meter(b,-2.83,1.36,'DÒNG QUANG ĐIỆN');
-    const volt = meter(b,2.83,1.36,'ĐIỆN ÁP');
-    const switcher = lever(b,0,1.48,'reverse',s=>!s.reverse,'ĐẢO CỰC');
-    const panelName = text(b,0,.36,2.5,.26,'',{y:.66});
-    mark(b,detector,'volt');
-    mark(b,plate(b,-3.31,-.05,1.4,.57,b.palette.case,.68,.20),'color');
-    text(b,-3.31,-.05,1.27,.30,'MÀU LED',{y:.80,color:'#f3f7ff'});
-    mark(b,plate(b,-1.75,-.05,1.37,.57,b.palette.case,.68,.20),'light');
-    text(b,-1.75,-.05,1.30,.29,'ĐỘ SÁNG',{y:.80,color:'#f3f7ff'});
-    mark(b,plate(b,3.4,-.07,1.38,.57,b.palette.case,.68,.20),'volt');
-    text(b,3.4,-.07,1.28,.30,'ĐIỆN ÁP',{y:.80,color:'#f3f7ff'});
-    line(b,iMeter.black,switcher.left,'black',[[-1.34,2.48],[-1.08,1.72,.72]]);
-    line(b,switcher.right,volt.red,'red',[[1.11,1.62,.72],[1.29,2.38,.68]]);
-    register(b,s=>{
-      diode.emissive.setHex([0x161c22,0xff3b35,0x1ee65e,0x236dff][s.color]);
-      diode.emissiveIntensity = s.color ? s.light / 38 : 0;
-      iMeter.screen.set(round(s.i)+' µA');
-      volt.screen.set(round(s.u,1)+' V');
-      panelName.set(['LED TẮT','ĐỎ · 630 nm','LỤC · 525 nm','LAM · 470 nm'][s.color]+' · '+s.light+'%');
-    });
-  }
-
   function logicBench(b, initial) {
     const a = meter(b,-3.7,-1.58,'ĐẦU VÀO A',{action:'A',width:2.13});
     const inputB = initial.unary ? null : meter(b,-3.7,1.46,'ĐẦU VÀO B',{action:'B',width:2.13});
     const gate = meter(b,0,-.23,'CỔNG '+initial.gate,{width:2.45});
     const supply = meter(b,0,2.62,'NGUỒN DC',{width:2.24});
     const led = lamp(b,3.86,-.25,null,s=>s.out,'LED Y');
-    const inA = terminal(b,-1.03,-.72,'red',.86);
-    const inB = initial.unary ? null : terminal(b,-1.03,.11,'red',.86);
-    const out = terminal(b,1.03,-.27,'red',.86);
-    line(b,a.red,inA,'red',[[-5.05,-.92],[-2.0,-.91]]);
-    if (inputB) line(b,inputB.red,inB,'red',[[-4.97,2.7],[-2.02,2.68],[-1.61,.63]]);
-    line(b,out,led.red,'red',[[1.81,-.26],[2.58,.09]]);
+    const inA = terminal(b,-1.03,-.72,'red',.86,[-1,0]);
+    const inB = initial.unary ? null : terminal(b,-1.03,.11,'red',.86,[-1,0]);
+    const out = terminal(b,1.03,-.27,'red',.86,[1,0]);
+    line(b,a.red,inA,'red',[[-3.39,-.45],[-1.70,-.44]]);
+    if (inputB) line(b,inputB.red,inB,'red',[[-5.23,2.63],[-5.21,.32],[-1.78,.32]]);
+    line(b,out,led.red,'red',[[2.75,-.28],[2.78,.72]]);
     line(b,led.black,supply.black,'black',[[5.07,.72],[4.9,3.35],[1.2,3.42]]);
     line(b,supply.red,gate.red,'red',[[-1.16,3.5],[-1.34,1.35]]);
-    line(b,gate.black,supply.black,'black',[[1.63,.97],[1.5,2.56]]);
-    line(b,a.black,supply.black,'black',[[-2.48,2.5],[-2.38,3.63],[.38,3.66]]);
-    if (inputB) line(b,inputB.black,supply.black,'black',[[-2.1,3.14],[.40,3.5]]);
+    line(b,gate.black,supply.black,'black',[[1.61,.91],[1.58,3.61],[1.22,3.69]]);
+    line(b,a.black,supply.black,'black',[[-2.28,-.45],[-2.24,3.61],[.37,3.64]]);
+    if (inputB) line(b,inputB.black,supply.black,'black',[[-2.08,2.66],[-2.05,3.76],[.39,3.76]]);
     register(b,s=>{
       a.screen.set('A = '+s.a);
       inputB?.screen.set('B = '+s.b);
@@ -536,15 +552,15 @@
     const volt=meter(b,2.92,1.69,'VÔN KẾ');
     mark(b,plate(b,-2,1.13,3.05,1.55,b.palette.plastic), 'sample');
     text(b,-2,.56,2.6,.24,'MẪU KIỂM TRA');
-    const left=terminal(b,-3.14,1.26),right=terminal(b,-.86,1.26,'black');
+    const left=terminal(b,-3.14,1.26,'red',.52,[-1,0]),right=terminal(b,-.86,1.26,'black',.52,[1,0]);
     const materials=[b.palette.steel,b.palette.blue,b.palette.beige,mat(0x88ccec,.1,.18,{transparent:true,opacity:.58})];
     const sample=mark(b,plate(b,-2,1.26,2.23,.35,materials[0],.68,.18),'sample');
     const name=text(b,-2,1.74,2.8,.25,'');
-    line(b,source.red,key.left,'red',[[-4.76,-2.64],[-1.22,-2.99]]);
+    line(b,source.red,key.left,'red',[[-4.34,-.83],[-1.33,-.84],[-1.35,-2.15]]);
     line(b,key.right,bulb.red,'red',[[1.28,-1.18],[2.7,-1.07]]);
-    line(b,bulb.black,right,'black',[[4.94,-.65],[4.06,.15],[.03,.17]]);
+    line(b,bulb.black,right,'black',[[4.94,-.71],[4.06,.08],[-.10,.20],[-.12,1.23]]);
     line(b,left,source.black,'black',[[-4.53,1.44],[-4.55,-.64],[-2.67,-.62]]);
-    line(b,bulb.red,volt.red,'red',[[2.15,-.50],[1.78,2.24]]);
+    line(b,bulb.red,volt.red,'red',[[1.45,-.55],[1.42,2.74],[1.79,2.84]]);
     line(b,bulb.black,volt.black,'black',[[4.65,-.64],[4.69,2.52]]);
     register(b,s=>{
       source.screen.set(round(s.u,1)+' V');
@@ -584,8 +600,8 @@
       clip.position.x=x1+(x2-x1)*s.length/100;
       clip.position.z=z;
       connectors=[
-        line(b,ohm.black,[x1,.71,z],'black',[[4.9,3.27],[-4.94,3.26],[-4.91,z+.34]]),
-        line(b,ohm.red,[clip.position.x,.90,z],'red',[[2.24,2.3],[1.79,z+.49],[clip.position.x,z+.55]])
+        line(b,ohm.black,cableEnd(x1,.72,z,[-1,0]),'black',[[4.94,3.30],[-5.18,3.31],[-5.18,z]]),
+        line(b,ohm.red,cableEnd(clip.position.x,.90,z,[0,1],.65),'red',[[2.30,2.37],[1.68,z+.62,.65],[clip.position.x,z+.58,.65]])
       ];
     });
   }
@@ -604,7 +620,7 @@
     b.root=old;
     mark(b,plate(b,-3.45,1.78,2.1,.81,b.palette.plastic),'pole');
     text(b,-3.45,1.79,1.88,.30,'ĐẢO CỰC',{y:.63});
-    line(b,coil.left,meterI.red,'red',[[.11,.11],[1.15,1.01],[1.9,2.12]]);
+    line(b,coil.left,meterI.red,'red',[[-.43,.37],[1.45,.43],[1.89,2.47]]);
     line(b,coil.right,meterI.black,'black',[[4.25,-.64],[4.89,.61],[4.93,2.20]]);
     const direction=text(b,0,2.55,2.3,.39,'',{y:.18});
     register(b,s=>{
@@ -679,18 +695,6 @@
       actions:{
         power:{activate:()=>toggleInput('rectPower','input')},
         filter:{activate:()=>toggleInput('rectCapOn','input')}
-      }
-    })],
-    ['peDialog',()=>({
-      id:'photoelectric', original:$('peDialog').querySelector('.pe-device > svg'), build:photoBench,
-      read:()=>{
-        const color=Number($('peColor').value),light=Number($('peLight').value),reverse=$('peRev').checked;
-        const u=Number($('peVolt').value)*(reverse?-1:1);
-        return {color,light,u,reverse,i:peCalc(u,color,light)};
-      },
-      actions:{
-        color:{activate:()=>inputChoice('peColor',(Number($('peColor').value)+1)%4)},
-        light:range('peLight'),volt:range('peVolt'),reverse:{activate:()=>toggleInput('peRev')}
       }
     })],
     ['logicPage',()=>({
@@ -875,7 +879,7 @@
       const aspect=width/height;
       const distance=Math.max(1,1.47/aspect);
       renderer.cam.aspect=aspect;
-      renderer.cam.position.set(0,9.6*distance,12.6*distance);
+      renderer.cam.position.set(0,11.8*distance,11.1*distance);
       renderer.cam.lookAt(0,.44,0);
       renderer.cam.updateProjectionMatrix();
     }

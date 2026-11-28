@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## 0.4.0 — Lắp ráp và kiểm thử mạch điện
+
+- Thêm breadboard tương tác cho môn Công nghệ với nguồn DC, nguồn AC, điện trở, diode, LED, tụ điện, transistor NPN, công tắc và dây nối.
+- Chạy thử mạch, đo điện áp và dòng điện, ghi số liệu và mở báo cáo A4. Kèm mạch LED, chỉnh lưu và transistor mẫu.
+- Sửa dây bị khuất ở bàn mạch 3D và nâng góc nhìn để dễ đọc đồng hồ.
+- Hiển thị thiết bị Quang điện ngoài theo mặt máy gốc. Giữ sơ đồ thumbnail của cổng logic và gắn ảnh theo môn học để tránh trùng mã bài.
+
 ## 0.3.0 — Thiết bị mạch điện 3D
 
 - Bổ sung bàn mạch 3D cho thí nghiệm diode, Zener, RLC, chỉnh lưu, quang điện, cổng logic và sáu bài mạch điện, cảm ứng điện từ trong Khoa học tự nhiên.

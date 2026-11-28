@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cổng Thí Nghiệm Ảo KHTN (Vật lý • Hoá học • Sinh học) — TT 39/2021</title>
+  <link rel="stylesheet" href="assets/circuit-builder.css">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
@@ -2251,14 +2252,14 @@ function galleryEntries(topic){return topic.experiments.flatMap(exp=>exp.id==='c
 {...exp,mode:'fusion',titleVi:'Đo nhiệt nóng chảy riêng',titleEn:'Latent heat of fusion',descVi:'Quan sát nước đá tan khi cung cấp nhiệt.',descEn:'Observe melting ice.',thumbSvg:calGalleryThumb('fusion')},
 {...exp,mode:'vapor',titleVi:'Đo nhiệt hóa hơi riêng',titleEn:'Latent heat of vaporization',descVi:'Đun sôi nước và theo dõi khối lượng giảm.',descEn:'Boil water and measure mass loss.',thumbSvg:calGalleryThumb('vapor')}
 ]:[exp]);}
-    const circuitThumbnails = new Set([
-      'diode','zener','rlc','rectifierLab','photoelectric',
-      'logic-AND','logic-OR','logic-NOT','logic-NAND','logic-NOR','logic-XOR','logic-XNOR','logic-BUF',
-      'ohm','series','parallel','conductTest','wireResistance','inductionLab'
-    ]);
+    const circuitThumbnails = {
+      physics: new Set(['diode','zener','rlc']),
+      technology: new Set(['rectifierLab']),
+      khtn: new Set(['ohm','series','parallel','conductTest','wireResistance','inductionLab'])
+    };
 
-    function circuitThumbnail(id) {
-      return circuitThumbnails.has(id) ? 'assets/circuits/' + id + '.webp' : '';
+    function circuitThumbnail(subject,id) {
+      return circuitThumbnails[subject]?.has(id) ? 'assets/circuits/' + id + '.webp' : '';
     }
 
     function renderTopicsGallery() {
@@ -2272,7 +2273,7 @@ function galleryEntries(topic){return topic.experiments.flatMap(exp=>exp.id==='c
         const cardsHtml = entries.map((exp) => {
           const title = portal.lang === 'vi' ? exp.titleVi : exp.titleEn;
           const desc = portal.lang === 'vi' ? exp.descVi : exp.descEn;
-          const preview = circuitThumbnail(exp.id);
+          const preview = circuitThumbnail(portal.subject,exp.id);
           const thumbnail = preview ?
             `<img class="circuit-thumbnail" src="${preview}" alt="" loading="lazy">` : exp.thumbSvg;
           if (exp.ready) {
@@ -2361,6 +2362,7 @@ function galleryEntries(topic){return topic.experiments.flatMap(exp=>exp.id==='c
     }
 
     function openExperiment(expId) {
+      if(expId==='circuit-builder'){window.openCircuitBuilder();return;}
  if(["rampPull","rampAccel","rampFriction"].includes(expId)){rampOpen(["rampPull","rampAccel","rampFriction"].indexOf(expId));return;}
  if(["consMomentum","consRamp","consPendulum"].includes(expId)){consOpen(["consMomentum","consRamp","consPendulum"].indexOf(expId));return;}
  if(expId==='rectifierLab'){rectOpen();return;} 
@@ -8215,7 +8217,7 @@ function khtnWithUnifiedStyle(html) {
   const withThumbnails = styled.replace(/const\s+galleryArt\s*=\s*(\{[^\n]+\});/, (match, json) => {
     const art = JSON.parse(json);
     for (const id of Object.keys(art)) {
-      const path = circuitThumbnail(id);
+      const path = circuitThumbnail('khtn',id);
       if (!path) continue;
       const url = new URL(path,document.baseURI);
       art[id] = `<image width="240" height="130" href="${url.href}"/>`;
@@ -8246,7 +8248,7 @@ const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getC
 const mat=(color,metalness=.15,roughness=.3,extra={})=>new T.MeshStandardMaterial({color,metalness,roughness,...extra});const steel=mat(0xb9c6d6,.85,.24),dark=mat(0x26364c,.55),copper=mat(0xd88a32,.75,.22),white=mat(0xe4eaf3,.25),red=mat(0xb8192e,.4),blue=mat(0x1758c8,.4);
 function mesh(s,g,m,x,y,z){let o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=!m.transparent;o.receiveShadow=true;s.add(o);return o}function box(s,w,h,d,m,x,y,z){let r=Math.min(.09,w*.16,h*.16,d*.16),a=w/2-r,b=h/2-r,q=new T.Shape();q.moveTo(-a,-b);q.lineTo(a,-b);q.lineTo(a,b);q.lineTo(-a,b);q.closePath();let g=new T.ExtrudeGeometry(q,{depth:d-2*r,bevelEnabled:true,bevelSize:r,bevelThickness:r,bevelSegments:5,steps:1});g.translate(0,0,-d/2+r);g.computeVertexNormals();return mesh(s,g,m,x,y,z)}function cyl(s,r,h,m,x,y,z){return mesh(s,new T.CylinderGeometry(r,r,h,48),m,x,y,z)}function tube(s,pts,m,r=.045){let curve=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)));mesh(s,new T.TubeGeometry(curve,100,r,10,false),m,0,0,0);return curve}function label(s,x,y,z,w,h,text,fg='#fff',bg='#101d2b'){let c=document.createElement('canvas');c.width=1024;c.height=256;let ctx=c.getContext('2d'),tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8;let o=mesh(s,new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,transparent:!bg,depthWrite:!!bg}),x,y,z);let last;return {o,set(t){if(t===last)return;last=t;ctx.clearRect(0,0,1024,256);if(bg){ctx.fillStyle=bg;ctx.fillRect(0,0,1024,256);}ctx.fillStyle=fg;ctx.font='bold 184px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,512,128,980);tex.needsUpdate=true},init:0}}
 
-window.labCircuitGeometry = {T, setup, mat, box, cyl, label, tube};
+window.labCircuitGeometry = {T, setup, mat, box, cyl, label};
 let battery3D, batteryFailed=false;
 function makeBattery3D(){
  const a=setup(document.getElementById('battery-webgl')),s=a.scene;
@@ -8412,7 +8414,7 @@ function zenerDrawChart(p){
 }function zenerRecord(){zenerRows.push(zenerCalc());zenerUpdate()}function zenerReset(){zenerRows=[];document.getElementById('zener-slider').value=0;document.getElementById('zener-pol').value=1;document.getElementById('z-pot').value=0;document.getElementById('z-sw').checked=false;zenerUpdate()}function zenerExport(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['U(V),I(mA),Unguon(V)\n'+zenerRows.map(r=>[r.v,r.i,r.vs].join(',')).join('\n')],{type:'text/csv'}));a.download='zener.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 (()=>{const svg=document.getElementById('zener-fallback'),pot=document.getElementById('z-pot');let active=null;function set(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());let deg=Math.atan2(q.x-585,237-q.y)*180/Math.PI;pot.value=Math.round(Math.max(0,Math.min(100,(deg+135)/2.7)));zenerUpdate()}svg.addEventListener('pointerdown',e=>{if(!e.target.closest('[data-zener-knob]'))return;e.preventDefault();active=e.pointerId;svg.setPointerCapture(active);set(e)});svg.addEventListener('pointermove',e=>{if(e.pointerId===active)set(e)});for(const type of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(type,e=>{if(e.pointerId===active)active=null});svg.addEventListener('wheel',e=>{if(!e.target.closest('[data-zener-knob]'))return;e.preventDefault();pot.value=Math.max(0,Math.min(100,+pot.value+(e.deltaY<0?1:-1)));zenerUpdate()},{passive:false})})();
 </script><script>
-function khtnCatalog(){const block=KHTN_MODULE_HTML.match(/const\s+defs\s*=\s*\[([\s\S]*?)\n\];/);if(!block)return [];let art={};try{const a=KHTN_MODULE_HTML.match(/const\s+galleryArt\s*=\s*(\{[^\n]+\});/);if(a)art=JSON.parse(a[1]);}catch(e){console.warn('KHTN thumbnails',e)}return Array.from(block[1].matchAll(/\{\s*["']?id["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?name["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?group["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?grade["']?\s*:\s*['"]([^'"]+)['"]/g),m=>({key:m[3]==='Dụng cụ đo và kỹ năng thực hành'?'guides':'khtn',id:m[1],title:m[2],topic:['reflect','refract'].includes(m[1])?'Ánh sáng':m[3],extra:m[4],thumbImage:circuitThumbnail(m[1]),thumb:art[m[1]]?`<svg viewBox="0 0 240 130">${art[m[1]]}</svg>`:''}));}
+function khtnCatalog(){const block=KHTN_MODULE_HTML.match(/const\s+defs\s*=\s*\[([\s\S]*?)\n\];/);if(!block)return [];let art={};try{const a=KHTN_MODULE_HTML.match(/const\s+galleryArt\s*=\s*(\{[^\n]+\});/);if(a)art=JSON.parse(a[1]);}catch(e){console.warn('KHTN thumbnails',e)}return Array.from(block[1].matchAll(/\{\s*["']?id["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?name["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?group["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?grade["']?\s*:\s*['"]([^'"]+)['"]/g),m=>({key:m[3]==='Dụng cụ đo và kỹ năng thực hành'?'guides':'khtn',id:m[1],title:m[2],topic:['reflect','refract'].includes(m[1])?'Ánh sáng':m[3],extra:m[4],thumbImage:circuitThumbnail('khtn',m[1]),thumb:art[m[1]]?`<svg viewBox="0 0 240 130">${art[m[1]]}</svg>`:''}));}
 const catalogLabels = {
  technology:'Công nghệ', physics:'Vật lý', chemistry:'Hóa học', biology:'Sinh học',
  khtn:'Khoa học tự nhiên', guides:'Hướng dẫn sử dụng dụng cụ'
@@ -8425,7 +8427,7 @@ function activeCatalog() {
    subject.topics.flatMap(topic => galleryEntries(topic).filter(entry => entry.ready).map(entry => ({
      ...entry, key, title: entry.titleVi, topic: topic.topicVi, desc: entry.descVi,
      extra: [entry.titleEn, entry.descEn, entry.code, topic.topicEn].join(' '),
-     thumb: entry.thumbSvg, thumbImage: circuitThumbnail(entry.id)
+     thumb: entry.thumbSvg, thumbImage: circuitThumbnail(key,entry.id)
    }))));
  const seen = new Set();
  return [...rows, ...khtnCatalog()].filter(entry => {
@@ -8817,7 +8819,7 @@ window.rampOpen=i=>{mode=i;m=1;L=1.5;angle=i===2?5:30;mat=1;records=[];$('rampHi
 <script id="lab-back-navigation">
 (()=>{
 const b=document.createElement('button');b.id='lab-global-back';b.type='button';b.textContent='← Quay lại';b.hidden=true;document.body.append(b);
-const ids=['rampPage','consPage','rectPage','wrPage','rcPage','logicPage','frPage','fcPage','youngPage','peDialog','titDialog','geneDialog','diode-app','zener-app','rlc-app','cb-app','dna-app','chem3d-app','bio3d-app','es-overlay','cal-overlay','khtn-screen'];
+const ids=['circuit-builder','rampPage','consPage','rectPage','wrPage','rcPage','logicPage','frPage','fcPage','youngPage','peDialog','titDialog','geneDialog','diode-app','zener-app','rlc-app','cb-app','dna-app','chem3d-app','bio3d-app','es-overlay','cal-overlay','khtn-screen'];
 const visible=e=>e&&!e.hidden&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
 function current(){const search=document.getElementById('labSearch');if(search?.open)return 'labSearch';for(const id of ids){if(visible(document.getElementById(id))){if(id==='khtn-screen'){try{const l=document.getElementById('khtn-frame').contentDocument.getElementById('lab');if(l&&!l.classList.contains('hidden'))return 'khtn-lab';}catch(e){}}return id;}}return portal.stage==='workspace'?'workspace':portal.stage==='topics'?'topics':'home';}
 function back(){const id=current();if(id==='home')return;if(id==='khtn-lab'){document.getElementById('khtn-frame').contentWindow.back();return;}if(id==='khtn-screen'){closeKHTN();return;}if(id==='workspace'){if(portal.activeExp==='calorimetry')cal.run=false;goSubjectTopics();return;}if(id==='topics'){goHomeSubjects();return;}const el=document.getElementById(id);if(id==='labSearch'){el.close();return;}const btn=el.querySelector('#rampBack,#consBack,.lab-nav-back,button[onclick*="Close()"],button[onclick*=".close()"]');if(btn){btn.click();return;}console.warn('No close control',id);}
@@ -9063,16 +9065,17 @@ document.getElementById('khtn-frame').addEventListener('load', event => {
 <script id="report-standard-v4">(()=>{
 const d=document.getElementById('lab-report-universal'), body=d.querySelector('.report-content');
 const old=window.labReport;let lastId='';const originalOpen=window.openExperiment; if(typeof originalOpen==='function')window.openExperiment=function(id,...args){lastId=id;return originalOpen.call(this,id,...args)};
-const apparatus={rampPull:'Máng nghiêng, vật trượt, lực kế, thước đo góc',rampAccel:'Máng nghiêng, vật trượt, thước đo góc và đồng hồ',rampFriction:'Máng nghiêng, vật trượt, thước đo góc',frictionLab:'Khối trượt, mặt tiếp xúc, lực kế, động cơ kéo',youngLight:'Laser, bản hai khe, màn quan sát, thước đo',rectifierLab:'Nguồn xoay chiều, diode, tải, tụ lọc và máy hiện sóng',currentbalance:'Cân điện tử, nam châm, khung dây, nguồn DC',diode:'Nguồn DC, diode, ampe kế và vôn kế',zener:'Nguồn DC, diode Zener, ampe kế và vôn kế',rlc:'Nguồn AC, điện trở, cuộn cảm, tụ điện và thiết bị đo',photoelectric:'Nguồn sáng, tế bào quang điện, nguồn điện và thiết bị đo',electrostatics:'Máy Wimshurst, tua điện và tĩnh điện kế',waterRipple:'Bể sóng, nguồn dao động và màn quan sát',foucaultBrake:'Nam châm và vật dẫn chuyển động', 'resistor-colors':'Điện trở mẫu và bảng mã màu', 'chem-titration':'Buret, bình chứa mẫu và dung dịch chuẩn độ'};
+const apparatus={'circuit-builder':'Breadboard, nguồn DC hoặc AC, linh kiện rời, dây nối và que đo điện áp',rampPull:'Máng nghiêng, vật trượt, lực kế, thước đo góc',rampAccel:'Máng nghiêng, vật trượt, thước đo góc và đồng hồ',rampFriction:'Máng nghiêng, vật trượt, thước đo góc',frictionLab:'Khối trượt, mặt tiếp xúc, lực kế, động cơ kéo',youngLight:'Laser, bản hai khe, màn quan sát, thước đo',rectifierLab:'Nguồn xoay chiều, diode, tải, tụ lọc và máy hiện sóng',currentbalance:'Cân điện tử, nam châm, khung dây, nguồn DC',diode:'Nguồn DC, diode, ampe kế và vôn kế',zener:'Nguồn DC, diode Zener, ampe kế và vôn kế',rlc:'Nguồn AC, điện trở, cuộn cảm, tụ điện và thiết bị đo',photoelectric:'Nguồn sáng, tế bào quang điện, nguồn điện và thiết bị đo',electrostatics:'Máy Wimshurst, tua điện và tĩnh điện kế',waterRipple:'Bể sóng, nguồn dao động và màn quan sát',foucaultBrake:'Nam châm và vật dẫn chuyển động', 'resistor-colors':'Điện trở mẫu và bảng mã màu', 'chem-titration':'Buret, bình chứa mẫu và dung dịch chuẩn độ'};
 function meta(id){for(const sub of Object.values(SUBJECT_CATALOG))for(const topic of sub.topics||[])for(const e of topic.experiments||[])if(e.id===id)return e;return null}
 function txt(n){return n?.innerText?.trim()||n?.textContent?.trim()||''}
 const reportRecords = {
  'cb-app':'#cb-rows', 'diode-app':'#diode-rows', 'zener-app':'#zener-rows',
  'rlc-app':'#rlc-rows', peDialog:'#peTable', youngPage:'#youngTable',
  rampPage:'#rampHistory', consPage:'#consHistory', titDialog:'#titRows',
- 'es-overlay':'#es-log', 'khtn-lab':'#records ol'
+ 'es-overlay':'#es-log', 'khtn-lab':'#records ol', 'circuit-builder':'#builder-measurements'
 };
 const reportProcedures = {
+ 'circuit-builder':'Dùng breadboard để lắp nguồn, linh kiện và dây nối. Chọn hai điểm đo, chạy mô phỏng và ghi điện áp. So sánh các cách mắc, kiểm tra chiều diode và áp dụng định luật nút Kirchhoff.',
  youngLight:'Bật laser, thay đổi một trong ba đại lượng λ, a và D, rồi ghi khoảng vân. Đối chiếu với i = λD/a.',
  'chem-titration':'Chọn thể tích HCl, nhỏ NaOH từ buret và lắc bình. Gần điểm cuối, nhỏ từng giọt và ghi thể tích. Ở điểm tương đương, CₐVₐ = CᵦVᵦ.',
  currentbalance:'Đưa dòng điện về 0 và chỉnh TARE. Tăng dòng điện, ghi độ chênh số chỉ cân và tính B = |Δm|g/(|I|L).'
@@ -9182,3 +9185,5 @@ window.labReport = function(m) {
 })();</script>
 
 <script src="assets/circuits-3d.js"></script>
+<script src="assets/circuit-solver.js"></script>
+<script src="assets/circuit-builder.js"></script>

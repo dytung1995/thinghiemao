@@ -185,11 +185,17 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,s
 @media (any-pointer:coarse){button,select,summary,[role=button]{min-height:44px}button{white-space:normal}input[type=checkbox],input[type=radio]{width:22px;height:22px;vertical-align:middle;flex-shrink:0}input[type=range]{min-height:32px;touch-action:pan-y;cursor:pointer}input[type=range]::-webkit-slider-thumb{width:26px;height:26px}input[type=range]::-moz-range-thumb{width:26px;height:26px}input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px}label{line-height:1.5}button:active{filter:brightness(.92)}.touch-stepper{display:flex;gap:8px;align-items:center;width:100%;margin:4px 0}.touch-stepper input{flex:1;min-width:0;margin:0!important}.touch-stepper button{flex:0 0 44px;min-width:44px;height:44px;padding:0;border:1px solid #a9bfd5;border-radius:9px;background:#eaf2fc;color:#17365c;font:bold 22px Arial;box-shadow:none}.touch-stepper button:disabled{opacity:.35} .touch-stepper button:focus-visible{outline:2px solid #2563eb}}
 #drawing,#sim-canvas-2d,#es-scene,#diode-fallback,#zener-fallback,#rlc-scene,#youngSvg,#fcSvg,#frSvg,#wrCanvas,#bio3d-canvas,#chem3d-canvas,#dna-stage,#peDialog svg{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>  <style>
-    .home-display-controls { text-align: center; margin: 14px auto 22px; }
-    #home-fullscreen { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; border: 1px solid #bfdbfe; border-radius: 12px; padding: 0 14px; background: #eff6ff; color: #1e40af; font: 700 14px system-ui, sans-serif; }
+    .home-display-controls { position: absolute; top: 4px; right: 0; z-index: 2; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+    /* Keep the centered introduction clear of both controls, including the longer exit label. */
+    #view-subjects > .home-intro { max-width: min(850px, calc(100% - 550px)); margin-top: 0; }
+    @media (max-width: 960px) {
+      .home-display-controls { position: relative; top: auto; margin-bottom: 8px; }
+      #view-subjects > .home-intro { max-width: 850px; }
+    }
+    #home-fullscreen { display: inline-flex; align-items: center; gap: 8px; height: 46px; border: 1px solid #bfdbfe; border-radius: 12px; padding: 0 14px; background: #eff6ff; color: #1e40af; font: 700 14px system-ui, sans-serif; }
     #home-fullscreen:hover, #home-fullscreen[aria-pressed="true"] { background: #dbeafe; }
     #home-fullscreen:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
-    #home-fullscreen-status { margin-top: 5px; color: #9a3412; font-size: 13px; }
+    #home-fullscreen-status { position: absolute; top: calc(100% + 6px); right: 0; width: min(270px, calc(100vw - 32px)); padding: 8px 10px; border: 1px solid #fed7aa; border-radius: 8px; background: #fff7ed; color: #9a3412; font-size: 13px; }
     #lab-report-universal button, #lab-report-universal input { min-height: 44px; }
     #lab-report-universal .rs-data { overflow-x: auto; }
     @media (max-width: 600px) { #lab-report-universal .report-standard .rs-info { grid-template-columns: 1fr; } }
@@ -271,7 +277,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,s
     <!-- STAGE 1: SUBJECT SELECTION LANDING PAGE                             -->
     <!-- =================================================================== -->
     <section id="view-subjects" class="space-y-8 py-4">
-      <div class="text-center max-w-2xl mx-auto space-y-2.5">
+      <div class="home-display-controls no-print">
+        <button id="home-fullscreen" type="button" aria-pressed="false" aria-describedby="home-fullscreen-status" onclick="toggleHomeFullscreen()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg>
+          <span>Toàn màn hình</span>
+        </button>
+        <p id="home-fullscreen-status" role="status" hidden></p>
+      </div>
+      <div class="home-intro text-center max-w-2xl mx-auto space-y-2.5">
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold">
           <i class="fa-solid fa-microscope"></i>
           <span id="t-hero-badge">Danh mục thiết bị dạy học tối thiểu • Thông tư 39/2021</span>
@@ -284,13 +297,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,s
         </p>
       </div>
 
-      <div class="home-display-controls no-print">
-        <button id="home-fullscreen" type="button" aria-pressed="false" aria-describedby="home-fullscreen-status" onclick="toggleHomeFullscreen()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg>
-          <span>Toàn màn hình</span>
-        </button>
-        <p id="home-fullscreen-status" role="status" hidden></p>
-      </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
         <!-- PHYSICS CARD -->
         <button onclick="openSubject('physics')" class="group text-left bg-white rounded-3xl border border-slate-200 hover:border-blue-400 p-6 shadow-xs hover:shadow-lg transition-all duration-200 flex flex-col justify-between space-y-6">
@@ -8422,7 +8428,7 @@ body:has(#view-workspace:not(.hidden)) #lab-portal-header{display:none!important
 #lab-unified{top:6px;right:8px}#lab-unified-toggle{min-height:44px!important}
 body:has(#view-workspace:not(.hidden)) #panel-sim>aside{padding-top:48px!important}
 </style><style id="lab-home-compact-v2">
-#view-subjects,#view-topics{position:relative}#view-subjects{padding-top:8px!important}#view-subjects>div:first-of-type{padding:0 54px;margin-top:0!important;max-width:850px!important}#view-subjects>div:first-of-type>span:has(#t-hero-badge){display:none!important}#t-hero-title{font-size:clamp(20px,2vw,30px)!important;margin:0!important}#t-hero-desc{margin:6px 0 0!important;line-height:1.4!important}#view-subjects>div.grid{margin-top:16px!important;gap:12px!important;max-width:none!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}#view-subjects>div.grid>button{padding:14px!important;min-height:160px!important;gap:8px!important}#view-subjects>div.grid>button>div:last-child{padding-top:8px!important;margin-top:8px!important}.labSearchLaunch{position:absolute!important;top:4px;right:0;display:inline-flex!important;align-items:center;justify-content:center;width:46px;height:46px;padding:0!important;background:#edf4ff!important;color:#2456a6!important;border:1px solid #c4d7f1!important;border-radius:12px!important;z-index:2;margin:0!important}.labSearchLaunch:hover{background:#dbeafe!important}#view-topics>div:first-of-type{padding-right:60px!important}@media(min-width:1500px){#view-subjects>div.grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}}@media(max-width:760px){#view-subjects>div.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#view-subjects>div:first-of-type{padding-left:0;text-align:left}}@media(max-width:400px){#view-subjects>div.grid{grid-template-columns:1fr!important}}
+#view-subjects,#view-topics{position:relative}#view-subjects{padding-top:8px!important}.home-intro>span:has(#t-hero-badge){display:none!important}#t-hero-title{font-size:clamp(20px,2vw,30px)!important;margin:0!important}#t-hero-desc{margin:6px 0 0!important;line-height:1.4!important}#view-subjects>div.grid{margin-top:16px!important;gap:12px!important;max-width:none!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}#view-subjects>div.grid>button{padding:14px!important;min-height:160px!important;gap:8px!important}#view-subjects>div.grid>button>div:last-child{padding-top:8px!important;margin-top:8px!important}#view-topics>.labSearchLaunch{position:absolute;top:4px;right:0}.labSearchLaunch{display:inline-flex!important;align-items:center;justify-content:center;width:46px;height:46px;padding:0!important;background:#edf4ff!important;color:#2456a6!important;border:1px solid #c4d7f1!important;border-radius:12px!important;z-index:2;margin:0!important}.labSearchLaunch:hover{background:#dbeafe!important}.labSearchLaunch:focus-visible{outline:2px solid #2563eb;outline-offset:3px}#view-topics>div:first-of-type{padding-right:60px!important}@media(min-width:1500px){#view-subjects>div.grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}}@media(max-width:760px){#view-subjects>div.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.home-intro{text-align:left}}@media(max-width:400px){#view-subjects>div.grid{grid-template-columns:1fr!important}}
 </style>
 </body></html><script>
 (()=>{const c=SUBJECT_CATALOG;const make=(vi,en,experiments)=>({topicVi:vi,topicEn:en,experiments});const split=(subject,sets)=>{const all=c[subject].topics.flatMap(t=>t.experiments),used=new Set();const topics=sets.map(([vi,en,ids])=>make(vi,en,ids.map(id=>all.find(e=>e.id===id)).filter(e=>e&&!used.has(e.id)&&(used.add(e.id),true)))).filter(t=>t.experiments.length);const rest=all.filter(e=>!used.has(e.id));if(rest.length)topics.push(make('Nội dung khác','Other content',rest));c[subject].topics=topics;};
@@ -8512,7 +8518,29 @@ function render() {
  }
  if (!rows.length) list.textContent = 'Không tìm thấy nội dung phù hợp.';
 }
-function launch(){render();$s('labSearch').showModal();$s('labSearchQuery').focus()}for(const id of ['view-subjects','view-topics']){const b=document.createElement('button');b.className='labSearchLaunch';b.setAttribute('aria-label','Tìm kiếm thí nghiệm / mô hình 3D');b.title='Tìm kiếm thí nghiệm / mô hình 3D';b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>';b.onclick=launch;$s(id).prepend(b)}$s('labSearchQuery').addEventListener('input',render);$s('labSearchSubject').addEventListener('change',render);$s('labSearchQuery').addEventListener('keydown',e=>{if(e.key==='Enter')$s('labSearchResults').querySelector('button')?.click()});})();
+function launch() {
+ render();
+ $s('labSearch').showModal();
+ $s('labSearchQuery').focus();
+}
+function createSearchButton() {
+ const button = document.createElement('button');
+ button.type = 'button';
+ button.className = 'labSearchLaunch';
+ button.setAttribute('aria-label', 'Tìm kiếm thí nghiệm / mô hình 3D');
+ button.title = 'Tìm kiếm thí nghiệm / mô hình 3D';
+ button.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>';
+ button.onclick = launch;
+ return button;
+}
+$s('home-fullscreen-status').before(createSearchButton());
+$s('view-topics').prepend(createSearchButton());
+$s('labSearchQuery').addEventListener('input', render);
+$s('labSearchSubject').addEventListener('change', render);
+$s('labSearchQuery').addEventListener('keydown', event => {
+ if (event.key === 'Enter') $s('labSearchResults').querySelector('button')?.click();
+});
+})();
 </script>
 <style>#titDialog{width:min(1100px,96vw);max-height:94vh;border:0;border-radius:18px;padding:20px;background:#edf3f8;color:#142b42}#titDialog::backdrop{background:#102030aa}#titDialog button{background:#2563eb;color:white;border:0;border-radius:8px;padding:9px 13px;cursor:pointer}#titDialog input{accent-color:#2563eb;width:100%}.titGrid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}.titPanel{background:white;padding:16px;border-radius:12px}.titPanel label{display:block;margin:12px 0}#titDialog svg{width:100%;display:block} @media(max-width:700px){.titGrid{grid-template-columns:1fr}}</style>
 <section id="titDialog" class="experiment-page" hidden><button onclick="document.getElementById('titDialog').close()">← Danh mục Hóa học</button><h2>Chuẩn độ dung dịch HCl bằng NaOH</h2><div class="titGrid"><div class="titPanel"><svg id="titSvg" viewBox="0 0 560 510"></svg><small>Nhấn khóa buret để mở/ngắt dòng. Nhấn bình tam giác để lắc đều.</small></div><div class="titPanel"><b>Điều khiển thí nghiệm</b><label>Thể tích HCl: <span id="titVolLabel"></span><input id="titVol" type="range" min="5" max="20" step="1" value="10" oninput="titReset()"></label><label>Tốc độ nhỏ giọt (mL/s)<input id="titRate" type="range" min="0.05" max="1" step="0.05" value="0.2"></label><button onclick="titToggle()" id="titTap">Mở khóa</button> <button onclick="titAdd(.05)">Nhỏ 1 giọt</button> <button onclick="titReset()">Đặt lại</button><p id="titRead"></p><p id="titHint"></p><svg id="titChart" viewBox="0 0 400 230"></svg><button onclick="titRecord()">Ghi kết quả</button> <button onclick="titExport()">Xuất CSV</button><div id="titRows" style="max-height:140px;overflow:auto"></div><p>HCl + NaOH → NaCl + H₂O. Tại điểm tương đương: CₐVₐ = CᵦVᵦ.</p></div></div></section>
@@ -8859,6 +8887,76 @@ function sync(){for(const x of items){const on=visible(x.scene)&&(x.native?visib
 setInterval(sync,150);sync();
 })();
 
+</script>
+
+<style id="lab-control-scroll-style">
+.lab-control-scroll {
+  box-sizing: border-box;
+  min-height: 0;
+  max-height: var(--lab-control-height);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+</style>
+<script>
+function setupLabControlScrolling(doc, layouts) {
+  const viewport = doc.defaultView;
+  const columns = [...doc.querySelectorAll(layouts)].map(layout => ({
+    layout, scene: layout.children[0], controls: layout.children[1]
+  }));
+  let frame = 0;
+
+  function update() {
+    frame = 0;
+    const measurements = columns.map(({scene, controls}) => {
+      const sceneBox = scene.getBoundingClientRect();
+      const controlBox = controls.getBoundingClientRect();
+      const sideBySide = sceneBox.width > 0 && controlBox.width > 0 &&
+        controlBox.left >= sceneBox.right - 1;
+      const available = Math.floor(viewport.innerHeight - Math.max(0, controlBox.top) - 12);
+      return {controls, height: sideBySide ? Math.max(132, available) + 'px' : ''};
+    });
+
+    for (const {controls, height} of measurements) {
+      if (controls.style.getPropertyValue('--lab-control-height') === height) continue;
+      controls.style.setProperty('--lab-control-height', height);
+      controls.classList.toggle('lab-control-scroll', Boolean(height));
+    }
+  }
+
+  function schedule() {
+    if (!frame) frame = viewport.requestAnimationFrame(update);
+  }
+
+  const observer = new viewport.ResizeObserver(schedule);
+  for (const {layout, scene, controls} of columns) {
+    observer.observe(layout);
+    observer.observe(scene);
+    observer.observe(controls);
+  }
+  viewport.addEventListener('resize', schedule);
+  schedule();
+}
+
+setupLabControlScrolling(document, [
+  '#panel-sim', '#es-layout', '#cal-grid',
+  '.bio-main', '#chem3d-main', '#dna-body',
+  '.titGrid', '.pe-layout', '.youngLayout', '.fcLayout',
+  '.logicGrid', '.wrLayout', '.consLayout', '.rampLayout',
+  '#cb-app > div:has(#cb-webgl)',
+  '#diode-app > div:has(#diode-view)',
+  '#zener-app > div:has(#zener-view)',
+  '#rlc-app > div:has(#rlc-scene)'
+].join(','));
+
+document.getElementById('khtn-frame').addEventListener('load', event => {
+  const doc = event.currentTarget.contentDocument;
+  if (!doc?.querySelector('#lab .panel')) return;
+  const style = doc.createElement('style');
+  style.textContent = document.getElementById('lab-control-scroll-style').textContent;
+  doc.head.append(style);
+  setupLabControlScrolling(doc, '#lab .panel');
+});
 </script>
 
 <script id="report-standard-v4">(()=>{

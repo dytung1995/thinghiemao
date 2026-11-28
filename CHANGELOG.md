@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.2.1 — Bố cục trang chủ và bảng điều khiển
+
+- Đặt nút Toàn màn hình cạnh nút Tìm kiếm ở góc trên bên phải trang chủ.
+- Cho phép cuộn riêng bảng điều khiển bên phải trong bố cục thí nghiệm hai cột.
+
 ## 0.2.0 — Danh mục, báo cáo và chế độ toàn màn hình
 
 - Thêm nút bật và thoát chế độ toàn màn hình trên trang chủ.

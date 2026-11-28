@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## 0.3.0 — Thiết bị mạch điện 3D
+
+- Bổ sung bàn mạch 3D cho thí nghiệm diode, Zener, RLC, chỉnh lưu, quang điện, cổng logic và sáu bài mạch điện, cảm ứng điện từ trong Khoa học tự nhiên.
+- Dùng chung điều khiển và số đo giữa hai chế độ. Có thể mở lại hình 2D để đối chiếu.
+- Thêm thu phóng mô hình mạch điện bằng nút, con lăn chuột và thao tác chụm hai ngón.
+- Đồng bộ thumbnail của mô hình mới trong danh mục và tìm kiếm.
+
 ## 0.2.1 — Bố cục trang chủ và bảng điều khiển
 
 - Đặt nút Toàn màn hình cạnh nút Tìm kiếm ở góc trên bên phải trang chủ.

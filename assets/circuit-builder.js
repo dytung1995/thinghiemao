@@ -70,17 +70,25 @@
     <header class="builder-header">
       <button type="button" class="lab-nav-back">← Công nghệ</button>
       <h2>Lắp ráp và kiểm thử mạch điện</h2>
+      <button type="button" data-command="run" class="builder-primary">▶ Chạy thử</button>
     </header>
     <div class="builder-layout">
       <main class="builder-workbench">
-        <div class="builder-board-title"><h3>Breadboard</h3><span>A–E và F–J nối dọc theo từng cột</span></div>
+        <div class="builder-board-title">
+          <div><h3>Breadboard</h3><span>A–E và F–J nối dọc theo từng cột</span></div>
+          <div class="builder-zoom" role="group" aria-label="Thu phóng breadboard">
+            <button type="button" data-board-zoom="out" aria-label="Thu nhỏ" title="Thu nhỏ (Ctrl + con lăn)">−</button>
+            <output aria-label="Tỉ lệ hiển thị">100%</output>
+            <button type="button" data-board-zoom="in" aria-label="Phóng to" title="Phóng to (Ctrl + con lăn)">+</button>
+            <button type="button" data-board-zoom="reset" aria-label="Về tỉ lệ mặc định" title="Về 100%">↺</button>
+          </div>
+        </div>
         <div class="builder-board-scroll" tabindex="0" aria-label="Vùng cuộn breadboard">
           <svg class="builder-board" viewBox="0 0 ${width} ${boardHeight}" aria-label="Breadboard 16 cột"></svg>
         </div>
       </main>
       <aside class="builder-sidebar" aria-label="Điều khiển bàn mạch">
         <div class="builder-toolbar">
-          <button type="button" data-command="run" class="builder-primary">▶ Chạy thử</button>
           <button type="button" data-command="undo">Hoàn tác</button>
         </div>
         <p class="builder-status" role="status"></p>
@@ -122,6 +130,7 @@
   document.body.append(root);
   const select=selector=>root.querySelector(selector);
   const board=select('.builder-board'), status=select('.builder-status');
+  const boardViewport=select('.builder-board-scroll'), zoomControls=select('.builder-zoom');
   const items=select('.builder-items'), properties=select('.builder-properties');
   const runButton=select('[data-command="run"]'), recordButton=select('[data-command="record"]');
   const trace=select('.builder-trace').getContext('2d');
@@ -132,6 +141,66 @@
   let results=null, history=[], samplesTrace=[], previousOverflow='';
   const netOf=id=>holes.get(id).bus;
   const locale=(v,digits=2)=>Number(v).toLocaleString('vi-VN',{minimumFractionDigits:digits,maximumFractionDigits:digits});
+
+  let boardZoom=1, pinchGap=0;
+  const touchPointer=window.matchMedia('(any-pointer: coarse)');
+  const zoomMinimum=()=>touchPointer.matches?1:.65;
+  const maxZoom=2.8;
+
+  function updateZoomControls() {
+    zoomControls.querySelector('output').value=Math.round(boardZoom*100)+'%';
+    zoomControls.querySelector('[data-board-zoom="out"]').disabled=boardZoom<=zoomMinimum();
+    zoomControls.querySelector('[data-board-zoom="in"]').disabled=boardZoom>=maxZoom;
+  }
+
+  function zoomBoard(next, eventX, eventY) {
+    next=Math.max(zoomMinimum(),Math.min(maxZoom,next));
+    if (next===boardZoom) { updateZoomControls(); return; }
+
+    const view=boardViewport.getBoundingClientRect();
+    const previous=board.getBoundingClientRect();
+    const x=eventX===undefined?boardViewport.clientWidth/2:eventX-view.left;
+    const y=eventY===undefined?boardViewport.clientHeight/2:eventY-view.top;
+    const relativeX=(boardViewport.scrollLeft+x)/previous.width;
+    const relativeY=(boardViewport.scrollTop+y)/previous.height;
+    boardZoom=next;
+    board.style.setProperty('--builder-board-zoom',next);
+    const measured=board.getBoundingClientRect();
+    boardViewport.scrollLeft=relativeX*measured.width-x;
+    boardViewport.scrollTop=relativeY*measured.height-y;
+    updateZoomControls();
+  }
+
+  zoomControls.addEventListener('click',event=>{
+    const action=event.target.closest('[data-board-zoom]')?.dataset.boardZoom;
+    if(action==='out')zoomBoard(boardZoom/1.2);
+    if(action==='in')zoomBoard(boardZoom*1.2);
+    if(action==='reset')zoomBoard(1);
+  });
+  boardViewport.addEventListener('wheel',event=>{
+    if (!event.ctrlKey) return;
+    event.preventDefault();
+    const direction=Math.sign(event.deltaY);
+    zoomBoard(boardZoom*Math.pow(1.12,-direction),event.clientX,event.clientY);
+  },{passive:false});
+  function pinch(event) {
+    if (event.touches.length!==2) return;
+    event.preventDefault();
+    const [a,b]=event.touches;
+    const gap=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+    if (pinchGap>4 && gap>4) {
+      zoomBoard(boardZoom*gap/pinchGap,(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2);
+    }
+    pinchGap=gap;
+  }
+  boardViewport.addEventListener('touchstart',pinch,{passive:false});
+  boardViewport.addEventListener('touchmove',pinch,{passive:false});
+  for (const type of ['touchend','touchcancel']) {
+    boardViewport.addEventListener(type,()=>{pinchGap=0;});
+  }
+  touchPointer.addEventListener('change',()=>{
+    if (!root.hidden) zoomBoard(boardZoom);
+  });
 
   function validCircuit(value) {
     if(!value || !Array.isArray(value.parts) || !Array.isArray(value.wires) || !Array.isArray(value.probe)) return false;
@@ -485,6 +554,7 @@
     previousOverflow=document.body.style.overflow;
     document.body.style.overflow='hidden';
     root.hidden=false;
+    zoomBoard(boardZoom);
     render();
     status.textContent=description();
   };

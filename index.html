@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cổng Thí Nghiệm Ảo KHTN (Vật lý • Hoá học • Sinh học) — TT 39/2021</title>
-  <link rel="stylesheet" href="assets/circuit-builder.css">
+  <link rel="stylesheet" href="assets/circuit-builder.css?v=0.4.1">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
@@ -7890,7 +7890,7 @@ requestAnimationFrame(calTick);
  <div class="bio-main"><div class="bio-view"><canvas id="bio3d-canvas" aria-label="Mô hình tế bào 3D, dùng chuột xoay và chọn bào quan"></canvas><svg id="bio-labels" aria-label="Nhãn tên bào quan trực tiếp trên mô hình"></svg><div class="bio-inview-info" id="bio-inview-info"><strong id="bio-inview-title"></strong><span id="bio-inview-desc"></span></div><div id="bio3d-error">Không tải được thư viện Three.js. Hãy kết nối Internet rồi mở lại tệp HTML.</div><div class="bio-view-help">🖱 Kéo để xoay · Cuộn để phóng to · Chọn tên hoặc nhấp bào quan để xem chức năng</div></div>
  <aside class="bio-side"><h3 id="bio-type-title">Tế bào động vật</h3><p id="bio-type-desc">Mô hình sơ đồ 3D minh họa các bào quan của tế bào nhân thực. Kích thước và màu sắc đã được điều chỉnh để dễ quan sát, không theo đúng tỉ lệ sinh học.</p><strong style="font-size:13px">Chọn bào quan để làm nổi bật</strong><button id="bio-clear-focus" type="button" hidden onclick="bio3d.clearFocus()" style="margin:8px 0;padding:7px 12px;border:1px solid #93c5fd;border-radius:8px;background:#eff6ff;color:#1d4ed8;cursor:pointer">Hiện lại toàn bộ tế bào</button><button id="bio-detail-toggle" type="button" hidden onclick="bio3d.toggleDetail()" style="margin:8px 0;padding:7px 12px;border:1px solid #93c5fd;border-radius:8px;background:#eff6ff;color:#1d4ed8;cursor:pointer">Xem cấu tạo riêng (GLB)</button><div class="bio-organelles" id="bio-org-list"></div><div class="bio-info" aria-live="polite"><h4 id="bio-org-title">Chọn một bào quan</h4><p id="bio-org-desc">Chọn một bào quan để làm nổi bật tại vị trí gốc; các phần khác sẽ trong mờ.</p><p id="bio-org-extra"></p></div><p style="font-size:11px;color:#64748b">Lưu ý: Đây là mô hình giáo dục khái quát, không phải ảnh hiển vi hoặc mô hình phân tử chính xác.</p></aside></div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+<script src="assets/vendor/three-0.152.2.min.js"></script>
 <script>
 (function(){
 const DATA={
@@ -8242,9 +8242,80 @@ let cbZero=false;const cbEl=id=>document.getElementById('cb-'+id);function cbVal
 <script>
 (()=>{
 const T=window.THREE;if(!T)return;
-function setup(host){const r=new T.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(Math.max(devicePixelRatio||1,1.75),3));r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.0;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(r.domElement);const scene=new T.Scene();scene.background=new T.Color(0x080e18);const cam=new T.PerspectiveCamera(37,1,.1,100);cam.position.set(5,4.6,13.5);cam.lookAt(0,2.15,0);scene.add(new T.HemisphereLight(0xeaf4ff,0x555566,.65));for(const [x,y,z,p] of [[-5,8,6,2.4],[5,6,-4,2.0],[0,3,8,.5]]){let l=new T.DirectionalLight(0xffffff,p);l.position.set(x,y,z);if(x<0){l.castShadow=true;l.shadow.mapSize.set(2048,2048);Object.assign(l.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:.1,far:30});l.shadow.bias=-.0005;}scene.add(l)}
-// procedural studio environment, no external textures
-const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');g.fillStyle='#39485c';g.fillRect(0,0,512,256);for(const [x,y,w,h] of [[20,20,100,170],[260,10,55,220],[400,40,90,100]]){g.fillStyle='#ffffff';g.fillRect(x,y,w,h)}const tex=new T.CanvasTexture(c);tex.mapping=T.EquirectangularReflectionMapping;tex.colorSpace=T.SRGBColorSpace;const pm=new T.PMREMGenerator(r);scene.environment=pm.fromEquirectangular(tex).texture;tex.dispose();pm.dispose();return {r,scene,cam,host,render(){let w=host.clientWidth,h=host.clientHeight;if(!w||!h)return; if(r.domElement.width!==Math.round(w*r.getPixelRatio())||r.domElement.height!==Math.round(h*r.getPixelRatio())){r.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}r.render(scene,cam)}}}
+function setup(host,{antialias=true,studio=true}={}){
+  const doc=host.ownerDocument;
+  const r=new T.WebGLRenderer({antialias,canvas:doc.createElement('canvas')});
+  const scene=new T.Scene();
+  let environment;
+  function dispose(){
+    environment?.dispose();
+    for(const light of scene.children){
+      if(light.isDirectionalLight)light.shadow.dispose();
+    }
+    r.dispose();
+    r.forceContextLoss();
+  }
+  try{
+    r.setPixelRatio(Math.min(Math.max(devicePixelRatio||1,1.75),3));
+    r.outputColorSpace=T.SRGBColorSpace;
+    r.toneMapping=T.ACESFilmicToneMapping;
+    r.toneMappingExposure=1;
+    r.shadowMap.enabled=studio;
+    r.shadowMap.type=T.PCFSoftShadowMap;
+    scene.background=new T.Color(0x080e18);
+    const cam=new T.PerspectiveCamera(37,1,.1,100);
+    cam.position.set(5,4.6,13.5);
+    cam.lookAt(0,2.15,0);
+    scene.add(new T.HemisphereLight(0xeaf4ff,0x555566,.65));
+    for(const [x,y,z,power] of [[-5,8,6,2.4],[5,6,-4,2],[0,3,8,.5]]){
+      const light=new T.DirectionalLight(0xffffff,power);
+      light.position.set(x,y,z);
+      if(x<0 && studio){
+        light.castShadow=true;
+        light.shadow.mapSize.set(2048,2048);
+        Object.assign(light.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:.1,far:30});
+        light.shadow.bias=-.0005;
+      }
+      scene.add(light);
+    }
+    if(studio){
+      // Generate the studio reflections locally.
+      const textureCanvas=doc.createElement('canvas');
+      textureCanvas.width=512;
+      textureCanvas.height=256;
+      const ctx=textureCanvas.getContext('2d');
+      ctx.fillStyle='#39485c';
+      ctx.fillRect(0,0,512,256);
+      ctx.fillStyle='#fff';
+      for(const panel of [[20,20,100,170],[260,10,55,220],[400,40,90,100]])ctx.fillRect(...panel);
+      const texture=new T.CanvasTexture(textureCanvas);
+      texture.mapping=T.EquirectangularReflectionMapping;
+      texture.colorSpace=T.SRGBColorSpace;
+      const generator=new T.PMREMGenerator(r);
+      try{
+        environment=generator.fromEquirectangular(texture);
+        scene.environment=environment.texture;
+      }finally{
+        texture.dispose();
+        generator.dispose();
+      }
+    }
+    host.append(r.domElement);
+    return {r,scene,cam,host,dispose,render(){
+      const w=host.clientWidth,h=host.clientHeight;
+      if(!w||!h)return;
+      if(r.domElement.width!==Math.round(w*r.getPixelRatio())||r.domElement.height!==Math.round(h*r.getPixelRatio())){
+        r.setSize(w,h);
+        cam.aspect=w/h;
+        cam.updateProjectionMatrix();
+      }
+      r.render(scene,cam);
+    }};
+  }catch(error){
+    dispose();
+    throw error;
+  }
+}
 const mat=(color,metalness=.15,roughness=.3,extra={})=>new T.MeshStandardMaterial({color,metalness,roughness,...extra});const steel=mat(0xb9c6d6,.85,.24),dark=mat(0x26364c,.55),copper=mat(0xd88a32,.75,.22),white=mat(0xe4eaf3,.25),red=mat(0xb8192e,.4),blue=mat(0x1758c8,.4);
 function mesh(s,g,m,x,y,z){let o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=!m.transparent;o.receiveShadow=true;s.add(o);return o}function box(s,w,h,d,m,x,y,z){let r=Math.min(.09,w*.16,h*.16,d*.16),a=w/2-r,b=h/2-r,q=new T.Shape();q.moveTo(-a,-b);q.lineTo(a,-b);q.lineTo(a,b);q.lineTo(-a,b);q.closePath();let g=new T.ExtrudeGeometry(q,{depth:d-2*r,bevelEnabled:true,bevelSize:r,bevelThickness:r,bevelSegments:5,steps:1});g.translate(0,0,-d/2+r);g.computeVertexNormals();return mesh(s,g,m,x,y,z)}function cyl(s,r,h,m,x,y,z){return mesh(s,new T.CylinderGeometry(r,r,h,48),m,x,y,z)}function tube(s,pts,m,r=.045){let curve=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)));mesh(s,new T.TubeGeometry(curve,100,r,10,false),m,0,0,0);return curve}function label(s,x,y,z,w,h,text,fg='#fff',bg='#101d2b'){let c=document.createElement('canvas');c.width=1024;c.height=256;let ctx=c.getContext('2d'),tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8;let o=mesh(s,new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,transparent:!bg,depthWrite:!!bg}),x,y,z);let last;return {o,set(t){if(t===last)return;last=t;ctx.clearRect(0,0,1024,256);if(bg){ctx.fillStyle=bg;ctx.fillRect(0,0,1024,256);}ctx.fillStyle=fg;ctx.font='bold 184px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,512,128,980);tex.needsUpdate=true},init:0}}
 
@@ -9184,6 +9255,6 @@ window.labReport = function(m) {
 };
 })();</script>
 
-<script src="assets/circuits-3d.js"></script>
+<script src="assets/circuits-3d.js?v=0.4.1"></script>
 <script src="assets/circuit-solver.js"></script>
-<script src="assets/circuit-builder.js"></script>
+<script src="assets/circuit-builder.js?v=0.4.1"></script>

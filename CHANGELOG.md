@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.4.1 — Thu phóng breadboard và tải mạch 3D
+
+- Thu phóng breadboard bằng nút cộng, nút trừ, Ctrl + con lăn hoặc chụm hai ngón. Đưa nút Chạy thử/Dừng lên thanh tiêu đề.
+- Tải Three.js từ cùng website. Thử lại với cấu hình WebGL nhẹ hơn và cho phép mở lại mô hình nếu trình duyệt chuyển sang sơ đồ mạch.
+
 ## 0.4.0 — Lắp ráp và kiểm thử mạch điện
 
 - Thêm breadboard tương tác cho môn Công nghệ với nguồn DC, nguồn AC, điện trở, diode, LED, tụ điện, transistor NPN, công tắc và dây nối.

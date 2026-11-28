@@ -22,7 +22,9 @@
     .circuit-zoom-floating { position:absolute; top:6px; right:6px; z-index:9; border-radius:12px; padding:3px; background:#f8fbffdc; }
     .circuit-view-options button[aria-pressed="true"] { background:#dbeafe; border-color:#8eb3e2; }
     .circuit-view-options button:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
-    .circuit-view-options[hidden], .circuit-stage[hidden], .circuit-diagram-hidden { display:none !important; }
+    .circuit-warning { margin:4px 0 8px; color:#91411a; font:600 13px/1.45 system-ui,sans-serif; }
+    .circuit-view-options[hidden], .circuit-warning[hidden], .circuit-stage[hidden],
+    .circuit-diagram-hidden { display:none !important; }
     .circuit-stage {
       display:block; position:relative; width:100%; height:clamp(245px,52dvh,520px);
       overflow:hidden; border:1px solid #cbddeb; border-radius:14px; background:#e4edf5;
@@ -732,7 +734,7 @@
   }
 
   const views = new WeakMap();
-  let viewer = null, active = null, bench = null, renderer = null, unavailable = false;
+  let viewer = null, active = null, bench = null, renderer = null;
   let lastFrame = '', drag = null;
   const pointer = new T.Vector2(), ray = new T.Raycaster();
 
@@ -740,18 +742,26 @@
     const doc=original.ownerDocument;
     addStyle(doc);
     const bar=doc.createElement('div'), stage=doc.createElement('div');
+    const warning=doc.createElement('p');
+    warning.className='circuit-warning';
+    warning.setAttribute('role','status');
+    warning.hidden=true;
     bar.className='circuit-view-options no-print';
     stage.className='circuit-stage';
     stage.setAttribute('aria-label','Mô hình thiết bị mạch điện 3D');
     stage.hidden=true;
     const zoom=createZoom(doc,()=>{lastFrame='';});
-    const record={original,bar,stage,zoom,requested3D:true};
+    const record={original,bar,stage,zoom,warning,error:'',requested3D:true};
     const buttons=['Thiết bị 3D','Sơ đồ mạch'].map((name,index)=>{
       const button=doc.createElement('button');
       button.type='button';
       button.textContent=name;
       button.onclick=()=>{
         record.requested3D=index===0;
+        if (record.requested3D && record.error) {
+          disposeRenderer();
+          record.error='';
+        }
         syncView(record);
       };
       bar.append(button);
@@ -759,14 +769,17 @@
     });
     record.buttons=buttons;
     bar.append(zoom.group);
-    original.before(bar,stage);
+    original.before(bar,warning,stage);
     views.set(original,record);
     return record;
   }
 
   function syncView(view) {
-    const is3D=view.requested3D && !unavailable;
-    view.bar.hidden=unavailable;
+    const is3D=view.requested3D && !view.error;
+    view.bar.hidden=false;
+    view.warning.textContent=view.error;
+    view.warning.hidden=!view.error;
+    view.buttons[0].textContent=view.error?'Thử lại 3D':'Thiết bị 3D';
     view.stage.hidden=!is3D;
     view.zoom.group.hidden=!is3D;
     view.original.classList.toggle('circuit-diagram-hidden',is3D);
@@ -783,8 +796,14 @@
   }
 
   function attachRenderer(stage) {
+    if (renderer && (renderer.lost || renderer.r.domElement.ownerDocument!==stage.ownerDocument)) disposeRenderer();
     if (!renderer) {
-      renderer=setup(stage);
+      try {
+        renderer=setup(stage);
+      } catch {
+        // Some WebGL devices support the basic scene but cannot use studio reflections.
+        renderer=setup(stage,{antialias:false,studio:false});
+      }
       const canvas=renderer.r.domElement;
       renderer.scene.background=new T.Color(0xe4edf5);
       renderer.r.setPixelRatio(Math.min(window.devicePixelRatio || 1,2));
@@ -829,7 +848,25 @@
         ev.preventDefault();
         action.wheel(ev.deltaY<0?1:-1);
       },{passive:false});
-      canvas.addEventListener('webglcontextlost',fallback);
+      canvas.addEventListener('webglcontextlost',event=>{
+        if (renderer?.r.domElement!==canvas) return;
+        event.preventDefault();
+        renderer.lost=true;
+        renderer.affectedView=viewer;
+        if (viewer?.requested3D) {
+          showDiagram('Đồ họa 3D bị gián đoạn. Chọn Thử lại 3D để mở lại mô hình.');
+        }
+      });
+      canvas.addEventListener('webglcontextrestored',()=>{
+        if (renderer?.r.domElement!==canvas) return;
+        renderer.lost=false;
+        const affected=renderer.affectedView;
+        renderer.affectedView=null;
+        if (affected) affected.error='';
+        lastFrame='';
+        currentResize='';
+        if (viewer===affected && viewer) syncView(viewer);
+      });
     } else {
       stage.append(renderer.r.domElement);
     }
@@ -855,6 +892,7 @@
   function deactivate() {
     if (!viewer) return;
     viewer.bar.hidden=true;
+    viewer.warning.hidden=true;
     viewer.stage.hidden=true;
     viewer.original.classList.remove('circuit-diagram-hidden');
     renderer?.r.domElement.remove();
@@ -863,9 +901,21 @@
     active=null;
   }
 
-  function fallback() {
-    unavailable=true;
-    deactivate();
+  function disposeRenderer() {
+    if (!renderer) return;
+    releaseBench();
+    const old=renderer;
+    renderer=null;
+    old.r.domElement.remove();
+    old.dispose();
+    currentResize='';
+    lastFrame='';
+  }
+
+  function showDiagram(message) {
+    if (!viewer) return;
+    viewer.error=message;
+    syncView(viewer);
   }
 
   let currentResize='';
@@ -892,14 +942,14 @@
   }
 
   function tick() {
-    for (const model of window.readLegacyCircuit3D()) addLegacyZoom(model);
+    requestAnimationFrame(tick);
+    for (const model of window.readLegacyCircuit3D?.() ?? []) addLegacyZoom(model);
     if ($('khtn-screen').style.display==='block') {
       const generator=$('khtn-frame').contentWindow?.readGeneratorCircuit3D?.();
       if (generator) addLegacyZoom(generator);
     }
-    if (unavailable) { requestAnimationFrame(tick); return; }
     try {
-      const root=topLevel.find(([id])=>$(id).getClientRects().length);
+      const root=topLevel.find(([id])=>$(id)?.getClientRects().length);
       const context=root?root[1]():$('khtn-screen').style.display==='block'?embeddedContext():null;
       if (!context) {
         deactivate();
@@ -912,7 +962,7 @@
           lastFrame='';
           currentResize='';
         }
-        if (viewer.requested3D) {
+        if (viewer.requested3D && !viewer.error) {
           const state=active.read();
           if (state) {
             if (!bench) {
@@ -927,9 +977,9 @@
       }
     } catch (error) {
       console.warn('Không thể hiển thị thiết bị mạch điện 3D',error);
-      fallback();
+      disposeRenderer();
+      showDiagram('Trình duyệt chưa mở được đồ họa WebGL. Đang hiển thị sơ đồ mạch.');
     }
-    requestAnimationFrame(tick);
   }
 
   addStyle(document);

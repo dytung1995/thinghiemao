@@ -356,14 +356,23 @@
     mark(b, plate(b, x, z, 1.65, 1.54, b.palette.case), action);
     text(b, x, z - .57, 1.35, .28, title, {y:.60,color:'#eef5fe'});
     cyl(b.root, .23, .28, b.palette.steel, x, .68, z);
-    const material = mat(0xd0e1ed, .11, .27, {emissive:0xffad34,emissiveIntensity:0});
+    const unlit = new T.Color(0x94a4b1);
+    const dimRed = new T.Color(0xa60915);
+    const brightRed = new T.Color(0xff202d);
+    const material = mat(unlit, 0, .66, {emissive:0xdc0b19,emissiveIntensity:0,toneMapped:false});
     const bulb = new T.Mesh(new T.SphereGeometry(.28, 24, 16), material);
     bulb.position.set(x, 1.05, z);
     bulb.scale.y = 1.22;
     bulb.castShadow = true;
     b.root.add(bulb);
     mark(b, bulb, action);
-    register(b, state => { material.emissiveIntensity = brightness(state) * 1.7; });
+    register(b, state => {
+      const level = T.MathUtils.clamp(brightness(state),0,1);
+      const lit = level > .01;
+      if (lit) material.color.copy(dimRed).lerp(brightRed,Math.sqrt(level));
+      else material.color.copy(unlit);
+      material.emissiveIntensity = lit ? .25 + .75 * level : 0;
+    });
     return {red:terminal(b,x-.56,z+.45,'red',.57,[0,1]),black:terminal(b,x+.56,z+.45,'black',.57,[0,1])};
   }
 

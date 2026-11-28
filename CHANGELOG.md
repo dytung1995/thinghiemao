@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.4.2 — Màu bóng đèn và thumbnail nguồn điện
+
+- Hiển thị bóng đèn và LED chỉ thị đang sáng bằng màu đỏ trong mô phỏng tương tác và sơ đồ mạch.
+- Dùng ảnh chụp thiết bị 3D cho thí nghiệm khảo sát nguồn điện. Cập nhật ảnh minh họa của các bài có bóng đèn đổi màu.
+
 ## 0.4.1 — Thu phóng breadboard và tải mạch 3D
 
 - Thu phóng breadboard bằng nút cộng, nút trừ, Ctrl + con lăn hoặc chụm hai ngón. Đưa nút Chạy thử/Dừng lên thanh tiêu đề.

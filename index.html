@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cổng Thí Nghiệm Ảo KHTN (Vật lý • Hoá học • Sinh học) — TT 39/2021</title>
   <link rel="stylesheet" href="assets/circuit-builder.css?v=0.4.1">
+  <link rel="stylesheet" href="assets/lenz-lab.css?v=0.5.0">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
@@ -2275,7 +2276,7 @@ function galleryEntries(topic){return topic.experiments.flatMap(exp=>exp.id==='c
         const cardsHtml = entries.map((exp) => {
           const title = portal.lang === 'vi' ? exp.titleVi : exp.titleEn;
           const desc = portal.lang === 'vi' ? exp.descVi : exp.descEn;
-          const preview = circuitThumbnail(portal.subject,exp.id);
+          const preview = exp.thumbImage || circuitThumbnail(portal.subject,exp.id);
           const thumbnail = preview ?
             `<img class="circuit-thumbnail" src="${preview}" alt="" loading="lazy">` : exp.thumbSvg;
           if (exp.ready) {
@@ -2364,6 +2365,7 @@ function galleryEntries(topic){return topic.experiments.flatMap(exp=>exp.id==='c
     }
 
     function openExperiment(expId) {
+      if(expId==='lenz-drop'){window.openLenzLab();return;}
       if(expId==='circuit-builder'){window.openCircuitBuilder();return;}
  if(["rampPull","rampAccel","rampFriction"].includes(expId)){rampOpen(["rampPull","rampAccel","rampFriction"].indexOf(expId));return;}
  if(["consMomentum","consRamp","consPendulum"].includes(expId)){consOpen(["consMomentum","consRamp","consPendulum"].indexOf(expId));return;}
@@ -8500,7 +8502,7 @@ function activeCatalog() {
    subject.topics.flatMap(topic => galleryEntries(topic).filter(entry => entry.ready).map(entry => ({
      ...entry, key, title: entry.titleVi, topic: topic.topicVi, desc: entry.descVi,
      extra: [entry.titleEn, entry.descEn, entry.code, topic.topicEn].join(' '),
-     thumb: entry.thumbSvg, thumbImage: circuitThumbnail(key,entry.id)
+     thumb: entry.thumbSvg, thumbImage: entry.thumbImage || circuitThumbnail(key,entry.id)
    }))));
  const seen = new Set();
  return [...rows, ...khtnCatalog()].filter(entry => {
@@ -8892,10 +8894,10 @@ window.rampOpen=i=>{mode=i;m=1;L=1.5;angle=i===2?5:30;mat=1;records=[];$('rampHi
 <script id="lab-back-navigation">
 (()=>{
 const b=document.createElement('button');b.id='lab-global-back';b.type='button';b.textContent='← Quay lại';b.hidden=true;document.body.append(b);
-const ids=['circuit-builder','rampPage','consPage','rectPage','wrPage','rcPage','logicPage','frPage','fcPage','youngPage','peDialog','titDialog','geneDialog','diode-app','zener-app','rlc-app','cb-app','dna-app','chem3d-app','bio3d-app','es-overlay','cal-overlay','khtn-screen'];
+const ids=['lenz-lab','circuit-builder','rampPage','consPage','rectPage','wrPage','rcPage','logicPage','frPage','fcPage','youngPage','peDialog','titDialog','geneDialog','diode-app','zener-app','rlc-app','cb-app','dna-app','chem3d-app','bio3d-app','es-overlay','cal-overlay','khtn-screen'];
 const visible=e=>e&&!e.hidden&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
 function current(){const search=document.getElementById('labSearch');if(search?.open)return 'labSearch';for(const id of ids){if(visible(document.getElementById(id))){if(id==='khtn-screen'){try{const l=document.getElementById('khtn-frame').contentDocument.getElementById('lab');if(l&&!l.classList.contains('hidden'))return 'khtn-lab';}catch(e){}}return id;}}return portal.stage==='workspace'?'workspace':portal.stage==='topics'?'topics':'home';}
-function back(){const id=current();if(id==='home')return;if(id==='khtn-lab'){document.getElementById('khtn-frame').contentWindow.back();return;}if(id==='khtn-screen'){closeKHTN();return;}if(id==='workspace'){if(portal.activeExp==='calorimetry')cal.run=false;goSubjectTopics();return;}if(id==='topics'){goHomeSubjects();return;}const el=document.getElementById(id);if(id==='labSearch'){el.close();return;}const btn=el.querySelector('#rampBack,#consBack,.lab-nav-back,button[onclick*="Close()"],button[onclick*=".close()"]');if(btn){btn.click();return;}console.warn('No close control',id);}
+function back(){const id=current();if(id==='home')return;if(id==='khtn-lab'){document.getElementById('khtn-frame').contentWindow.back();return;}if(id==='khtn-screen'){closeKHTN();return;}if(id==='workspace'){if(portal.activeExp==='calorimetry')cal.run=false;goSubjectTopics();return;}if(id==='topics'){goHomeSubjects();return;}const el=document.getElementById(id);if(id==='labSearch'||id==='lenz-lab'){el.close();return;}const btn=el.querySelector('#rampBack,#consBack,.lab-nav-back,button[onclick*="Close()"],button[onclick*=".close()"]');if(btn){btn.click();return;}console.warn('No close control',id);}
 let last='home',depth=0,restoring=false;const token='labNavV1';try{history.replaceState({labNav:token,depth:0},'');}catch(e){}
 function sync(){const now=current();b.hidden=now==='home';if(now===last)return;const prev=last;last=now;if(restoring)return;const down=now==='home'||(now==='topics'&&prev!=='home')||(now==='khtn-screen'&&prev==='khtn-lab');try{if(down&&depth>0){const n=now==='home'?depth:1;depth-=n;restoring=true;history.go(-n);setTimeout(()=>{restoring=false;},300);}else{depth++;history.pushState({labNav:token,depth},'');}}catch(e){}}
 window.labNavBack=()=>{back();sync();}; window.labNavCurrent=current; b.onclick=window.labNavBack;window.addEventListener('popstate',e=>{if(restoring){restoring=false;return;}if(current()!=='home'){restoring=true;back();last=current();b.hidden=last==='home';depth=Math.max(0,e.state?.depth||0);restoring=false;}});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&current()!=='home'&&!e.defaultPrevented){e.preventDefault();back();sync();}});setInterval(sync,120);sync();
@@ -9138,16 +9140,18 @@ document.getElementById('khtn-frame').addEventListener('load', event => {
 <script id="report-standard-v4">(()=>{
 const d=document.getElementById('lab-report-universal'), body=d.querySelector('.report-content');
 const old=window.labReport;let lastId='';const originalOpen=window.openExperiment; if(typeof originalOpen==='function')window.openExperiment=function(id,...args){lastId=id;return originalOpen.call(this,id,...args)};
-const apparatus={'circuit-builder':'Breadboard, nguồn DC hoặc AC, linh kiện rời, dây nối và que đo điện áp',rampPull:'Máng nghiêng, vật trượt, lực kế, thước đo góc',rampAccel:'Máng nghiêng, vật trượt, thước đo góc và đồng hồ',rampFriction:'Máng nghiêng, vật trượt, thước đo góc',frictionLab:'Khối trượt, mặt tiếp xúc, lực kế, động cơ kéo',youngLight:'Laser, bản hai khe, màn quan sát, thước đo',rectifierLab:'Nguồn xoay chiều, diode, tải, tụ lọc và máy hiện sóng',currentbalance:'Cân điện tử, nam châm, khung dây, nguồn DC',diode:'Nguồn DC, diode, ampe kế và vôn kế',zener:'Nguồn DC, diode Zener, ampe kế và vôn kế',rlc:'Nguồn AC, điện trở, cuộn cảm, tụ điện và thiết bị đo',photoelectric:'Nguồn sáng, tế bào quang điện, nguồn điện và thiết bị đo',electrostatics:'Máy Wimshurst, tua điện và tĩnh điện kế',waterRipple:'Bể sóng, nguồn dao động và màn quan sát',foucaultBrake:'Nam châm và vật dẫn chuyển động', 'resistor-colors':'Điện trở mẫu và bảng mã màu', 'chem-titration':'Buret, bình chứa mẫu và dung dịch chuẩn độ'};
+const apparatus={'lenz-drop':'Ba nam châm giống nhau, ba ống đồng, nhôm và nhựa cùng kích thước, thước có vạch cm, cảm biến quang và đồng hồ cho từng ống','circuit-builder':'Breadboard, nguồn DC hoặc AC, linh kiện rời, dây nối và que đo điện áp',rampPull:'Máng nghiêng, vật trượt, lực kế, thước đo góc',rampAccel:'Máng nghiêng, vật trượt, thước đo góc và đồng hồ',rampFriction:'Máng nghiêng, vật trượt, thước đo góc',frictionLab:'Khối trượt, mặt tiếp xúc, lực kế, động cơ kéo',youngLight:'Laser, bản hai khe, màn quan sát, thước đo',rectifierLab:'Nguồn xoay chiều, diode, tải, tụ lọc và máy hiện sóng',currentbalance:'Cân điện tử, nam châm, khung dây, nguồn DC',diode:'Nguồn DC, diode, ampe kế và vôn kế',zener:'Nguồn DC, diode Zener, ampe kế và vôn kế',rlc:'Nguồn AC, điện trở, cuộn cảm, tụ điện và thiết bị đo',photoelectric:'Nguồn sáng, tế bào quang điện, nguồn điện và thiết bị đo',electrostatics:'Máy Wimshurst, tua điện và tĩnh điện kế',waterRipple:'Bể sóng, nguồn dao động và màn quan sát',foucaultBrake:'Nam châm và vật dẫn chuyển động', 'resistor-colors':'Điện trở mẫu và bảng mã màu', 'chem-titration':'Buret, bình chứa mẫu và dung dịch chuẩn độ'};
 function meta(id){for(const sub of Object.values(SUBJECT_CATALOG))for(const topic of sub.topics||[])for(const e of topic.experiments||[])if(e.id===id)return e;return null}
 function txt(n){return n?.innerText?.trim()||n?.textContent?.trim()||''}
 const reportRecords = {
+ 'lenz-lab':'#lenz-measurements',
  'cb-app':'#cb-rows', 'diode-app':'#diode-rows', 'zener-app':'#zener-rows',
  'rlc-app':'#rlc-rows', peDialog:'#peTable', youngPage:'#youngTable',
  rampPage:'#rampHistory', consPage:'#consHistory', titDialog:'#titRows',
  'es-overlay':'#es-log', 'khtn-lab':'#records ol', 'circuit-builder':'#builder-measurements'
 };
 const reportProcedures = {
+ 'lenz-drop':'Đặt cùng một mốc đo cho ba ống, thả đồng thời ba nam châm rồi ghi thời gian đến mốc. So sánh các thời gian ở cùng quãng đường. Lặp lại với một quãng đường khác.',
  'circuit-builder':'Dùng breadboard để lắp nguồn, linh kiện và dây nối. Chọn hai điểm đo, chạy mô phỏng và ghi điện áp. So sánh các cách mắc, kiểm tra chiều diode và áp dụng định luật nút Kirchhoff.',
  youngLight:'Bật laser, thay đổi một trong ba đại lượng λ, a và D, rồi ghi khoảng vân. Đối chiếu với i = λD/a.',
  'chem-titration':'Chọn thể tích HCl, nhỏ NaOH từ buret và lắc bình. Gần điểm cuối, nhỏ từng giọt và ghi thể tích. Ở điểm tương đương, CₐVₐ = CᵦVᵦ.',
@@ -9219,13 +9223,14 @@ if (thermal) {
  const tools = embedded ? 'Dụng cụ và bộ điều khiển của mô phỏng.' :
    (apparatus[lastId] || (model ? 'Mô hình tương tác và công cụ quan sát.' : 'Bộ mô phỏng ' + name + '.'));
  q('.rs-purpose').value = 'Mục đích: ' + goal + '\nDụng cụ: ' + tools;
- const theory = [...r?.querySelectorAll('.lab-local-theory-hidden,#theory') || []].map(txt).filter(Boolean);
+ const theory = [...r?.querySelectorAll('.lab-local-theory-hidden,#theory,[data-report-theory]') || []].map(txt).filter(Boolean);
  const procedure = (!embedded && reportProcedures[lastId]) ||
    (model ? 'Thao tác trên mô hình để quan sát và mô tả cấu trúc.' :
    'Thiết lập một cấu hình, thay đổi từng thông số, ghi kết quả quan sát rồi so sánh các lần thực hiện.');
  q('.rs-theory').value = [[...new Set(theory)].join('\n') || (embedded ? '' : e?.descVi), 'Quy trình: ' + procedure].filter(Boolean).join('\n');
  const selector = reportRecords[m];
  if (selector) appendReportRecords(q('.rs-data'), r?.querySelector(selector));
+ q('.rs-summary').textContent = txt(r?.querySelector('[data-report-summary]'));
 }
 if (!q('.rs-data').children.length) {
  const table = document.createElement('table');
@@ -9260,3 +9265,4 @@ window.labReport = function(m) {
 <script src="assets/circuits-3d.js?v=0.4.2"></script>
 <script src="assets/circuit-solver.js"></script>
 <script src="assets/circuit-builder.js?v=0.4.1"></script>
+<script src="assets/lenz-lab.js?v=0.5.0"></script>

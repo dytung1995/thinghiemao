@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.5.0 — Thí nghiệm định luật Lenz
+
+- Thêm thí nghiệm Vật lý 12 với ba nam châm giống nhau rơi đồng thời qua ống đồng, nhôm và nhựa. Quan sát thiết bị 3D, thước và đồng hồ cho từng ống.
+- Cho phép đổi mốc đo, xem lại ở tốc độ chậm, ghi các lần đo và in báo cáo A4.
+
 ## 0.4.2 — Màu bóng đèn và thumbnail nguồn điện
 
 - Hiển thị bóng đèn và LED chỉ thị đang sáng bằng màu đỏ trong mô phỏng tương tác và sơ đồ mạch.

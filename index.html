@@ -2395,6 +2395,10 @@ function galleryEntries(topic){return topic.experiments.flatMap(exp=>exp.id==='c
     }
 
     function openExperiment(expId) {
+      if (khtnAdditionalLabs.some(lab => lab.id === expId && lab.subject)) {
+        openKHTN(false, expId, true);
+        return;
+      }
       if(expId==='capacitor-rc'){window.openCapacitorLab();return;}
       if(expId==='engine-4t'||expId==='engine-2t'){window.openEngineLab(expId);return;}
       if(expId==='surface-tension'||expId==='stokes-viscosity'){window.openFluidMeasurement(expId);return;}
@@ -8251,7 +8255,7 @@ function readGeneratorCircuit3D() {
 }
 const khtnAdditionalLabs = [
   {
-    id:'additiveColor', name:'Trộn màu ánh sáng', group:'Ánh sáng', grade:'Lớp 9',
+    id:'additiveColor', name:'Trộn màu ánh sáng', group:'Ánh sáng', grade:'Lớp 9 – Mở rộng',
     controls:[['Cường độ đỏ','red',0,100,100,'% ',5],['Cường độ lục','green',0,100,100,'% ',5],['Cường độ lam','blue',0,100,100,'% ',5]],
     keywords:'rgb ánh sáng cộng màu đỏ lục lam vàng lục lam đỏ tía',
     theory:'Ánh sáng đỏ, lục và lam chồng lên nhau theo phép trộn cộng. Đỏ và lục cho màu vàng, lục và lam cho màu lục lam, đỏ và lam cho màu đỏ tía. Khi ba kênh RGB của màn hình cùng đạt mức chuẩn, vùng giữa có màu trắng.',
@@ -8262,7 +8266,7 @@ const khtnAdditionalLabs = [
     }
   },
   {
-    id:'eyeRefraction', name:'Mắt và các tật khúc xạ', group:'Ánh sáng', grade:'Lớp 9',
+    id:'eyeRefraction', name:'Mắt và các tật khúc xạ', group:'Ánh sáng', grade:'Lớp 9 – Mở rộng',
     controls:[],
     keywords:'cận thị viễn thị loạn thị lão thị mắt kính phân kỳ hội tụ kính trụ võng mạc',
     theory:'Mắt chính thị tạo ảnh trên võng mạc khi điều tiết phù hợp. Khi thả lỏng mắt, tia từ vật xa hội tụ trước võng mạc ở mắt cận thị và sau võng mạc ở mắt viễn thị. Mắt viễn có thể dùng một phần khả năng điều tiết để nhìn rõ. Loạn thị có hai kinh tuyến hội tụ khác nhau. Lão thị làm giảm biên độ điều tiết và đẩy cực cận ra xa.',
@@ -8273,7 +8277,8 @@ const khtnAdditionalLabs = [
     }
   },
   {
-    id:'magneticForce', name:'Xác định hướng của lực từ', group:'Từ trường', grade:'Lớp 9',
+    id:'magneticForce', name:'Xác định hướng của lực từ', group:'Từ trường và cảm ứng điện từ', grade:'Lớp 12', subject:'physics', code:'VL12-LT',
+    en:'Direction of the magnetic force', description:'Đảo chiều dòng điện và quan sát thanh dẫn trượt theo lực từ.',
     controls:[['Cường độ dòng điện','current',0,3,1.5,' A',0.1]],
     keywords:'quy tắc bàn tay trái nam châm chữ U lực điện từ thanh dẫn đảo chiều dòng điện lực Ampère',
     theory:'Lực từ vuông góc với chiều dòng điện và đường sức từ. Theo quy tắc bàn tay trái, đặt bàn tay để đường sức hướng vào lòng bàn tay và các ngón tay chỉ chiều dòng điện. Ngón cái choãi ra 90° chỉ chiều lực từ. Với đoạn dây vuông góc với từ trường đều, F = BIL.',
@@ -8284,7 +8289,8 @@ const khtnAdditionalLabs = [
     }
   },
   {
-    id:'transformer', name:'Máy biến áp – Tăng áp và giảm áp', group:'Điện từ học', grade:'Lớp 9',
+    id:'transformer', name:'Máy biến áp – Tăng áp và giảm áp', group:'Dòng điện xoay chiều (chuyên đề)', grade:'Lớp 12', subject:'physics', code:'VL12-MBA',
+    en:'Step-up and step-down transformers', description:'Đổi số vòng và đường kính dây, so sánh điện áp và dòng điện có tải hoặc không tải.',
     controls:[
       ['Số vòng dây N₁','turns1',100,1200,300,' vòng',25],
       ['Đường kính dây d₁','diameter1',0.2,1.2,0.6,' mm',0.05],
@@ -8301,7 +8307,8 @@ const khtnAdditionalLabs = [
     }
   },
   {
-    id:'generatorThreePhase', name:'Máy phát điện xoay chiều ba pha', group:'Điện từ học', grade:'Lớp 9',
+    id:'generatorThreePhase', name:'Máy phát điện xoay chiều ba pha', group:'Mạch điện xoay chiều ba pha', grade:'Lớp 12', subject:'technology', code:'CN12-3P',
+    en:'Three-phase AC generator', description:'Quan sát ba dòng điện lệch pha 120° và so sánh cách mắc tải sao, tam giác.',
     controls:[['Tốc độ quay rôto','rpm',0,3000,3000,' vòng/phút',100]],
     keywords:'máy phát điện 3 pha ba pha xoay chiều hình sao tam giác stato roto đồ thị dòng điện',
     theory:'Ba cuộn dây đặt lệch nhau 120° tạo ba suất điện động lệch pha 120°. Rôto có một cặp cực nên f = n/60. Với nguồn nối sao, điện áp dây U_d = √3 U_p. Tải sao cân bằng có I_d = I_tải, còn tải tam giác cân bằng có I_d = √3 I_tải. Mô hình dùng các tải thuần trở giống nhau.',
@@ -8309,6 +8316,52 @@ const khtnAdditionalLabs = [
       goal:'Quan sát ba dòng điện lệch pha 120° và so sánh dòng điện khi mắc tải hình sao và tam giác.',
       apparatus:'Máy phát xoay chiều ba pha, ba tải thuần trở 484 Ω, ampe kế, vôn kế và đồ thị dòng điện theo thời gian.',
       procedure:'Chọn hình sao và ghi tần số, điện áp, dòng điện. Giữ nguyên tốc độ, chọn tam giác và đo lại. Thay đổi tốc độ quay rồi so sánh chu kỳ và độ lớn dòng điện trên đồ thị.'
+    }
+  },
+  {
+    id:'newtonCradle', name:'Con lắc Newton – Truyền động lượng', group:'Động lượng', grade:'Lớp 10', subject:'physics', code:'VL10-NC',
+    en:'Newton’s cradle – Momentum transfer', description:'Thả một hoặc hai viên bi, quan sát va chạm và vận tốc các viên ở hai đầu.',
+    controls:[['Góc nâng ban đầu','angle',4,24,16,'°',1],['Hệ số đàn hồi','restitution',0.8,1,1,'',0.01]],
+    keywords:'quả cầu va chạm đàn hồi cân bằng động lượng bảo toàn động năng newton cradle con lắc',
+    theory:'Các viên bi giống nhau truyền động lượng qua va chạm. Khi va chạm gần đàn hồi, một hoặc hai viên được thả ở một đầu sẽ làm số viên tương ứng ở đầu kia bật lên. Mô hình dùng va chạm một chiều và xấp xỉ góc nhỏ.',
+    report:{
+      goal:'Quan sát sự truyền động lượng qua dãy bi và so sánh va chạm đàn hồi với va chạm mất động năng.',
+      apparatus:'Năm viên bi cùng khối lượng treo bằng dây cùng chiều dài và đồng hồ mô phỏng.',
+      procedure:'Nâng rồi thả một viên, ghi vận tốc hai đầu sau va chạm. Lặp lại với hai viên. Giảm hệ số đàn hồi và so sánh năng lượng còn lại.'
+    }
+  },
+  {
+    id:'pendulumResonance', name:'Cộng hưởng giữa hai con lắc', group:'Dao động', grade:'Lớp 11', subject:'physics', code:'VL11-CH',
+    en:'Resonance in coupled pendulums', description:'Ghép hai con lắc, đổi chiều dài và xem sự trao đổi năng lượng trên đồ thị.',
+    controls:[['Chiều dài con lắc B','length',0.35,1.15,0.7,' m',0.01]],
+    keywords:'dao động ghép cộng hưởng con lắc barton trao đổi năng lượng tần số riêng',
+    theory:'Liên kết đàn hồi cho phép hai con lắc truyền năng lượng cho nhau. Khi hai tần số riêng gần nhau, năng lượng truyền mạnh hơn. Khi bỏ liên kết, con lắc ban đầu đứng yên không nhận năng lượng. Mô hình dùng dao động góc nhỏ.',
+    report:{
+      goal:'So sánh mức truyền năng lượng khi hai con lắc có cùng và khác tần số riêng.',
+      apparatus:'Hai con lắc đơn, liên kết đàn hồi và đồ thị li độ theo thời gian.',
+      procedure:'Giữ liên kết và thả A khi hai con lắc cùng chiều dài. Ghi kết quả sau vài giây. Đổi chiều dài B rồi thả lại. Thử bỏ liên kết để đối chiếu.'
+    }
+  },
+  {
+    id:'seasons', name:'Trái Đất và các mùa trong năm', group:'Thiên văn học', grade:'Lớp 6', kind:'model',
+    controls:[['Ngày trong năm','day',1,365,172,'',1],['Vĩ độ quan sát','latitude',-90,90,21,'°',0.1]],
+    keywords:'địa lí 6 xuân phân hạ chí thu phân đông chí quỹ đạo độ nghiêng trục độ dài ngày ngày đêm',
+    theory:'Trục Trái Đất nghiêng khoảng 23,44° so với phương vuông góc mặt phẳng quỹ đạo và giữ gần như cùng hướng trong một năm. Bán cầu nghiêng về Mặt Trời có ngày dài hơn và nhận tia sáng trực tiếp hơn. Hai bán cầu có mùa trái nhau.',
+    report:{
+      goal:'Giải thích các mùa bằng độ nghiêng trục, góc chiếu sáng và độ dài ngày.',
+      apparatus:'Mô hình Trái Đất, Mặt Trời, quỹ đạo và bộ chọn ngày, vĩ độ.',
+      procedure:'Chọn hạ chí và đông chí, ghi độ dài ngày tại hai vĩ độ đối xứng. Chuyển tới hai ngày phân và so sánh.'
+    }
+  },
+  {
+    id:'starSky', name:'Bầu trời sao và các chòm sao', group:'Thiên văn học', grade:'Lớp 6', kind:'model',
+    controls:[['Vĩ độ quan sát','latitude',-90,90,21,'°',0.1],['Ngày trong năm','day',1,365,110,'',1],['Giờ Mặt Trời địa phương','minute',0,1439,1260,'',1]],
+    keywords:'bầu trời đêm chòm sao vệt sao sao bắc cực polaris thiên cực nam thập tự bọ cạp đại hùng orion bản đồ sao',
+    theory:'Do Trái Đất tự quay, bầu trời sao có chuyển động biểu kiến quanh thiên cực. Ở bán cầu Bắc, sao Bắc Cực nằm gần thiên cực Bắc và có độ cao gần bằng vĩ độ nơi quan sát. Cảnh bầu trời phụ thuộc nơi nhìn, ngày và giờ.',
+    report:{
+      goal:'Xác định hướng thiên cực Bắc và so sánh các chòm sao nhìn thấy ở hai bán cầu.',
+      apparatus:'Bản đồ sao với điều khiển vĩ độ, hướng nhìn, ngày, giờ và vệt sao.',
+      procedure:'Chọn Hà Nội, nhìn Bắc, bật vệt sao và ghi độ cao sao Bắc Cực. Đổi vĩ độ, hướng nhìn và giờ để so sánh.'
     }
   }
 ];
@@ -8318,7 +8371,11 @@ const khtnArt = new Map([
   ['magnet','assets/magnet-pair.webp?v=0.14.0'],
   ['magneticForce','assets/magnetic-force.webp'],
   ['transformer','assets/transformer.webp'],
-  ['generatorThreePhase','assets/generator-three-phase.webp']
+  ['generatorThreePhase','assets/generator-three-phase.webp'],
+  ['newtonCradle','assets/newton-cradle.webp'],
+  ['pendulumResonance','assets/pendulum-resonance.webp'],
+  ['seasons','assets/seasons.webp'],
+  ['starSky','assets/star-sky.webp']
 ]);
 const khtnMagnetTitle = 'Khảo sát từ trường – 6 nguồn';
 const khtnMagnetPairReport = {
@@ -8336,6 +8393,9 @@ function khtnWithUnifiedStyle(html) {
   const styled = /<\/head>/i.test(html) ? html.replace(/<\/head>/i,KHTN_UI_STYLE+'</head>') :
     html.replace('<header>',KHTN_UI_STYLE+'<header>');
   const withLabs = styled.replace('Khảo sát từ trường – 5 nguồn',khtnMagnetTitle)
+    .replace('defs.forEach((d,i)=>{if((d.group', 'defs.forEach((d,i)=>{if(d.subject)return;if((d.group')
+    .replace('${guideMode?"Mở hướng dẫn":"Mở thí nghiệm"}', '${guideMode?"Mở hướng dẫn":d.kind==="model"?"Mở mô hình":"Mở thí nghiệm"}')
+    .replace('${guideMode?"hướng dẫn":"thí nghiệm"}', '${guideMode?"hướng dẫn":groups.get(g).some(({d})=>d.kind==="model")?"nội dung":"thí nghiệm"}')
     .replace(/const \$=id=>document\.getElementById\(id\);let cur=null, vals=\{\},history=\[\];/,
       binding => 'defs.push(...' + JSON.stringify(khtnAdditionalLabs) + ');\n' + binding);
   const withThumbnails = withLabs.replace(/const\s+galleryArt\s*=\s*(\{[^\n]+\});/, (match, json) => {
@@ -8353,12 +8413,24 @@ function khtnWithUnifiedStyle(html) {
     'assets/khtn-light-labs.js?v=0.13.0',
     'assets/khtn-magnet-pair.js?v=0.14.0',
     'assets/khtn-magnetic-force.js?v=0.16.0',
-    'assets/khtn-ac-labs.js?v=0.16.0'
+    'assets/khtn-ac-labs.js?v=0.16.0',
+    'assets/khtn-pendulums.js?v=0.17.0',
+    'assets/khtn-astronomy.js?v=0.17.0'
   ];
   return withThumbnails + bridge + scripts.map(path =>
     '<script src="' + new URL(path,document.baseURI).href + '"></' + 'script>').join('');
 }
-function openKHTN(guides=false){window.labGuideMode=guides;const f=document.getElementById('khtn-frame');f.srcdoc=khtnWithUnifiedStyle(KHTN_MODULE_HTML);document.getElementById('khtn-screen').style.display='block';document.body.style.overflow='hidden'}
+function openKHTN(guides=false,id='',fromSubject=false) {
+  window.labGuideMode=guides;
+  const frame=document.getElementById('khtn-frame');
+  const screen=document.getElementById('khtn-screen');
+  screen.toggleAttribute('data-from-subject',fromSubject);
+  if(id)frame.addEventListener('load', () => frame.contentWindow.postMessage({type:'lab-search-open', id}, '*'), {once:true});
+  frame.title=fromSubject?'Thí nghiệm tương tác':'Thí nghiệm Khoa học tự nhiên';
+  frame.srcdoc=khtnWithUnifiedStyle(KHTN_MODULE_HTML);
+  screen.style.display='block';
+  document.body.style.overflow='hidden';
+}
 function closeKHTN(){document.getElementById('khtn-screen').style.display='none';document.body.style.overflow='';document.getElementById('khtn-frame').srcdoc=''}
 </script>
 <style>#dna-app{position:fixed;inset:0;z-index:10001;background:#edf3fa;display:none;flex-direction:column;color:#172b4d}#dna-app button{font-weight:600;background:white;border:1px solid #b8cce3;padding:9px 14px;border-radius:9px}#dna-body{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;padding:14px;flex:1;min-height:0}#dna-stage{position:relative;min-height:300px;background:#172b40;border-radius:16px;overflow:hidden;touch-action:none}#dna-stage canvas{display:block}#dna-side{background:white;border-radius:16px;padding:22px;overflow:auto;box-shadow:0 8px 28px #203d6012}#dna-side p{margin:12px 0}#dna-app header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px;background:white} @media(max-width:700px){#dna-body{grid-template-columns:1fr;overflow:auto}#dna-stage{height:55vh}}</style>
@@ -8633,9 +8705,9 @@ function khtnCatalog() {
    extra:id==='magnet'?grade+' hai thanh nam châm la bàn':grade, thumbImage:khtnThumbnail(id),
    thumb:art[id]?'<svg viewBox="0 0 240 130">'+art[id]+'</svg>':''
  }));
- const additional = khtnAdditionalLabs.map(lab=>({
+ const additional = khtnAdditionalLabs.filter(lab=>!lab.subject).map(lab=>({
    key:'khtn',id:lab.id,title:lab.name,topic:lab.group,
-   extra:lab.grade+' '+lab.keywords,thumbImage:khtnThumbnail(lab.id),thumb:''
+   grade:lab.grade,kind:lab.kind,extra:lab.grade+' '+lab.keywords,thumbImage:khtnThumbnail(lab.id),thumb:''
  }));
  return [...builtIn,...additional];
 }
@@ -8823,7 +8895,7 @@ function render() {
    const title = document.createElement('strong');
    const meta = document.createElement('small');
    title.textContent = entry.title;
-   const grade = entry.key === 'khtn' || entry.key === 'guides' ? entry.extra : '';
+   const grade = entry.key === 'khtn' || entry.key === 'guides' ? (entry.grade || entry.extra) : '';
    meta.textContent = [catalogLabels[entry.key], grade, entry.topic].filter(Boolean).join(' · ');
    meta.style.cssText = 'display:block;color:#64748b;margin-top:4px';
    text.append(title, meta);
@@ -8831,9 +8903,7 @@ function render() {
    button.onclick = () => {
      $s('labSearch').close();
      if (entry.key === 'khtn' || entry.key === 'guides') {
-       const frame = $s('khtn-frame');
-       frame.addEventListener('load', () => frame.contentWindow.postMessage({type:'lab-search-open', id:entry.id}, '*'), {once:true});
-       openKHTN(entry.key === 'guides');
+       openKHTN(entry.key === 'guides', entry.id);
      } else {
        openSubject(entry.key);
        openGalleryExperiment(entry.id, entry.mode || '');
@@ -9046,7 +9116,7 @@ const b=document.createElement('button');b.id='lab-global-back';b.type='button';
 const ids=['capacitor-lab','fluid-measurement-lab','engine-lab','thermistor-lab','bernoulli-lab','power-plant-lab','projectile-lab','lenz-lab','circuit-builder','rampPage','consPage','rectPage','wrPage','rcPage','logicPage','frPage','fcPage','youngPage','peDialog','titDialog','geneDialog','diode-app','zener-app','rlc-app','cb-app','dna-app','chem3d-app','bio3d-app','es-overlay','cal-overlay','khtn-screen'];
 const visible=e=>e&&!e.hidden&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
 function current(){const search=document.getElementById('labSearch');if(search?.open)return 'labSearch';for(const id of ids){if(visible(document.getElementById(id))){if(id==='khtn-screen'){try{const l=document.getElementById('khtn-frame').contentDocument.getElementById('lab');if(l&&!l.classList.contains('hidden'))return 'khtn-lab';}catch(e){}}return id;}}return portal.stage==='workspace'?'workspace':portal.stage==='topics'?'topics':'home';}
-function back(){const id=current();if(id==='home')return;if(id==='khtn-lab'){document.getElementById('khtn-frame').contentWindow.back();return;}if(id==='khtn-screen'){closeKHTN();return;}if(id==='workspace'){if(portal.activeExp==='calorimetry')cal.run=false;goSubjectTopics();return;}if(id==='topics'){goHomeSubjects();return;}const el=document.getElementById(id);if(id==='labSearch'||id==='lenz-lab'||id==='projectile-lab'||id==='power-plant-lab'||id==='bernoulli-lab'||id==='thermistor-lab'||id==='engine-lab'||id==='fluid-measurement-lab'||id==='capacitor-lab'){el.close();return;}const btn=el.querySelector('#rampBack,#consBack,.lab-nav-back,button[onclick*="Close()"],button[onclick*=".close()"]');if(btn){btn.click();return;}console.warn('No close control',id);}
+function back(){const id=current();if(id==='home')return;if(id==='khtn-lab'){if(document.getElementById('khtn-screen').hasAttribute('data-from-subject'))closeKHTN();else document.getElementById('khtn-frame').contentWindow.back();return;}if(id==='khtn-screen'){closeKHTN();return;}if(id==='workspace'){if(portal.activeExp==='calorimetry')cal.run=false;goSubjectTopics();return;}if(id==='topics'){goHomeSubjects();return;}const el=document.getElementById(id);if(id==='labSearch'||id==='lenz-lab'||id==='projectile-lab'||id==='power-plant-lab'||id==='bernoulli-lab'||id==='thermistor-lab'||id==='engine-lab'||id==='fluid-measurement-lab'||id==='capacitor-lab'){el.close();return;}const btn=el.querySelector('#rampBack,#consBack,.lab-nav-back,button[onclick*="Close()"],button[onclick*=".close()"]');if(btn){btn.click();return;}console.warn('No close control',id);}
 let last='home',depth=0,restoring=false;const token='labNavV1';try{history.replaceState({labNav:token,depth:0},'');}catch(e){}
 function sync(){const now=current();b.hidden=now==='home';if(now===last)return;const prev=last;last=now;if(restoring)return;const down=now==='home'||(now==='topics'&&prev!=='home')||(now==='khtn-screen'&&prev==='khtn-lab');try{if(down&&depth>0){const n=now==='home'?depth:1;depth-=n;restoring=true;history.go(-n);setTimeout(()=>{restoring=false;},300);}else{depth++;history.pushState({labNav:token,depth},'');}}catch(e){}}
 window.labNavBack=()=>{back();sync();}; window.labNavCurrent=current; b.onclick=window.labNavBack;window.addEventListener('popstate',e=>{if(restoring){restoring=false;return;}if(current()!=='home'){restoring=true;back();last=current();b.hidden=last==='home';depth=Math.max(0,e.state?.depth||0);restoring=false;}});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&current()!=='home'&&!e.defaultPrevented){e.preventDefault();back();sync();}});setInterval(sync,120);sync();
@@ -9438,3 +9508,18 @@ window.labReport = function(m) {
 <script src="assets/fluid-measurements.js?v=0.10.0"></script>
 <script src="assets/capacitor-scene.js?v=0.11.0"></script>
 <script src="assets/capacitor-lab.js?v=0.11.0"></script>
+<script>
+for (const lab of khtnAdditionalLabs.filter(entry => entry.subject)) {
+  const topics = SUBJECT_CATALOG[lab.subject].topics;
+  const name = lab.grade + ' · ' + lab.group;
+  let topic = topics.find(group => group.topicVi.replace(/^Chủ đề \d+:\s*/, '') === name);
+  if (!topic) {
+    topic = {topicVi:name, topicEn:name, experiments:[]};
+    topics.push(topic);
+  }
+  topic.experiments.push({
+    id:lab.id, ready:true, code:lab.code, titleVi:lab.name, titleEn:lab.en, descVi:lab.description,
+    descEn:lab.en, keywords:lab.keywords, thumbImage:khtnThumbnail(lab.id), report:lab.report
+  });
+}
+</script>

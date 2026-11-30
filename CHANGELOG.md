@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 0.17.0 — Con lắc và bầu trời
+
+- Chuyển bài lực từ và máy biến áp sang Vật lý 12. Xếp máy phát ba pha vào Công nghệ 12 và ghi rõ các bài quang học mở rộng ở Khoa học tự nhiên 9.
+- Thêm con lắc Newton ở Vật lý 10 và bài cộng hưởng giữa hai con lắc ở Vật lý 11.
+- Thêm mô hình Trái Đất và các mùa, bầu trời sao và các chòm sao ở Lớp 6.
+
 ## 0.16.0 — Máy biến áp, máy phát ba pha và chuyển động của thanh dẫn
 
 - Thêm máy biến áp tăng áp, giảm áp với số vòng và đường kính dây chỉnh riêng từng cuộn. Hiển thị điện áp, dòng điện hiệu dụng và đồ thị điện áp khi có tải hoặc không tải.

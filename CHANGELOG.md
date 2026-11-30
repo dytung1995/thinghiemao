@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.13.0 — Điều tiết mắt và kính hiệu chỉnh
+
+- Bổ sung mặt cắt mắt có chú thích, khoảng cách vật thay đổi được và bảng chữ thay đổi độ mờ theo ảnh trên võng mạc.
+- Mô phỏng điều tiết có giới hạn, cực cận, cực viễn, vệt mờ và kính có độ tụ cầu hoặc trụ điều chỉnh được.
+
 ## 0.12.0 — Trộn màu ánh sáng và quang học của mắt
 
 - Thêm ba đèn RGB có cường độ điều chỉnh được để quan sát màu ánh sáng ở các vùng chồng nhau.

@@ -8265,11 +8265,11 @@ const khtnAdditionalLabs = [
     id:'eyeRefraction', name:'Mắt và các tật khúc xạ', group:'Ánh sáng', grade:'Lớp 9',
     controls:[],
     keywords:'cận thị viễn thị loạn thị lão thị mắt kính phân kỳ hội tụ kính trụ võng mạc',
-    theory:'Mắt chính thị tạo ảnh trên võng mạc. Với cùng mức điều tiết, ảnh ở trước võng mạc trong mô hình cận thị và sau võng mạc trong mô hình viễn thị. Loạn thị có hai kinh tuyến hội tụ khác nhau. Lão thị làm giảm khả năng điều tiết khi nhìn gần.',
+    theory:'Mắt chính thị tạo ảnh trên võng mạc khi điều tiết phù hợp. Khi thả lỏng mắt, tia từ vật xa hội tụ trước võng mạc ở mắt cận thị và sau võng mạc ở mắt viễn thị. Mắt viễn có thể dùng một phần khả năng điều tiết để nhìn rõ. Loạn thị có hai kinh tuyến hội tụ khác nhau. Lão thị làm giảm biên độ điều tiết và đẩy cực cận ra xa.',
     report:{
-      goal:'Xác định vị trí hội tụ so với võng mạc khi thay đổi loại mắt, khoảng cách vật và kính.',
-      apparatus:'Mô hình cắt lớp mắt, nguồn tia mô phỏng vật gần hoặc xa và kính phân kỳ, hội tụ, trụ.',
-      procedure:'Chọn mắt thường và quan sát vật xa, gần. Lặp lại với từng tật. Ghi vị trí hội tụ trước và sau khi thêm kính. So sánh hai kinh tuyến khi chọn loạn thị.'
+      goal:'Khảo sát ảnh trên võng mạc, vệt mờ và khả năng điều tiết khi thay đổi loại mắt, khoảng cách vật và độ tụ kính.',
+      apparatus:'Mô hình cắt lớp mắt, bảng chữ, nguồn tia từ vật ở khoảng cách điều chỉnh được và kính có độ tụ cầu, trụ.',
+      procedure:'Chọn loại mắt, thay đổi khoảng cách vật và quan sát ảnh với mắt tự điều tiết hoặc thả lỏng. Ghi vị trí ảnh và vệt mờ trước, sau khi đeo kính. So sánh hai kinh tuyến khi chọn loạn thị.'
     }
   }
 ];
@@ -8277,6 +8277,7 @@ const khtnOptics = new Set(['reflect','refract','totalReflection',...khtnAdditio
 const khtnMagnetTitle = 'Khảo sát từ trường – 6 nguồn';
 function khtnThumbnail(id) {
   if (id === 'magnet') return 'assets/magnet-pair.webp';
+  if (id === 'eyeRefraction') return 'assets/optics/eyeRefraction.webp?v=0.13.0';
   return khtnOptics.has(id) ? 'assets/optics/' + id + '.webp' : circuitThumbnail('khtn',id);
 }
 function khtnWithUnifiedStyle(html) {
@@ -8299,7 +8300,7 @@ function khtnWithUnifiedStyle(html) {
     return 'const galleryArt = ' + JSON.stringify(art) + ';';
   });
   const optics = new URL('assets/khtn-optics.js?v=0.11.0',document.baseURI);
-  const labs = new URL('assets/khtn-light-labs.js?v=0.12.0',document.baseURI);
+  const labs = new URL('assets/khtn-light-labs.js?v=0.13.0',document.baseURI);
   const magnets = new URL('assets/khtn-magnet-pair.js?v=0.12.0',document.baseURI);
   return withThumbnails + bridge + '<script src="' + optics.href + '"></' + 'script>' +
     '<script src="' + labs.href + '"></' + 'script><script src="' + magnets.href + '"></' + 'script>';

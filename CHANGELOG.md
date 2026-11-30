@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.7.0 — Mô hình nhà máy điện
+
+- Thêm năm mô hình về thủy điện, nhiệt điện than, điện hạt nhân, điện mặt trời và điện gió trong danh mục Vật lý 12.
+- Minh họa dòng nước, hơi, gió và đường truyền điện. Cho phép thay đổi đầu vào, xem công suất, ghi số liệu và lập báo cáo A4 cho từng nhà máy.
+
 ## 0.6.0 — Thí nghiệm quỹ đạo ném xiên
 
 - Thêm bài Vật lý 10 về quỹ đạo ném xiên với tốc độ ban đầu, góc ném và độ cao có thể điều chỉnh.

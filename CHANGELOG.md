@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.9.0 — Điện trở nhiệt NTC và PTC
+
+- Thêm mô phỏng linh kiện điện tử cho phép đặt cùng nhiệt độ cho điện trở NTC và PTC gốm, đọc hai đồng hồ và so sánh đồ thị điện trở.
+- Hỗ trợ thang điện trở tuyến tính và logarit, ghi số liệu mô phỏng và báo cáo A4.
+
 ## 0.8.0 — Thí nghiệm định luật Bernoulli
 
 - Thêm ống Venturi với bình cấp nước, van điều tiết, năm cặp ống đo áp tĩnh và Pitot, đồng hồ và đồ thị áp suất dọc ống.

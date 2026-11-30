@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="assets/projectile-lab.css?v=0.6.0">
   <link rel="stylesheet" href="assets/power-plants.css?v=0.7.0">
   <link rel="stylesheet" href="assets/bernoulli-lab.css?v=0.8.0">
+  <link rel="stylesheet" href="assets/thermistor-lab.css?v=0.9.0">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
@@ -2392,6 +2393,7 @@ function galleryEntries(topic){return topic.experiments.flatMap(exp=>exp.id==='c
     }
 
     function openExperiment(expId) {
+      if(expId==='thermistor'){window.openThermistorLab();return;}
       if(expId==='bernoulli'){window.openBernoulliLab();return;}
       if(expId.startsWith('plant-')){window.openPowerPlant(expId);return;}
       if(expId==='projectile'){window.openProjectileLab();return;}
@@ -8924,10 +8926,10 @@ window.rampOpen=i=>{mode=i;m=1;L=1.5;angle=i===2?5:30;mat=1;records=[];$('rampHi
 <script id="lab-back-navigation">
 (()=>{
 const b=document.createElement('button');b.id='lab-global-back';b.type='button';b.textContent='← Quay lại';b.hidden=true;document.body.append(b);
-const ids=['bernoulli-lab','power-plant-lab','projectile-lab','lenz-lab','circuit-builder','rampPage','consPage','rectPage','wrPage','rcPage','logicPage','frPage','fcPage','youngPage','peDialog','titDialog','geneDialog','diode-app','zener-app','rlc-app','cb-app','dna-app','chem3d-app','bio3d-app','es-overlay','cal-overlay','khtn-screen'];
+const ids=['thermistor-lab','bernoulli-lab','power-plant-lab','projectile-lab','lenz-lab','circuit-builder','rampPage','consPage','rectPage','wrPage','rcPage','logicPage','frPage','fcPage','youngPage','peDialog','titDialog','geneDialog','diode-app','zener-app','rlc-app','cb-app','dna-app','chem3d-app','bio3d-app','es-overlay','cal-overlay','khtn-screen'];
 const visible=e=>e&&!e.hidden&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
 function current(){const search=document.getElementById('labSearch');if(search?.open)return 'labSearch';for(const id of ids){if(visible(document.getElementById(id))){if(id==='khtn-screen'){try{const l=document.getElementById('khtn-frame').contentDocument.getElementById('lab');if(l&&!l.classList.contains('hidden'))return 'khtn-lab';}catch(e){}}return id;}}return portal.stage==='workspace'?'workspace':portal.stage==='topics'?'topics':'home';}
-function back(){const id=current();if(id==='home')return;if(id==='khtn-lab'){document.getElementById('khtn-frame').contentWindow.back();return;}if(id==='khtn-screen'){closeKHTN();return;}if(id==='workspace'){if(portal.activeExp==='calorimetry')cal.run=false;goSubjectTopics();return;}if(id==='topics'){goHomeSubjects();return;}const el=document.getElementById(id);if(id==='labSearch'||id==='lenz-lab'||id==='projectile-lab'||id==='power-plant-lab'||id==='bernoulli-lab'){el.close();return;}const btn=el.querySelector('#rampBack,#consBack,.lab-nav-back,button[onclick*="Close()"],button[onclick*=".close()"]');if(btn){btn.click();return;}console.warn('No close control',id);}
+function back(){const id=current();if(id==='home')return;if(id==='khtn-lab'){document.getElementById('khtn-frame').contentWindow.back();return;}if(id==='khtn-screen'){closeKHTN();return;}if(id==='workspace'){if(portal.activeExp==='calorimetry')cal.run=false;goSubjectTopics();return;}if(id==='topics'){goHomeSubjects();return;}const el=document.getElementById(id);if(id==='labSearch'||id==='lenz-lab'||id==='projectile-lab'||id==='power-plant-lab'||id==='bernoulli-lab'||id==='thermistor-lab'){el.close();return;}const btn=el.querySelector('#rampBack,#consBack,.lab-nav-back,button[onclick*="Close()"],button[onclick*=".close()"]');if(btn){btn.click();return;}console.warn('No close control',id);}
 let last='home',depth=0,restoring=false;const token='labNavV1';try{history.replaceState({labNav:token,depth:0},'');}catch(e){}
 function sync(){const now=current();b.hidden=now==='home';if(now===last)return;const prev=last;last=now;if(restoring)return;const down=now==='home'||(now==='topics'&&prev!=='home')||(now==='khtn-screen'&&prev==='khtn-lab');try{if(down&&depth>0){const n=now==='home'?depth:1;depth-=n;restoring=true;history.go(-n);setTimeout(()=>{restoring=false;},300);}else{depth++;history.pushState({labNav:token,depth},'');}}catch(e){}}
 window.labNavBack=()=>{back();sync();}; window.labNavCurrent=current; b.onclick=window.labNavBack;window.addEventListener('popstate',e=>{if(restoring){restoring=false;return;}if(current()!=='home'){restoring=true;back();last=current();b.hidden=last==='home';depth=Math.max(0,e.state?.depth||0);restoring=false;}});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&current()!=='home'&&!e.defaultPrevented){e.preventDefault();back();sync();}});setInterval(sync,120);sync();
@@ -9174,6 +9176,7 @@ const apparatus={projectile:'Bóng, bục thay đổi độ cao, hệ trục t�
 function meta(id){for(const sub of Object.values(SUBJECT_CATALOG))for(const topic of sub.topics||[])for(const e of topic.experiments||[])if(e.id===id)return e;return null}
 function txt(n){return n?.innerText?.trim()||n?.textContent?.trim()||''}
 const reportRecords = {
+ 'thermistor-lab':'#thermistor-records',
  'bernoulli-lab':'#bernoulli-records',
  'power-plant-lab':'#plant-records',
  'projectile-lab':'#projectile-records',
@@ -9304,3 +9307,4 @@ window.labReport = function(m) {
 <script src="assets/power-plant-scenes.js?v=0.7.0"></script>
 <script src="assets/power-plants.js?v=0.7.0"></script>
 <script src="assets/bernoulli-lab.js?v=0.8.0"></script>
+<script src="assets/thermistor-lab.js?v=0.9.0"></script>

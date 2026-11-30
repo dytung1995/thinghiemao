@@ -1,0 +1,121 @@
+#thermistor-lab {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  background: #eaf1f8;
+  color: #15334f;
+  font: 15px/1.42 Arial, sans-serif;
+}
+#thermistor-lab[open] { display: flex; flex-direction: column; }
+#thermistor-lab [hidden] { display: none !important; }
+#thermistor-lab button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 7px 12px;
+  border: 1px solid #c4d6e8;
+  border-radius: 9px;
+  background: #f5f9fd;
+  color: #17395b;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+#thermistor-lab button:disabled { opacity: .45; cursor: default; }
+#thermistor-lab button:focus-visible, #thermistor-lab summary:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+#thermistor-lab .therm-primary { background: #2457d5; border-color: #2457d5; color: white; }
+#thermistor-lab button[aria-pressed="true"] { background: #e2edff; border-color: #6c93d8; color: #183b88; }
+.therm-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 10px clamp(10px,2.5vw,32px);
+  border-bottom: 1px solid #d5e1ef;
+  background: white;
+}
+.therm-header h2 { flex: 1; margin: 0; font-size: clamp(19px,2.2vw,28px); line-height: 1.14; }
+.therm-layout {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  align-items: start;
+  gap: 12px;
+  width: min(100%,1430px);
+  margin: 0 auto;
+  padding: clamp(8px,1.5vw,20px);
+}
+.therm-view {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #ccdeed;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 10px 23px #2c537519;
+}
+.therm-scene { display: block; width: 100%; height: clamp(160px,33dvh,315px); background: #102338; }
+.therm-readings {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 8px;
+  border-top: 1px solid #38536a;
+  background: #132b41;
+  text-align: center;
+}
+.therm-readings div { min-width: 0; padding: 5px 2px; border: 1px solid #385770; border-radius: 7px; background: #0b1d30; }
+.therm-readings dt { color: #d6e8f4; font-size: clamp(11px,1.5vw,15px); }
+.therm-readings dd { margin: 0; color: #f0f9ff; font: 700 clamp(12px,2vw,25px)/1.2 Consolas,monospace; font-variant-numeric: tabular-nums; }
+.therm-readings .therm-ntc dd { color: #8be2ff; }
+.therm-readings .therm-ptc dd { color: #ffd78f; }
+.therm-chart { padding: 6px 8px 2px; }
+.therm-chart-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; padding: 0 5px; }
+.therm-chart-header h3 { margin: 0; font-size: 14px; }
+.therm-legend { display: flex; gap: 9px; font-size: 12px; font-weight: 700; }
+.therm-legend .therm-ntc { color: #1165a7; }
+.therm-legend .therm-ptc { color: #946005; }
+.therm-legend i { display: inline-block; width: 14px; margin-right: 4px; border-top: 2px solid currentColor; vertical-align: middle; }
+.therm-legend .therm-ptc i { border-top-style: dashed; }
+.therm-plot { display: block; width: 100%; height: clamp(142px,24dvh,236px); }
+.therm-controls { display: grid; gap: 10px; min-width: 0; }
+.therm-panel { min-width: 0; padding: 11px 12px; border: 1px solid #d7e5f2; border-radius: 13px; background: white; }
+.therm-panel h3 { margin: 0 0 7px; font-size: 16px; }
+.therm-panel p { margin: 6px 0 0; color: #385873; }
+.therm-setting { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; font-weight: 700; }
+#thermistor-lab .touch-stepper { margin: 2px 0 10px; }
+.therm-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.therm-options { margin-top: 5px; }
+.therm-status { font-size: 13px; }
+.therm-log { margin-top: 9px; overflow-x: auto; }
+.therm-log table { width: 100%; border-collapse: collapse; text-align: center; font-size: 12px; }
+.therm-log td, .therm-log th { padding: 5px 2px; border-bottom: 1px solid #dce9f4; }
+.therm-log td { font-variant-numeric: tabular-nums; }
+.therm-theory { padding-top: 3px; padding-bottom: 3px; }
+.therm-theory[open] { padding-bottom: 12px; }
+.therm-theory summary { align-content: center; min-height: 44px; font-weight: 700; cursor: pointer; }
+@media (min-width: 820px) {
+  .therm-layout { grid-template-columns: minmax(0,1fr) minmax(273px,312px); }
+}
+@media (min-width: 820px) and (min-height: 550px) {
+  #thermistor-lab[open] { overflow: hidden; }
+  .therm-layout { height: 100%; min-height: 0; grid-template-rows: minmax(0,1fr); }
+  .therm-view { display: flex; flex-direction: column; max-height: 100%; }
+  .therm-scene { min-height: 125px; }
+  .therm-readings, .therm-chart { flex: none; }
+  .therm-controls { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+}
+@media (max-width: 510px) {
+  .therm-header h2 { flex: 1 0 100%; order: 3; }
+  .therm-scene { height: clamp(155px,48vw,240px); }
+}

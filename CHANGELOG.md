@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 0.11.0 — Nạp và xả tụ điện
+
+- Thêm mạch RC cho một tụ, hai tụ song song và hai tụ nối tiếp, với điện dung từng tụ và điện trở điều chỉnh được.
+- Vẽ điện áp theo thời gian khi chuyển giữa nạp và xả, hiển thị hằng số thời gian và hỗ trợ ghi số liệu vào báo cáo A4.
+- Làm mới ba bài quang học THCS với thước đo góc tròn, đèn laser kéo được và ảnh thu nhỏ từ mô phỏng. Bổ sung số đo Snell và tỷ lệ phản xạ, truyền qua trong các bài khúc xạ.
+
 ## 0.10.0 — Động cơ đốt trong và phép đo chất lỏng
 
 - Thêm hai mô hình cắt lớp động cơ xăng trong môn Công nghệ, với pít-tông, trục khuỷu và đường đi khí nạp, khí xả.

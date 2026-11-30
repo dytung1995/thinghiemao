@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="assets/bernoulli-lab.css?v=0.8.0">
   <link rel="stylesheet" href="assets/thermistor-lab.css?v=0.9.0">
   <link rel="stylesheet" href="assets/mechanics-labs.css?v=0.10.0">
+  <link rel="stylesheet" href="assets/capacitor-lab.css?v=0.11.0">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
@@ -2394,6 +2395,7 @@ function galleryEntries(topic){return topic.experiments.flatMap(exp=>exp.id==='c
     }
 
     function openExperiment(expId) {
+      if(expId==='capacitor-rc'){window.openCapacitorLab();return;}
       if(expId==='engine-4t'||expId==='engine-2t'){window.openEngineLab(expId);return;}
       if(expId==='surface-tension'||expId==='stokes-viscosity'){window.openFluidMeasurement(expId);return;}
       if(expId==='thermistor'){window.openThermistorLab();return;}
@@ -8247,6 +8249,10 @@ function readGeneratorCircuit3D() {
   if (!cur || !['generatorAC','generatorDC'].includes(cur.id) || !gen3) return null;
   return {host:gen3.host,cam:gen3.camera,r:gen3.renderer};
 }
+const khtnOptics = new Set(['reflect','refract','totalReflection']);
+function khtnThumbnail(id) {
+  return khtnOptics.has(id) ? 'assets/optics/' + id + '.webp' : circuitThumbnail('khtn',id);
+}
 function khtnWithUnifiedStyle(html) {
   const bridge = '<script>window.readKhtnCircuit=' + readKhtnCircuit.toString() +
     ';window.setKhtnCircuitControl=' + setKhtnCircuitControl.toString() +
@@ -8256,14 +8262,15 @@ function khtnWithUnifiedStyle(html) {
   const withThumbnails = styled.replace(/const\s+galleryArt\s*=\s*(\{[^\n]+\});/, (match, json) => {
     const art = JSON.parse(json);
     for (const id of Object.keys(art)) {
-      const path = circuitThumbnail('khtn',id);
+      const path = khtnThumbnail(id);
       if (!path) continue;
       const url = new URL(path,document.baseURI);
       art[id] = `<image width="240" height="130" href="${url.href}"/>`;
     }
     return 'const galleryArt = ' + JSON.stringify(art) + ';';
   });
-  return withThumbnails + bridge;
+  const optics = new URL('assets/khtn-optics.js?v=0.11.0',document.baseURI);
+  return withThumbnails + bridge + '<script src="' + optics.href + '"></' + 'script>';
 }
 function openKHTN(guides=false){window.labGuideMode=guides;const f=document.getElementById('khtn-frame');f.srcdoc=khtnWithUnifiedStyle(KHTN_MODULE_HTML);document.getElementById('khtn-screen').style.display='block';document.body.style.overflow='hidden'}
 function closeKHTN(){document.getElementById('khtn-screen').style.display='none';document.body.style.overflow='';document.getElementById('khtn-frame').srcdoc=''}
@@ -8524,7 +8531,7 @@ function zenerDrawChart(p){
 }function zenerRecord(){zenerRows.push(zenerCalc());zenerUpdate()}function zenerReset(){zenerRows=[];document.getElementById('zener-slider').value=0;document.getElementById('zener-pol').value=1;document.getElementById('z-pot').value=0;document.getElementById('z-sw').checked=false;zenerUpdate()}function zenerExport(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['U(V),I(mA),Unguon(V)\n'+zenerRows.map(r=>[r.v,r.i,r.vs].join(',')).join('\n')],{type:'text/csv'}));a.download='zener.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 (()=>{const svg=document.getElementById('zener-fallback'),pot=document.getElementById('z-pot');let active=null;function set(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());let deg=Math.atan2(q.x-585,237-q.y)*180/Math.PI;pot.value=Math.round(Math.max(0,Math.min(100,(deg+135)/2.7)));zenerUpdate()}svg.addEventListener('pointerdown',e=>{if(!e.target.closest('[data-zener-knob]'))return;e.preventDefault();active=e.pointerId;svg.setPointerCapture(active);set(e)});svg.addEventListener('pointermove',e=>{if(e.pointerId===active)set(e)});for(const type of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(type,e=>{if(e.pointerId===active)active=null});svg.addEventListener('wheel',e=>{if(!e.target.closest('[data-zener-knob]'))return;e.preventDefault();pot.value=Math.max(0,Math.min(100,+pot.value+(e.deltaY<0?1:-1)));zenerUpdate()},{passive:false})})();
 </script><script>
-function khtnCatalog(){const block=KHTN_MODULE_HTML.match(/const\s+defs\s*=\s*\[([\s\S]*?)\n\];/);if(!block)return [];let art={};try{const a=KHTN_MODULE_HTML.match(/const\s+galleryArt\s*=\s*(\{[^\n]+\});/);if(a)art=JSON.parse(a[1]);}catch(e){console.warn('KHTN thumbnails',e)}return Array.from(block[1].matchAll(/\{\s*["']?id["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?name["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?group["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?grade["']?\s*:\s*['"]([^'"]+)['"]/g),m=>({key:m[3]==='Dụng cụ đo và kỹ năng thực hành'?'guides':'khtn',id:m[1],title:m[2],topic:['reflect','refract'].includes(m[1])?'Ánh sáng':m[3],extra:m[4],thumbImage:circuitThumbnail('khtn',m[1]),thumb:art[m[1]]?`<svg viewBox="0 0 240 130">${art[m[1]]}</svg>`:''}));}
+function khtnCatalog(){const block=KHTN_MODULE_HTML.match(/const\s+defs\s*=\s*\[([\s\S]*?)\n\];/);if(!block)return [];let art={};try{const a=KHTN_MODULE_HTML.match(/const\s+galleryArt\s*=\s*(\{[^\n]+\});/);if(a)art=JSON.parse(a[1]);}catch(e){console.warn('KHTN thumbnails',e)}return Array.from(block[1].matchAll(/\{\s*["']?id["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?name["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?group["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?grade["']?\s*:\s*['"]([^'"]+)['"]/g),m=>({key:m[3]==='Dụng cụ đo và kỹ năng thực hành'?'guides':'khtn',id:m[1],title:m[2],topic:['reflect','refract'].includes(m[1])?'Ánh sáng':m[3],extra:m[4],thumbImage:khtnThumbnail(m[1]),thumb:art[m[1]]?`<svg viewBox="0 0 240 130">${art[m[1]]}</svg>`:''}));}
 const catalogLabels = {
  technology:'Công nghệ', physics:'Vật lý', chemistry:'Hóa học', biology:'Sinh học',
  khtn:'Khoa học tự nhiên', guides:'Hướng dẫn sử dụng dụng cụ'
@@ -8929,10 +8936,10 @@ window.rampOpen=i=>{mode=i;m=1;L=1.5;angle=i===2?5:30;mat=1;records=[];$('rampHi
 <script id="lab-back-navigation">
 (()=>{
 const b=document.createElement('button');b.id='lab-global-back';b.type='button';b.textContent='← Quay lại';b.hidden=true;document.body.append(b);
-const ids=['fluid-measurement-lab','engine-lab','thermistor-lab','bernoulli-lab','power-plant-lab','projectile-lab','lenz-lab','circuit-builder','rampPage','consPage','rectPage','wrPage','rcPage','logicPage','frPage','fcPage','youngPage','peDialog','titDialog','geneDialog','diode-app','zener-app','rlc-app','cb-app','dna-app','chem3d-app','bio3d-app','es-overlay','cal-overlay','khtn-screen'];
+const ids=['capacitor-lab','fluid-measurement-lab','engine-lab','thermistor-lab','bernoulli-lab','power-plant-lab','projectile-lab','lenz-lab','circuit-builder','rampPage','consPage','rectPage','wrPage','rcPage','logicPage','frPage','fcPage','youngPage','peDialog','titDialog','geneDialog','diode-app','zener-app','rlc-app','cb-app','dna-app','chem3d-app','bio3d-app','es-overlay','cal-overlay','khtn-screen'];
 const visible=e=>e&&!e.hidden&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
 function current(){const search=document.getElementById('labSearch');if(search?.open)return 'labSearch';for(const id of ids){if(visible(document.getElementById(id))){if(id==='khtn-screen'){try{const l=document.getElementById('khtn-frame').contentDocument.getElementById('lab');if(l&&!l.classList.contains('hidden'))return 'khtn-lab';}catch(e){}}return id;}}return portal.stage==='workspace'?'workspace':portal.stage==='topics'?'topics':'home';}
-function back(){const id=current();if(id==='home')return;if(id==='khtn-lab'){document.getElementById('khtn-frame').contentWindow.back();return;}if(id==='khtn-screen'){closeKHTN();return;}if(id==='workspace'){if(portal.activeExp==='calorimetry')cal.run=false;goSubjectTopics();return;}if(id==='topics'){goHomeSubjects();return;}const el=document.getElementById(id);if(id==='labSearch'||id==='lenz-lab'||id==='projectile-lab'||id==='power-plant-lab'||id==='bernoulli-lab'||id==='thermistor-lab'||id==='engine-lab'||id==='fluid-measurement-lab'){el.close();return;}const btn=el.querySelector('#rampBack,#consBack,.lab-nav-back,button[onclick*="Close()"],button[onclick*=".close()"]');if(btn){btn.click();return;}console.warn('No close control',id);}
+function back(){const id=current();if(id==='home')return;if(id==='khtn-lab'){document.getElementById('khtn-frame').contentWindow.back();return;}if(id==='khtn-screen'){closeKHTN();return;}if(id==='workspace'){if(portal.activeExp==='calorimetry')cal.run=false;goSubjectTopics();return;}if(id==='topics'){goHomeSubjects();return;}const el=document.getElementById(id);if(id==='labSearch'||id==='lenz-lab'||id==='projectile-lab'||id==='power-plant-lab'||id==='bernoulli-lab'||id==='thermistor-lab'||id==='engine-lab'||id==='fluid-measurement-lab'||id==='capacitor-lab'){el.close();return;}const btn=el.querySelector('#rampBack,#consBack,.lab-nav-back,button[onclick*="Close()"],button[onclick*=".close()"]');if(btn){btn.click();return;}console.warn('No close control',id);}
 let last='home',depth=0,restoring=false;const token='labNavV1';try{history.replaceState({labNav:token,depth:0},'');}catch(e){}
 function sync(){const now=current();b.hidden=now==='home';if(now===last)return;const prev=last;last=now;if(restoring)return;const down=now==='home'||(now==='topics'&&prev!=='home')||(now==='khtn-screen'&&prev==='khtn-lab');try{if(down&&depth>0){const n=now==='home'?depth:1;depth-=n;restoring=true;history.go(-n);setTimeout(()=>{restoring=false;},300);}else{depth++;history.pushState({labNav:token,depth},'');}}catch(e){}}
 window.labNavBack=()=>{back();sync();}; window.labNavCurrent=current; b.onclick=window.labNavBack;window.addEventListener('popstate',e=>{if(restoring){restoring=false;return;}if(current()!=='home'){restoring=true;back();last=current();b.hidden=last==='home';depth=Math.max(0,e.state?.depth||0);restoring=false;}});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&current()!=='home'&&!e.defaultPrevented){e.preventDefault();back();sync();}});setInterval(sync,120);sync();
@@ -9179,6 +9186,7 @@ const apparatus={projectile:'Bóng, bục thay đổi độ cao, hệ trục t�
 function meta(id){for(const sub of Object.values(SUBJECT_CATALOG))for(const topic of sub.topics||[])for(const e of topic.experiments||[])if(e.id===id)return e;return null}
 function txt(n){return n?.innerText?.trim()||n?.textContent?.trim()||''}
 const reportRecords = {
+ 'capacitor-lab':'#capacitor-records',
  'fluid-measurement-lab':'#fluid-measurements',
  'engine-lab':'#engine-records',
  'thermistor-lab':'#thermistor-records',
@@ -9317,3 +9325,5 @@ window.labReport = function(m) {
 <script src="assets/engine-lab.js?v=0.10.0"></script>
 <script src="assets/fluid-measurement-scene.js?v=0.10.0"></script>
 <script src="assets/fluid-measurements.js?v=0.10.0"></script>
+<script src="assets/capacitor-scene.js?v=0.11.0"></script>
+<script src="assets/capacitor-lab.js?v=0.11.0"></script>

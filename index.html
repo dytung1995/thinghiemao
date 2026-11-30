@@ -354,7 +354,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,s
                 <span id="sub-chem-count" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">—</span>
               </div>
               <p id="sub-chem-desc" class="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                Thí nghiệm chuẩn độ axit–bazơ và mô hình 3D của phân tử, mạng tinh thể.
+                Thí nghiệm chuẩn độ axit–bazơ, tốc độ phản ứng và mô hình 3D của phân tử, mạng tinh thể.
               </p>
             </div>
           </div>
@@ -378,7 +378,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,s
                 <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold" id="sub-bio-count">—</span>
               </div>
               <p id="sub-bio-desc" class="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                Mô hình tế bào, ADN và các quá trình phiên mã, dịch mã, tạo ADN tái tổ hợp.
+                Thí nghiệm quang hợp ở thực vật thủy sinh và mô hình tế bào, ADN, di truyền phân tử.
               </p>
             </div>
           </div>
@@ -8420,6 +8420,42 @@ const khtnAdditionalLabs = [
       apparatus:'Mẫu hạt nhân mô phỏng, đồ thị số hạt còn lại và bộ tính tuổi carbon-14.',
       procedure:'Chọn đồng vị và cỡ mẫu, bước từng chu kỳ rồi ghi N/N₀. So sánh với 2^(−t/T) và lặp lại với cỡ mẫu khác. Trong chế độ carbon-14, chọn tỉ phần hoạt độ và ghi tuổi tương ứng.'
     }
+  },
+  {
+    id:'chem-rate', name:'Ảnh hưởng của nồng độ và nhiệt độ đến tốc độ phản ứng',
+    group:'Tốc độ phản ứng', grade:'Lớp 10', subject:'chemistry', code:'HH10-02',
+    en:'Effect of concentration and temperature on reaction rate',
+    description:'So sánh hai mẫu Na₂S₂O₃ và H₂SO₄ loãng bằng cảm biến độ đục, đồ thị và đồng hồ.',
+    controls:[
+      ['Nồng độ Na₂S₂O₃ mẫu A','concentrationA',0.04,0.16,0.06,' mol/L',0.005],
+      ['Nhiệt độ mẫu A','temperatureA',15,50,25,' °C',1],
+      ['Nồng độ Na₂S₂O₃ mẫu B','concentrationB',0.04,0.16,0.12,' mol/L',0.005],
+      ['Nhiệt độ mẫu B','temperatureB',15,50,25,' °C',1]
+    ],
+    keywords:'nồng độ nhiệt độ tốc độ phản ứng thiosulfat thiosulfate axit axít lưu huỳnh cảm biến độ đục',
+    theory:'Thiosulfat phản ứng trong môi trường axit và tạo lưu huỳnh rắn làm dung dịch đục. Phương trình ion là S₂O₃²⁻ + 2H⁺ → S↓ + SO₂ + H₂O. Mô hình giữ axit dư như nhau ở hai mẫu. Khi nồng độ thiosulfat hoặc nhiệt độ cao hơn, độ đục đạt cùng một ngưỡng sớm hơn. Ngưỡng 50% là mức suy giảm ánh sáng truyền qua trong mô hình.',
+    report:{
+      goal:'Khảo sát riêng ảnh hưởng của nồng độ và nhiệt độ đến tốc độ tạo lưu huỳnh.',
+      apparatus:'Hai mẫu phản ứng Na₂S₂O₃ với H₂SO₄ loãng, bộ điều nhiệt, cảm biến ánh sáng truyền qua và đồng hồ mô phỏng.',
+      procedure:'Chọn hai nồng độ khác nhau ở cùng nhiệt độ và chạy cả hai mẫu tới khi qua ngưỡng đục 50%. Ghi thời gian đạt ngưỡng, rồi lặp lại với cùng nồng độ và hai nhiệt độ khác nhau.'
+    }
+  },
+  {
+    id:'bio-photosynthesis', name:'Khảo sát cường độ quang hợp ở thực vật thủy sinh',
+    group:'Trao đổi chất và chuyển hóa năng lượng', grade:'Lớp 11', subject:'biology', code:'SH11-02',
+    en:'Effect of light intensity on photosynthesis in aquatic plants',
+    description:'Chiếu sáng rong đuôi chó bằng đèn LED và so sánh số bọt khí O₂ thu được theo thời gian.',
+    controls:[
+      ['Độ rọi đèn LED A','lightA',0,20000,2500,' lx',500],
+      ['Độ rọi đèn LED B','lightB',0,20000,12000,' lx',500]
+    ],
+    keywords:'cường độ ánh sáng độ rọi đèn LED quang hợp rong đuôi chó thủy sinh thuỷ sinh oxy oxygen đếm bọt khí',
+    theory:'Rong giải phóng O₂ khi quang hợp và cũng tiêu thụ O₂ khi hô hấp. Trong mô hình, tốc độ O₂ thoát ra tăng theo độ rọi và tiến dần tới bão hòa. Hai mẫu có cùng lượng rong, nhiệt độ, CO₂ hòa tan và phổ đèn. Mỗi bọt có thể tích quy ước 0,04 mL và phần O₂ còn hòa tan được bỏ qua.',
+    report:{
+      goal:'Đo ảnh hưởng của độ rọi đèn LED đến số bọt O₂ thoát ra trên một đơn vị thời gian.',
+      apparatus:'Hai cành rong đuôi chó, hai đèn LED, phễu, ống thu khí và đồng hồ mô phỏng.',
+      procedure:'Chọn hai độ rọi khác nhau và cùng một khoảng đếm. Chạy hết thời gian rồi ghi số bọt, thể tích khí và số bọt mỗi phút. Lặp lại với các độ rọi khác để tìm xu hướng bão hòa.'
+    }
   }
 ];
 const khtnArt = new Map([
@@ -8434,7 +8470,9 @@ const khtnArt = new Map([
   ['seasons','assets/seasons.webp'],
   ['starSky','assets/star-sky.webp'],
   ['alphaScattering','assets/alpha-scattering.webp'],
-  ['radioactiveDecay','assets/radioactive-decay.webp']
+  ['radioactiveDecay','assets/radioactive-decay.webp'],
+  ['chem-rate','assets/chem-rate.webp'],
+  ['bio-photosynthesis','assets/bio-photosynthesis.webp']
 ]);
 const khtnMagnetTitle = 'Khảo sát từ trường – 6 nguồn';
 const khtnBuiltInModels = new Set([
@@ -8481,7 +8519,8 @@ function khtnWithUnifiedStyle(html) {
     'assets/khtn-pendulums.js?v=0.17.0',
     'assets/khtn-astronomy.js?v=0.17.0',
     'assets/khtn-scattering.js?v=0.18.0',
-    'assets/khtn-decay.js?v=0.18.0'
+    'assets/khtn-decay.js?v=0.18.0',
+    'assets/khtn-comparison-labs.js?v=0.19.0'
   ];
   return withThumbnails + bridge + scripts.map(path =>
     '<script src="' + new URL(path,document.baseURI).href + '"></' + 'script>').join('');
@@ -9068,7 +9107,7 @@ function frTick(now){let dt=Math.min(.04,(now-frLast)/1000);frLast=now;if(frRun)
 function frDraw(){let q=frValues(),moving=frV>.0001||q.F>q.S,f=moving?q.K:Math.min(q.F,q.S),x=65+Math.min(360,frX*35),end=Math.max(10,frT),start=Math.max(0,end-10),Y=v=>220-160*v/25;fr('frML').textContent=q.m.toFixed(1);fr('frRL').textContent=fr('frRate').value;fr('frFL').textContent=q.F.toFixed(2);fr('frResult').innerHTML=`<div class="fr-status" data-moving="${moving}">Trạng thái: <strong>${moving?'Ma sát trượt':'Ma sát nghỉ'}</strong></div>${[['Áp lực N',q.N.toFixed(2)+' N'],['Lực kéo',q.F.toFixed(2)+' N'],['Lực ma sát',f.toFixed(2)+' N'],['Ma sát nghỉ cực đại',q.S.toFixed(2)+' N'],['Vận tốc',frV.toFixed(2)+' m/s'],['Hệ số μn / μt',q.a+' / '+q.b]].map(([label,value])=>`<div class="fr-metric"><span>${label}</span><strong>${value}</strong></div>`).join('')}`;fr('frSvg').innerHTML=`<rect x="20" y="25" width="720" height="215" rx="10" fill="#080e19"/><path d="M55 50V220H710" fill="none" stroke="#9ca3af"/><text x="65" y="45" fill="#fff" font-size="13">Lực (N) theo thời gian · xanh: lực kéo · hồng: ma sát</text>${[0,5,10,15,20,25].map(v=>`<path d="M55 ${Y(v)}H710" stroke="#334155"/><text x="28" y="${Y(v)+4}" fill="#ddd" font-size="11">${v}</text>`).join('')}${[1,2].map((k,i)=>`<polyline fill="none" stroke="${i?'#f472b6':'#34d399'}" stroke-width="2" points="${frHist.filter(r=>r[0]>=start).map(r=>`${55+655*(r[0]-start)/10},${Y(r[k])}`).join(' ')}"/>`).join('')}<rect x="20" y="380" width="720" height="22" fill="#a87540"/><rect x="${x}" y="320" width="95" height="60" rx="3" fill="#cf9858" stroke="#f5d09a"/><rect x="${x+30}" y="300" width="35" height="20" fill="#aab4bf"/><text x="${x+47}" y="350" text-anchor="middle" fill="white">${q.m} kg</text><g data-fr="1" style="cursor:ew-resize"><rect x="${x+105}" y="337" width="125" height="24" rx="6" fill="#dbeafe" stroke="#60a5fa" stroke-width="3"/><path d="M${x+115} 349h105" stroke="#64748b"/>${Array.from({length:11},(_,i)=>`<path d="M${x+115+i*10} 339v8" stroke="#334155"/>`).join('')}<path d="M${x+115+q.F*4} 337v24" stroke="#ef4444" stroke-width="3"/></g><path d="M${x+95} 349H${x+105}M${x+230} 349H700" stroke="#cbd5e1" stroke-width="2"/><rect x="700" y="315" width="40" height="65" rx="5" fill="#475569"/><text x="720" y="309" fill="white" text-anchor="middle" font-size="11">Động cơ</text><text x="380" y="435" fill="white" text-anchor="middle">${fr('frMat').selectedOptions[0].text} · ${moving?'Đang trượt':'Đang nghỉ'}</text>`}
 for(let id of ['frMass','frMat'])fr(id).onchange=frReset;fr('frForce').oninput=()=>{frRun=false;fr('frMotor').textContent='Bật động cơ kéo';frDraw()};let frRoot=fr('frSvg'),frStart=0,frBase=0;frRoot.onpointerdown=e=>{if(!e.target.closest('[data-fr]'))return;frDrag=true;frStart=e.clientX;frBase=+fr('frForce').value;frRoot.setPointerCapture(e.pointerId);frRun=false};frRoot.onpointermove=e=>{if(frDrag){fr('frForce').value=Math.max(0,Math.min(25,frBase+(e.clientX-frStart)*.05));frDraw()}};frRoot.onpointerup=frRoot.onpointercancel=()=>frDrag=false;
 </script>
-<script>window.addEventListener('DOMContentLoaded',()=>{const b=SUBJECT_CATALOG.biology;const all=b.topics.flatMap(t=>t.experiments);const groups=new Map();for(const e of all){const n=e.id==='bio-photosynthesis'?'Lớp 11 · Trao đổi chất và chuyển hóa năng lượng':/dna|transcri|transla|recombin/i.test(e.id)?'Lớp 12 · Di truyền học phân tử':'Lớp 10 · Sinh học tế bào';if(!groups.has(n))groups.set(n,[]);groups.get(n).push(e)}b.topics=[...groups].map(([n,experiments])=>({topicVi:n,topicEn:n,experiments}));for(const t of SUBJECT_CATALOG.chemistry.topics){if(t.experiments.some(e=>e.id==='chem-titration'))t.topicVi='Lớp 11 · Cân bằng hóa học và chuẩn độ';else if(t.experiments.some(e=>e.id==='chem3d-ch4'))t.topicVi='Lớp 9–12 · '+t.topicVi.replace(/^Chủ đề \d+: /,'');else t.topicVi='Lớp 6–12 · '+t.topicVi.replace(/^Chủ đề \d+: /,'')}});</script><section id="logicPage" hidden><button onclick="logicClose()">← Danh mục Công nghệ</button><h2 id="logicTitle"></h2><div class="logicGrid"><article><svg id="logicSvg" viewBox="0 0 340 210" style="width:100%"></svg><p>LED sáng khi Y = 1, tắt khi Y = 0.</p></article><article><h3>Điều khiển đầu vào</h3><div id="logicButtons"></div><h3 id="logicFormula"></h3><h3>Bảng chân trị</h3><table id="logicTable"></table><p>Mức 0 và 1 là hai trạng thái logic lý tưởng. Hàng tô màu tương ứng với đầu vào hiện tại.</p></article></div></section><style>#logicPage[hidden]{display:none}#logicPage{position:fixed;inset:0;z-index:9999;background:#eaf0f5;padding:24px;overflow:auto;color:#172b40}#logicPage h2{font-size:26px;font-weight:bold;margin:15px 0}#logicPage h3{font-weight:bold;margin:15px 0}#logicPage button{background:#4338ca;color:white;border-radius:8px;padding:10px 15px;margin:4px}#logicPage article{background:white;border-radius:14px;padding:18px}#logicPage table{width:100%;text-align:center;border-collapse:collapse}#logicPage td,#logicPage th{padding:10px;border:1px solid #cbd5e1}.logicActive{background:#dcfce7;font-weight:bold}.logicGrid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}@media(max-width:750px){.logicGrid{grid-template-columns:1fr}}</style><script>
+<script>window.addEventListener('DOMContentLoaded',()=>{const b=SUBJECT_CATALOG.biology;const all=b.topics.flatMap(t=>t.experiments);const groups=new Map();for(const e of all){const n=e.id==='bio-photosynthesis'?'Lớp 11 · Trao đổi chất và chuyển hóa năng lượng':/dna|transcri|transla|recombin/i.test(e.id)?'Lớp 12 · Di truyền học phân tử':'Lớp 10 · Sinh học tế bào';if(!groups.has(n))groups.set(n,[]);groups.get(n).push(e)}b.topics=[...groups].map(([n,experiments])=>({topicVi:n,topicEn:n,experiments}));for(const t of SUBJECT_CATALOG.chemistry.topics){if(t.experiments.some(e=>e.id==='chem-titration'))t.topicVi='Lớp 11 · Cân bằng hóa học và chuẩn độ';else if(t.experiments.some(e=>e.id==='chem-rate'))t.topicVi='Lớp 10 · Tốc độ phản ứng';else if(t.experiments.some(e=>e.id==='chem3d-ch4'))t.topicVi='Lớp 9–12 · '+t.topicVi.replace(/^Chủ đề \d+: /,'');else t.topicVi='Lớp 6–12 · '+t.topicVi.replace(/^Chủ đề \d+: /,'')}});</script><section id="logicPage" hidden><button onclick="logicClose()">← Danh mục Công nghệ</button><h2 id="logicTitle"></h2><div class="logicGrid"><article><svg id="logicSvg" viewBox="0 0 340 210" style="width:100%"></svg><p>LED sáng khi Y = 1, tắt khi Y = 0.</p></article><article><h3>Điều khiển đầu vào</h3><div id="logicButtons"></div><h3 id="logicFormula"></h3><h3>Bảng chân trị</h3><table id="logicTable"></table><p>Mức 0 và 1 là hai trạng thái logic lý tưởng. Hàng tô màu tương ứng với đầu vào hiện tại.</p></article></div></section><style>#logicPage[hidden]{display:none}#logicPage{position:fixed;inset:0;z-index:9999;background:#eaf0f5;padding:24px;overflow:auto;color:#172b40}#logicPage h2{font-size:26px;font-weight:bold;margin:15px 0}#logicPage h3{font-weight:bold;margin:15px 0}#logicPage button{background:#4338ca;color:white;border-radius:8px;padding:10px 15px;margin:4px}#logicPage article{background:white;border-radius:14px;padding:18px}#logicPage table{width:100%;text-align:center;border-collapse:collapse}#logicPage td,#logicPage th{padding:10px;border:1px solid #cbd5e1}.logicActive{background:#dcfce7;font-weight:bold}.logicGrid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}@media(max-width:750px){.logicGrid{grid-template-columns:1fr}}</style><script>
 const logicNames=['AND','OR','NOT','NAND','NOR','XOR','XNOR','BUF'];
 const logicDesc={AND:'VÀ',OR:'HOẶC',NOT:'ĐẢO',NAND:'ĐẢO VÀ',NOR:'ĐẢO HOẶC',XOR:'HOẶC loại trừ',XNOR:'Tương đương',BUF:'Đệm'};
 const logicExpr={AND:'A · B',OR:'A + B',NOT:'¬A',NAND:'¬(A · B)',NOR:'¬(A + B)',XOR:'A ⊕ B',XNOR:'¬(A ⊕ B)',BUF:'A'};
@@ -9579,15 +9618,21 @@ window.labReport = function(m) {
 <script>
 for (const lab of khtnAdditionalLabs.filter(entry => entry.subject)) {
   const topics = SUBJECT_CATALOG[lab.subject].topics;
+  const entry = {
+    id:lab.id, ready:true, code:lab.code, titleVi:lab.name, titleEn:lab.en, descVi:lab.description,
+    descEn:lab.en, keywords:lab.keywords, thumbImage:khtnThumbnail(lab.id), report:lab.report
+  };
+  const existing = topics.flatMap(group => group.experiments).find(item => item.id === lab.id);
+  if (existing) {
+    Object.assign(existing, entry);
+    continue;
+  }
   const name = lab.grade + ' · ' + lab.group;
   let topic = topics.find(group => group.topicVi.replace(/^Chủ đề \d+:\s*/, '') === name);
   if (!topic) {
     topic = {topicVi:name, topicEn:name, experiments:[]};
     topics.push(topic);
   }
-  topic.experiments.push({
-    id:lab.id, ready:true, code:lab.code, titleVi:lab.name, titleEn:lab.en, descVi:lab.description,
-    descEn:lab.en, keywords:lab.keywords, thumbImage:khtnThumbnail(lab.id), report:lab.report
-  });
+  topic.experiments.push(entry);
 }
 </script>

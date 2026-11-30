@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.19.0 — Tốc độ phản ứng và quang hợp
+
+- Hoàn thiện HH10-02 với hai mẫu phản ứng, cảm biến độ đục, đồ thị và thời gian đạt ngưỡng.
+- Hoàn thiện SH11-02 với hai mẫu rong dưới đèn LED, đồ thị số bọt O₂ và báo cáo phép đo.
+
 ## 0.18.0 — Vật lý hạt nhân và thống kê trang chủ
 
 - Tính số thí nghiệm, bài thực hành, mô hình và hướng dẫn từ danh mục đang hoạt động. Cập nhật mô tả từng môn theo nội dung hiện có.

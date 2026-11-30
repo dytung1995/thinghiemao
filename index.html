@@ -8271,9 +8271,25 @@ const khtnAdditionalLabs = [
       apparatus:'Mô hình cắt lớp mắt, bảng chữ, nguồn tia từ vật ở khoảng cách điều chỉnh được và kính có độ tụ cầu, trụ.',
       procedure:'Chọn loại mắt, thay đổi khoảng cách vật và quan sát ảnh với mắt tự điều tiết hoặc thả lỏng. Ghi vị trí ảnh và vệt mờ trước, sau khi đeo kính. So sánh hai kinh tuyến khi chọn loạn thị.'
     }
+  },
+  {
+    id:'magneticForce', name:'Xác định hướng của lực từ', group:'Từ trường', grade:'Lớp 9',
+    controls:[['Cường độ dòng điện','current',0,3,1.5,' A',0.1]],
+    keywords:'quy tắc bàn tay trái nam châm chữ U lực điện từ thanh dẫn đảo chiều dòng điện lực Ampère',
+    theory:'Lực từ vuông góc với chiều dòng điện và đường sức từ. Theo quy tắc bàn tay trái, đặt bàn tay để đường sức hướng vào lòng bàn tay và các ngón tay chỉ chiều dòng điện. Ngón cái choãi ra 90° chỉ chiều lực từ. Với đoạn dây vuông góc với từ trường đều, F = BIL.',
+    report:{
+      goal:'Xác định hướng lực từ lên thanh dẫn và kiểm tra sự đổi hướng khi đảo chiều dòng điện.',
+      apparatus:'Nam châm chữ U, thanh dẫn đặt trên hai ray, nguồn điện một chiều và công tắc đổi chiều.',
+      procedure:'Đóng mạch và ghi chiều dòng điện, chiều lực từ cùng độ lớn lực. Giữ nguyên cường độ, đảo chiều dòng điện và ghi lại. Ngắt mạch để quan sát trường hợp không có lực từ.'
+    }
   }
 ];
-const khtnOptics = new Set(['reflect','refract','totalReflection',...khtnAdditionalLabs.map(lab => lab.id)]);
+const khtnArt = new Map([
+  ...['reflect','refract','totalReflection','additiveColor'].map(id => [id,'assets/optics/' + id + '.webp']),
+  ['eyeRefraction','assets/optics/eyeRefraction.webp?v=0.13.0'],
+  ['magnet','assets/magnet-pair.webp?v=0.14.0'],
+  ['magneticForce','assets/magnetic-force.webp']
+]);
 const khtnMagnetTitle = 'Khảo sát từ trường – 6 nguồn';
 const khtnMagnetPairReport = {
   goal:'So sánh từ trường trong khe khi hai cực cùng tên hoặc khác tên đối diện.',
@@ -8281,9 +8297,7 @@ const khtnMagnetPairReport = {
   procedure:'Đặt la bàn ở giữa khe, ghi hướng kim và độ lớn B. Đảo cực một thanh, giữ nguyên khoảng cách rồi đo lại. Di chuyển la bàn ra ngoài khe và so sánh.'
 };
 function khtnThumbnail(id) {
-  if (id === 'magnet') return 'assets/magnet-pair.webp?v=0.14.0';
-  if (id === 'eyeRefraction') return 'assets/optics/eyeRefraction.webp?v=0.13.0';
-  return khtnOptics.has(id) ? 'assets/optics/' + id + '.webp' : circuitThumbnail('khtn',id);
+  return khtnArt.get(id) || circuitThumbnail('khtn',id);
 }
 function khtnWithUnifiedStyle(html) {
   const bridge = '<script>window.readKhtnCircuit=' + readKhtnCircuit.toString() +
@@ -8296,7 +8310,7 @@ function khtnWithUnifiedStyle(html) {
       binding => 'defs.push(...' + JSON.stringify(khtnAdditionalLabs) + ');\n' + binding);
   const withThumbnails = withLabs.replace(/const\s+galleryArt\s*=\s*(\{[^\n]+\});/, (match, json) => {
     const art = JSON.parse(json);
-    for (const id of new Set([...Object.keys(art),...khtnOptics])) {
+    for (const id of new Set([...Object.keys(art),...khtnArt.keys()])) {
       const path = khtnThumbnail(id);
       if (!path) continue;
       const url = new URL(path,document.baseURI);
@@ -8304,11 +8318,14 @@ function khtnWithUnifiedStyle(html) {
     }
     return 'const galleryArt = ' + JSON.stringify(art) + ';';
   });
-  const optics = new URL('assets/khtn-optics.js?v=0.11.0',document.baseURI);
-  const labs = new URL('assets/khtn-light-labs.js?v=0.13.0',document.baseURI);
-  const magnets = new URL('assets/khtn-magnet-pair.js?v=0.14.0',document.baseURI);
-  return withThumbnails + bridge + '<script src="' + optics.href + '"></' + 'script>' +
-    '<script src="' + labs.href + '"></' + 'script><script src="' + magnets.href + '"></' + 'script>';
+  const scripts = [
+    'assets/khtn-optics.js?v=0.11.0',
+    'assets/khtn-light-labs.js?v=0.13.0',
+    'assets/khtn-magnet-pair.js?v=0.14.0',
+    'assets/khtn-magnetic-force.js?v=0.15.0'
+  ];
+  return withThumbnails + bridge + scripts.map(path =>
+    '<script src="' + new URL(path,document.baseURI).href + '"></' + 'script>').join('');
 }
 function openKHTN(guides=false){window.labGuideMode=guides;const f=document.getElementById('khtn-frame');f.srcdoc=khtnWithUnifiedStyle(KHTN_MODULE_HTML);document.getElementById('khtn-screen').style.display='block';document.body.style.overflow='hidden'}
 function closeKHTN(){document.getElementById('khtn-screen').style.display='none';document.body.style.overflow='';document.getElementById('khtn-frame').srcdoc=''}
@@ -9328,7 +9345,8 @@ if (thermal) {
  const name = q('h1').textContent;
  const model = !embedded && e && isCatalogModel(e);
  const reportMeta = embedded ?
-   (r?.querySelector('#dual-gap') ? khtnMagnetPairReport : khtnAdditionalLabs.find(item => item.id === r?.dataset.lightLab)?.report) :
+   (r?.querySelector('#dual-gap') ? khtnMagnetPairReport :
+     khtnAdditionalLabs.find(item => item.id === (r?.dataset.labReportId || r?.dataset.lightLab))?.report) :
    e?.report;
  const goal = reportMeta?.goal || (model ? 'Quan sát cấu trúc và nhận diện các thành phần của ' + name + '.' :
    'Khảo sát ' + name.charAt(0).toLowerCase() + name.slice(1) + ', ghi nhận và phân tích kết quả.');

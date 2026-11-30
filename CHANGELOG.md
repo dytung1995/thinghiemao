@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 0.15.0 — Xác định hướng của lực từ
+
+- Thêm bộ thí nghiệm thanh dẫn trên ray giữa hai cực của nam châm chữ U. Đảo chiều dòng điện, đóng ngắt mạch và quan sát hướng chuyển động của thanh.
+- Hiển thị chiều dòng điện, từ trường và lực từ. Ghi các giá trị mô phỏng vào báo cáo.
+- Chỉnh góc nhìn để thấy thanh đồng liền mạch trên cả hai ray, kể cả khi đảo chiều dòng điện.
+
 ## 0.14.0 — Đồng bộ giao diện từ trường hai thanh nam châm
 
 - Dùng chung nền tối, mạt sắt, đường sức và la bàn với các nguồn từ trường khác. Giữ thao tác đảo cực từng thanh và điều chỉnh khoảng cách.

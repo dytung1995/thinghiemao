@@ -14,7 +14,7 @@
   const rodZ = railZ + 6;
   const formatNumber = new Intl.NumberFormat('vi-VN', {maximumFractionDigits: 2});
   const labels = {1: 'Ray sau → ray trước', '-1': 'Ray trước → ray sau'};
-  const directions = {1: 'Sang phải dọc ray', '-1': 'Sang trái dọc ray'};
+  const directions = {1: 'Ra sau dọc ray', '-1': 'Ra trước dọc ray'};
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let frame = 0, rodX = homeX;
 
@@ -214,7 +214,7 @@
       return;
     }
     const from = rodX, start = performance.now();
-    const duration = 400 + (3 - force.amps) * 90;
+    const duration = 950 + (3 - force.amps) * 140;
     movingRod(from,force);
     const animate = now => {
       const t = Math.max(0, Math.min(1,(now-start)/duration));
@@ -231,7 +231,7 @@
     box.innerHTML = `<div><strong class="force-control-label">Mạch điện</strong>
         <div class="force-choices" role="group" aria-label="Mạch điện">
           <button type="button" data-switch="1">Đóng mạch</button>
-          <button type="button" data-switch="0">Ngắt mạch</button>
+          <button type="button" data-switch="0">Ngắt mạch và đặt lại</button>
         </div>
       </div>
       <div><strong class="force-control-label">Chiều dòng điện</strong>
@@ -243,7 +243,11 @@
     panel.prepend(box);
     panel.querySelector('#s_current').setAttribute('aria-label', 'Cường độ dòng điện');
     box.querySelectorAll('[data-switch]').forEach(button => {
-      button.onclick = () => { vals.closed = button.dataset.switch === '1'; draw(); };
+      button.onclick = () => {
+        vals.closed = button.dataset.switch === '1';
+        if (!vals.closed) rodX = homeX;
+        draw();
+      };
     });
     box.querySelectorAll('[data-direction]').forEach(button => {
       button.onclick = () => { vals.direction = Number(button.dataset.direction); draw(); };
@@ -251,7 +255,7 @@
   }
 
   function redraw(initial) {
-    vals.closed ??= true;
+    vals.closed ??= false;
     vals.direction ??= 1;
     const force = model();
     for (const button of panel.querySelectorAll('[data-switch]')) {
@@ -300,7 +304,7 @@
       controls();
       stage();
       rodX = homeX;
-      $('hint').textContent = 'Đảo chiều dòng điện để so sánh hướng lực từ. Độ dịch chuyển của thanh được phóng đại để dễ quan sát.';
+      $('hint').textContent = 'Chọn chiều dòng điện rồi đóng mạch để quan sát thanh trượt ra trước hoặc ra sau. Ngắt mạch sẽ đặt thanh về giữa cho lượt tiếp theo.';
     }
     redraw(initial);
   };

@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 0.16.0 — Máy biến áp, máy phát ba pha và chuyển động của thanh dẫn
+
+- Thêm máy biến áp tăng áp, giảm áp với số vòng và đường kính dây chỉnh riêng từng cuộn. Hiển thị điện áp, dòng điện hiệu dụng và đồ thị điện áp khi có tải hoặc không tải.
+- Thêm máy phát điện ba pha có tốc độ quay điều chỉnh được, tải hình sao hoặc tam giác và đồ thị dòng điện trên ba dây pha.
+- Cho thanh dẫn bắt đầu ở giữa ray và trượt ra trước hoặc ra sau ngay khi đóng mạch theo chiều dòng điện đã chọn.
+
 ## 0.15.0 — Xác định hướng của lực từ
 
 - Thêm bộ thí nghiệm thanh dẫn trên ray giữa hai cực của nam châm chữ U. Đảo chiều dòng điện, đóng ngắt mạch và quan sát hướng chuyển động của thanh.

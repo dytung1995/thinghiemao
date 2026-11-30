@@ -8280,7 +8280,35 @@ const khtnAdditionalLabs = [
     report:{
       goal:'Xác định hướng lực từ lên thanh dẫn và kiểm tra sự đổi hướng khi đảo chiều dòng điện.',
       apparatus:'Nam châm chữ U, thanh dẫn đặt trên hai ray, nguồn điện một chiều và công tắc đổi chiều.',
-      procedure:'Đóng mạch và ghi chiều dòng điện, chiều lực từ cùng độ lớn lực. Giữ nguyên cường độ, đảo chiều dòng điện và ghi lại. Ngắt mạch để quan sát trường hợp không có lực từ.'
+      procedure:'Chọn chiều dòng điện rồi đóng mạch. Ghi hướng thanh chuyển động và độ lớn lực từ. Ngắt mạch để đặt lại thanh, chọn chiều ngược lại và đóng mạch lần nữa. So sánh hai lần đo ở cùng cường độ.'
+    }
+  },
+  {
+    id:'transformer', name:'Máy biến áp – Tăng áp và giảm áp', group:'Điện từ học', grade:'Lớp 9',
+    controls:[
+      ['Số vòng dây N₁','turns1',100,1200,300,' vòng',25],
+      ['Đường kính dây d₁','diameter1',0.2,1.2,0.6,' mm',0.05],
+      ['Số vòng dây N₂','turns2',100,1200,600,' vòng',25],
+      ['Đường kính dây d₂','diameter2',0.2,1.2,0.6,' mm',0.05],
+      ['Điện trở tải','load',10,250,60,' Ω',5]
+    ],
+    keywords:'máy biến thế cuộn sơ cấp cuộn thứ cấp số vòng dây đường kính tiết diện dây đồng tăng áp giảm áp điện xoay chiều cảm ứng điện từ có tải không tải',
+    theory:'Với máy biến áp lí tưởng, U₂/U₁ = N₂/N₁. Khi có tải, dây quấn có điện trở R = ρℓ/S với S = πd²/4. Dây nhỏ hơn có điện trở lớn hơn và làm tăng sụt áp trên cuộn. Mô hình dùng lõi lí tưởng, hai cuộn dây đồng và tải thuần trở. Điện áp và dòng điện hiển thị là giá trị hiệu dụng.',
+    report:{
+      goal:'Khảo sát ảnh hưởng của tỉ số vòng dây và đường kính dây quấn đến điện áp và dòng điện sơ cấp, thứ cấp.',
+      apparatus:'Nguồn xoay chiều 12 V, 50 Hz, máy biến áp có hai cuộn dây đồng, ampe kế, vôn kế và tải thuần trở.',
+      procedure:'Chọn Không tải, thay đổi từng số vòng và ghi U₂/U₁. Chọn Có tải, giữ số vòng và điện trở tải không đổi, rồi thay đổi lần lượt đường kính dây từng cuộn. Ghi U₁, U₂, I₁, I₂ và so sánh sụt áp giữa các lần đo.'
+    }
+  },
+  {
+    id:'generatorThreePhase', name:'Máy phát điện xoay chiều ba pha', group:'Điện từ học', grade:'Lớp 9',
+    controls:[['Tốc độ quay rôto','rpm',0,3000,3000,' vòng/phút',100]],
+    keywords:'máy phát điện 3 pha ba pha xoay chiều hình sao tam giác stato roto đồ thị dòng điện',
+    theory:'Ba cuộn dây đặt lệch nhau 120° tạo ba suất điện động lệch pha 120°. Rôto có một cặp cực nên f = n/60. Với nguồn nối sao, điện áp dây U_d = √3 U_p. Tải sao cân bằng có I_d = I_tải, còn tải tam giác cân bằng có I_d = √3 I_tải. Mô hình dùng các tải thuần trở giống nhau.',
+    report:{
+      goal:'Quan sát ba dòng điện lệch pha 120° và so sánh dòng điện khi mắc tải hình sao và tam giác.',
+      apparatus:'Máy phát xoay chiều ba pha, ba tải thuần trở 484 Ω, ampe kế, vôn kế và đồ thị dòng điện theo thời gian.',
+      procedure:'Chọn hình sao và ghi tần số, điện áp, dòng điện. Giữ nguyên tốc độ, chọn tam giác và đo lại. Thay đổi tốc độ quay rồi so sánh chu kỳ và độ lớn dòng điện trên đồ thị.'
     }
   }
 ];
@@ -8288,7 +8316,9 @@ const khtnArt = new Map([
   ...['reflect','refract','totalReflection','additiveColor'].map(id => [id,'assets/optics/' + id + '.webp']),
   ['eyeRefraction','assets/optics/eyeRefraction.webp?v=0.13.0'],
   ['magnet','assets/magnet-pair.webp?v=0.14.0'],
-  ['magneticForce','assets/magnetic-force.webp']
+  ['magneticForce','assets/magnetic-force.webp'],
+  ['transformer','assets/transformer.webp'],
+  ['generatorThreePhase','assets/generator-three-phase.webp']
 ]);
 const khtnMagnetTitle = 'Khảo sát từ trường – 6 nguồn';
 const khtnMagnetPairReport = {
@@ -8322,7 +8352,8 @@ function khtnWithUnifiedStyle(html) {
     'assets/khtn-optics.js?v=0.11.0',
     'assets/khtn-light-labs.js?v=0.13.0',
     'assets/khtn-magnet-pair.js?v=0.14.0',
-    'assets/khtn-magnetic-force.js?v=0.15.0'
+    'assets/khtn-magnetic-force.js?v=0.16.0',
+    'assets/khtn-ac-labs.js?v=0.16.0'
   ];
   return withThumbnails + bridge + scripts.map(path =>
     '<script src="' + new URL(path,document.baseURI).href + '"></' + 'script>').join('');

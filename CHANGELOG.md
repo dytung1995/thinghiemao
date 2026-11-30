@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## 0.21.0 — Đo tốc độ bằng hai cổng quang điện
+
+- Thêm thí nghiệm Khoa học tự nhiên 7 với xe lăn, máng thay đổi độ nghiêng, hai cổng quang điện và đồng hồ hiện số. Ghi thời gian và tốc độ trung bình giữa hai cổng vào báo cáo.
+
 ## 0.20.0 — Bố cục trang chủ
 
 - Xếp sáu thẻ danh mục thành hai hàng, mỗi hàng ba thẻ trên màn hình rộng.

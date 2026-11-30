@@ -8466,6 +8466,23 @@ const khtnAdditionalLabs = [
       apparatus:'Hai cành rong đuôi chó, hai đèn LED, phễu, ống thu khí và đồng hồ mô phỏng.',
       procedure:'Chọn hai độ rọi khác nhau và cùng một khoảng đếm. Chạy hết thời gian rồi ghi số bọt, thể tích khí và số bọt mỗi phút. Lặp lại với các độ rọi khác để tìm xu hướng bão hòa.'
     }
+  },
+  {
+    id:'trackSpeed', name:'Đo tốc độ xe lăn bằng hai cổng quang điện',
+    group:'Tốc độ', grade:'Lớp 7',
+    description:'Thả xe trên máng thay đổi độ nghiêng. Đo khoảng cách và thời gian giữa hai cổng quang điện.',
+    controls:[
+      ['Góc nghiêng của máng','angle',0,22,10,'°',1],
+      ['Vị trí cổng A','gateA',25,60,35,' cm',1],
+      ['Vị trí cổng B','gateB',75,125,105,' cm',1]
+    ],
+    keywords:'đo tốc độ vận tốc trung bình xe lăn máng trượt máng nghiêng cổng quang điện đồng hồ đo thời gian hiện số thông tư 38 tt 38',
+    theory:'Khi mép trước tấm chắn cắt tia ở cổng A, đồng hồ bắt đầu đếm. Cổng B dừng đồng hồ khi cùng mép tấm chắn tới đó. Tốc độ trung bình trên đoạn AB là v = s/Δt, trong đó s là khoảng cách dọc máng. Đồng hồ hiện số đọc tới 0,001 s. Mô hình dùng xe lăn lý tưởng, bỏ qua lực cản và quán tính quay của bánh.',
+    report:{
+      goal:'Đo tốc độ trung bình của xe lăn giữa hai cổng quang điện và khảo sát ảnh hưởng của độ nghiêng.',
+      apparatus:'Máng trượt điều chỉnh được độ nghiêng, xe lăn có tấm chắn sáng, hai cổng quang điện, thước dọc máng và đồng hồ đo thời gian hiện số.',
+      procedure:'Đặt cổng A và B, đọc hai vị trí để tính khoảng cách AB. Thả xe từ cùng một mốc. Sau khi xe qua B, ghi thời gian và tính v = s/Δt. Giữ hai cổng cố định, thay đổi góc nghiêng và lặp lại.'
+    }
   }
 ];
 const khtnArt = new Map([
@@ -8482,7 +8499,8 @@ const khtnArt = new Map([
   ['alphaScattering','assets/alpha-scattering.webp'],
   ['radioactiveDecay','assets/radioactive-decay.webp'],
   ['chem-rate','assets/chem-rate.webp'],
-  ['bio-photosynthesis','assets/bio-photosynthesis.webp']
+  ['bio-photosynthesis','assets/bio-photosynthesis.webp'],
+  ['trackSpeed','assets/track-speed.webp']
 ]);
 const khtnMagnetTitle = 'Khảo sát từ trường – 6 nguồn';
 const khtnBuiltInModels = new Set([
@@ -8530,7 +8548,8 @@ function khtnWithUnifiedStyle(html) {
     'assets/khtn-astronomy.js?v=0.17.0',
     'assets/khtn-scattering.js?v=0.18.0',
     'assets/khtn-decay.js?v=0.18.0',
-    'assets/khtn-comparison-labs.js?v=0.19.0'
+    'assets/khtn-comparison-labs.js?v=0.19.0',
+    'assets/khtn-track-speed.js?v=0.21.0'
   ];
   return withThumbnails + bridge + scripts.map(path =>
     '<script src="' + new URL(path,document.baseURI).href + '"></' + 'script>').join('');

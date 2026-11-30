@@ -8249,8 +8249,34 @@ function readGeneratorCircuit3D() {
   if (!cur || !['generatorAC','generatorDC'].includes(cur.id) || !gen3) return null;
   return {host:gen3.host,cam:gen3.camera,r:gen3.renderer};
 }
-const khtnOptics = new Set(['reflect','refract','totalReflection']);
+const khtnAdditionalLabs = [
+  {
+    id:'additiveColor', name:'Trộn màu ánh sáng', group:'Ánh sáng', grade:'Lớp 9',
+    controls:[['Cường độ đỏ','red',0,100,100,'% ',5],['Cường độ lục','green',0,100,100,'% ',5],['Cường độ lam','blue',0,100,100,'% ',5]],
+    keywords:'rgb ánh sáng cộng màu đỏ lục lam vàng lục lam đỏ tía',
+    theory:'Ánh sáng đỏ, lục và lam chồng lên nhau theo phép trộn cộng. Đỏ và lục cho màu vàng, lục và lam cho màu lục lam, đỏ và lam cho màu đỏ tía. Khi ba kênh RGB của màn hình cùng đạt mức chuẩn, vùng giữa có màu trắng.',
+    report:{
+      goal:'Khảo sát màu thu được khi thay đổi cường độ ba chùm sáng đỏ, lục và lam.',
+      apparatus:'Ba đèn đỏ, lục và lam có cường độ điều chỉnh được, màn quan sát và ô đọc màu vùng giao.',
+      procedure:'Thử từng đèn, rồi bật hai đèn với cường độ bằng nhau. Bật cả ba và ghi màu vùng giao. Đổi một cường độ để so sánh với kết quả ban đầu.'
+    }
+  },
+  {
+    id:'eyeRefraction', name:'Mắt và các tật khúc xạ', group:'Ánh sáng', grade:'Lớp 9',
+    controls:[],
+    keywords:'cận thị viễn thị loạn thị lão thị mắt kính phân kỳ hội tụ kính trụ võng mạc',
+    theory:'Mắt chính thị tạo ảnh trên võng mạc. Với cùng mức điều tiết, ảnh ở trước võng mạc trong mô hình cận thị và sau võng mạc trong mô hình viễn thị. Loạn thị có hai kinh tuyến hội tụ khác nhau. Lão thị làm giảm khả năng điều tiết khi nhìn gần.',
+    report:{
+      goal:'Xác định vị trí hội tụ so với võng mạc khi thay đổi loại mắt, khoảng cách vật và kính.',
+      apparatus:'Mô hình cắt lớp mắt, nguồn tia mô phỏng vật gần hoặc xa và kính phân kỳ, hội tụ, trụ.',
+      procedure:'Chọn mắt thường và quan sát vật xa, gần. Lặp lại với từng tật. Ghi vị trí hội tụ trước và sau khi thêm kính. So sánh hai kinh tuyến khi chọn loạn thị.'
+    }
+  }
+];
+const khtnOptics = new Set(['reflect','refract','totalReflection',...khtnAdditionalLabs.map(lab => lab.id)]);
+const khtnMagnetTitle = 'Khảo sát từ trường – 6 nguồn';
 function khtnThumbnail(id) {
+  if (id === 'magnet') return 'assets/magnet-pair.webp';
   return khtnOptics.has(id) ? 'assets/optics/' + id + '.webp' : circuitThumbnail('khtn',id);
 }
 function khtnWithUnifiedStyle(html) {
@@ -8259,9 +8285,12 @@ function khtnWithUnifiedStyle(html) {
     ';window.readGeneratorCircuit3D=' + readGeneratorCircuit3D.toString() + ';</' + 'script>';
   const styled = /<\/head>/i.test(html) ? html.replace(/<\/head>/i,KHTN_UI_STYLE+'</head>') :
     html.replace('<header>',KHTN_UI_STYLE+'<header>');
-  const withThumbnails = styled.replace(/const\s+galleryArt\s*=\s*(\{[^\n]+\});/, (match, json) => {
+  const withLabs = styled.replace('Khảo sát từ trường – 5 nguồn',khtnMagnetTitle)
+    .replace(/const \$=id=>document\.getElementById\(id\);let cur=null, vals=\{\},history=\[\];/,
+      binding => 'defs.push(...' + JSON.stringify(khtnAdditionalLabs) + ');\n' + binding);
+  const withThumbnails = withLabs.replace(/const\s+galleryArt\s*=\s*(\{[^\n]+\});/, (match, json) => {
     const art = JSON.parse(json);
-    for (const id of Object.keys(art)) {
+    for (const id of new Set([...Object.keys(art),...khtnOptics])) {
       const path = khtnThumbnail(id);
       if (!path) continue;
       const url = new URL(path,document.baseURI);
@@ -8270,7 +8299,10 @@ function khtnWithUnifiedStyle(html) {
     return 'const galleryArt = ' + JSON.stringify(art) + ';';
   });
   const optics = new URL('assets/khtn-optics.js?v=0.11.0',document.baseURI);
-  return withThumbnails + bridge + '<script src="' + optics.href + '"></' + 'script>';
+  const labs = new URL('assets/khtn-light-labs.js?v=0.12.0',document.baseURI);
+  const magnets = new URL('assets/khtn-magnet-pair.js?v=0.12.0',document.baseURI);
+  return withThumbnails + bridge + '<script src="' + optics.href + '"></' + 'script>' +
+    '<script src="' + labs.href + '"></' + 'script><script src="' + magnets.href + '"></' + 'script>';
 }
 function openKHTN(guides=false){window.labGuideMode=guides;const f=document.getElementById('khtn-frame');f.srcdoc=khtnWithUnifiedStyle(KHTN_MODULE_HTML);document.getElementById('khtn-screen').style.display='block';document.body.style.overflow='hidden'}
 function closeKHTN(){document.getElementById('khtn-screen').style.display='none';document.body.style.overflow='';document.getElementById('khtn-frame').srcdoc=''}
@@ -8531,7 +8563,28 @@ function zenerDrawChart(p){
 }function zenerRecord(){zenerRows.push(zenerCalc());zenerUpdate()}function zenerReset(){zenerRows=[];document.getElementById('zener-slider').value=0;document.getElementById('zener-pol').value=1;document.getElementById('z-pot').value=0;document.getElementById('z-sw').checked=false;zenerUpdate()}function zenerExport(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['U(V),I(mA),Unguon(V)\n'+zenerRows.map(r=>[r.v,r.i,r.vs].join(',')).join('\n')],{type:'text/csv'}));a.download='zener.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 (()=>{const svg=document.getElementById('zener-fallback'),pot=document.getElementById('z-pot');let active=null;function set(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());let deg=Math.atan2(q.x-585,237-q.y)*180/Math.PI;pot.value=Math.round(Math.max(0,Math.min(100,(deg+135)/2.7)));zenerUpdate()}svg.addEventListener('pointerdown',e=>{if(!e.target.closest('[data-zener-knob]'))return;e.preventDefault();active=e.pointerId;svg.setPointerCapture(active);set(e)});svg.addEventListener('pointermove',e=>{if(e.pointerId===active)set(e)});for(const type of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(type,e=>{if(e.pointerId===active)active=null});svg.addEventListener('wheel',e=>{if(!e.target.closest('[data-zener-knob]'))return;e.preventDefault();pot.value=Math.max(0,Math.min(100,+pot.value+(e.deltaY<0?1:-1)));zenerUpdate()},{passive:false})})();
 </script><script>
-function khtnCatalog(){const block=KHTN_MODULE_HTML.match(/const\s+defs\s*=\s*\[([\s\S]*?)\n\];/);if(!block)return [];let art={};try{const a=KHTN_MODULE_HTML.match(/const\s+galleryArt\s*=\s*(\{[^\n]+\});/);if(a)art=JSON.parse(a[1]);}catch(e){console.warn('KHTN thumbnails',e)}return Array.from(block[1].matchAll(/\{\s*["']?id["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?name["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?group["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?grade["']?\s*:\s*['"]([^'"]+)['"]/g),m=>({key:m[3]==='Dụng cụ đo và kỹ năng thực hành'?'guides':'khtn',id:m[1],title:m[2],topic:['reflect','refract'].includes(m[1])?'Ánh sáng':m[3],extra:m[4],thumbImage:khtnThumbnail(m[1]),thumb:art[m[1]]?`<svg viewBox="0 0 240 130">${art[m[1]]}</svg>`:''}));}
+function khtnCatalog() {
+ const block = KHTN_MODULE_HTML.match(/const\s+defs\s*=\s*\[([\s\S]*?)\n\];/);
+ if (!block) return [];
+ let art = {};
+ try {
+   const match = KHTN_MODULE_HTML.match(/const\s+galleryArt\s*=\s*(\{[^\n]+\});/);
+   if (match) art = JSON.parse(match[1]);
+ } catch (error) { console.warn('KHTN thumbnails',error); }
+ const fields = /\{\s*["']?id["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?name["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?group["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?grade["']?\s*:\s*['"]([^'"]+)['"]/g;
+ const builtIn = Array.from(block[1].matchAll(fields),([,id,title,group,grade])=>({
+   key:group==='Dụng cụ đo và kỹ năng thực hành'?'guides':'khtn',
+   id, title:id==='magnet'?khtnMagnetTitle:title,
+   topic:['reflect','refract'].includes(id)?'Ánh sáng':group,
+   extra:grade, thumbImage:khtnThumbnail(id),
+   thumb:art[id]?'<svg viewBox="0 0 240 130">'+art[id]+'</svg>':''
+ }));
+ const additional = khtnAdditionalLabs.map(lab=>({
+   key:'khtn',id:lab.id,title:lab.name,topic:lab.group,
+   extra:lab.grade+' '+lab.keywords,thumbImage:khtnThumbnail(lab.id),thumb:''
+ }));
+ return [...builtIn,...additional];
+}
 const catalogLabels = {
  technology:'Công nghệ', physics:'Vật lý', chemistry:'Hóa học', biology:'Sinh học',
  khtn:'Khoa học tự nhiên', guides:'Hướng dẫn sử dụng dụng cụ'
@@ -9268,13 +9321,14 @@ if (thermal) {
  const embedded = m === 'khtn-lab';
  const name = q('h1').textContent;
  const model = !embedded && e && isCatalogModel(e);
- const goal = (!embedded && e?.report?.goal) || (model ? 'Quan sát cấu trúc và nhận diện các thành phần của ' + name + '.' :
+ const reportMeta = embedded ? khtnAdditionalLabs.find(item => item.id === r?.dataset.lightLab)?.report : e?.report;
+ const goal = reportMeta?.goal || (model ? 'Quan sát cấu trúc và nhận diện các thành phần của ' + name + '.' :
    'Khảo sát ' + name.charAt(0).toLowerCase() + name.slice(1) + ', ghi nhận và phân tích kết quả.');
- const tools = embedded ? 'Dụng cụ và bộ điều khiển của mô phỏng.' :
-   (apparatus[lastId] || e?.report?.apparatus || (model ? 'Mô hình tương tác và công cụ quan sát.' : 'Bộ mô phỏng ' + name + '.'));
+ const tools = embedded ? (reportMeta?.apparatus || 'Dụng cụ và bộ điều khiển của mô phỏng.') :
+   (apparatus[lastId] || reportMeta?.apparatus || (model ? 'Mô hình tương tác và công cụ quan sát.' : 'Bộ mô phỏng ' + name + '.'));
  q('.rs-purpose').value = 'Mục đích: ' + goal + '\nDụng cụ: ' + tools;
  const theory = [...r?.querySelectorAll('.lab-local-theory-hidden,#theory,[data-report-theory]') || []].map(txt).filter(Boolean);
- const procedure = (!embedded && (reportProcedures[lastId] || e?.report?.procedure)) ||
+ const procedure = (!embedded && reportProcedures[lastId]) || reportMeta?.procedure ||
    (model ? 'Thao tác trên mô hình để quan sát và mô tả cấu trúc.' :
    'Thiết lập một cấu hình, thay đổi từng thông số, ghi kết quả quan sát rồi so sánh các lần thực hiện.');
  q('.rs-theory').value = [[...new Set(theory)].join('\n') || (embedded ? '' : e?.descVi), 'Quy trình: ' + procedure].filter(Boolean).join('\n');

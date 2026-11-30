@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 0.12.0 — Trộn màu ánh sáng và quang học của mắt
+
+- Thêm ba đèn RGB có cường độ điều chỉnh được để quan sát màu ánh sáng ở các vùng chồng nhau.
+- Thêm mô hình mắt, cận thị, viễn thị, loạn thị và lão thị, có lựa chọn vật gần, vật xa và kính minh họa.
+- Bổ sung cặp nam châm thẳng trong bài khảo sát từ trường, có đảo cực từng thanh, điều chỉnh khe và quan sát la bàn.
+
 ## 0.11.0 — Nạp và xả tụ điện
 
 - Thêm mạch RC cho một tụ, hai tụ song song và hai tụ nối tiếp, với điện dung từng tụ và điện trở điều chỉnh được.

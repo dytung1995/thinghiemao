@@ -194,6 +194,19 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,s
 #drawing,#sim-canvas-2d,#es-scene,#diode-fallback,#zener-fallback,#rlc-scene,#youngSvg,#fcSvg,#frSvg,#wrCanvas,#bio3d-canvas,#chem3d-canvas,#dna-stage,#peDialog svg{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>  <style>
     .circuit-thumbnail { display:block; width:100%; height:100%; object-fit:contain; background:#e4edf5; }
+    .home-subject-heading { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
+    #view-subjects:has(.home-visitors) { padding-bottom:72px !important; }
+    .home-visitors {
+      position:fixed; right:max(10px,env(safe-area-inset-right)); bottom:max(10px,env(safe-area-inset-bottom));
+      z-index:20; display:grid; gap:3px; max-width:calc(100vw - 20px); padding:7px 9px;
+      border:1px solid #bdcee0; border-radius:11px; background:#f8fbff; color:#284763;
+      box-shadow:0 2px 8px #1736571a; font:600 11px/1.25 Arial,sans-serif;
+    }
+    .home-visitor-row { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:17px; }
+    .home-visitor-value { min-width:42px; text-align:right; color:#174d75; }
+    .home-visitor-value img, .home-visitor-value iframe { display:block; max-width:100%; margin-left:auto; border:0; }
+    .home-visitor-value iframe { width:79px; height:17px; }
+    .home-visitor-value [hidden] { display:none; }
     .home-display-controls { position: absolute; top: 4px; right: 0; z-index: 2; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
     /* Keep the centered introduction clear of both controls, including the longer exit label. */
     #view-subjects > .home-intro { max-width: min(850px, calc(100% - 550px)); margin-top: 0; }
@@ -299,10 +312,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,s
           <span id="t-hero-badge">Danh mục thiết bị dạy học tối thiểu • Thông tư 39/2021</span>
         </span>
         <h2 id="t-hero-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-          Chọn môn học để bắt đầu thí nghiệm ảo
+          Khám phá phòng thí nghiệm ảo
         </h2>
         <p id="t-hero-desc" class="text-xs sm:text-sm text-slate-500">
-          Mô phỏng trực quan 2D bám sát dụng cụ thực tế trong phòng thí nghiệm nhà trường, tích hợp bảng ghi số liệu tự động, đồ thị phân tích và mẫu báo cáo thực hành A4.
+          Chọn môn học để mở thí nghiệm, bài thực hành hoặc mô hình.
         </p>
       </div>
 
@@ -314,12 +327,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,s
               <i class="fa-solid fa-magnet text-2xl"></i>
             </div>
             <div>
-              <div class="flex items-center justify-between">
+              <div class="home-subject-heading">
                 <h3 id="sub-phys-title" class="text-xl font-extrabold text-slate-900 group-hover:text-blue-600 transition">Vật lý</h3>
                 <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold" id="sub-phys-count">—</span>
               </div>
               <p id="sub-phys-desc" class="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                18 thí nghiệm thuộc 8 chủ đề: động học và động lực học; cân bằng lực và biến dạng; dao động cơ; sóng và âm học; điện tích và điện trường; dòng điện và mạch điện; từ trường; chất khí và nhiệt học.
+                Cơ học, nhiệt học, điện, quang học và các mô hình nhà máy điện.
               </p>
             </div>
           </div>
@@ -336,12 +349,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,s
               <i class="fa-solid fa-flask-vial text-2xl"></i>
             </div>
             <div>
-              <div class="flex items-center justify-between">
+              <div class="home-subject-heading">
                 <h3 id="sub-chem-title" class="text-xl font-extrabold text-slate-900 group-hover:text-emerald-600 transition">Hoá học</h3>
                 <span id="sub-chem-count" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">—</span>
               </div>
               <p id="sub-chem-desc" class="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                Mô hình 3D đơn chất, hợp chất vô cơ, hữu cơ và mạng tinh thể dành cho lớp 6–12; chọn mô hình để xoay và xem thông tin.
+                Thí nghiệm chuẩn độ axit–bazơ và mô hình 3D của phân tử, mạng tinh thể.
               </p>
             </div>
           </div>
@@ -351,21 +364,21 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,s
           </div>
         </button>
 
-        <button onclick="openKHTN()" class="group text-left bg-white rounded-3xl border border-slate-200 hover:border-cyan-400 p-6 shadow-xs hover:shadow-lg transition-all duration-200 flex flex-col justify-between space-y-6"><div class="space-y-4"><div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-600 to-blue-700 text-white flex items-center justify-center shadow-md"><i class="fa-solid fa-atom text-2xl"></i></div><div><div class="flex items-center justify-between gap-2"><h3 class="text-xl font-extrabold text-slate-900">Khoa học tự nhiên</h3><span class="px-2 py-1 rounded-full bg-cyan-50 text-cyan-700 text-[11px] font-bold" id="sub-khtn-count">—</span></div><p class="text-xs text-slate-500 mt-2 leading-relaxed">Thí nghiệm tương tác THCS lớp 6–9 theo các chủ đề tham chiếu Thông tư 38/2021 và 26/2023.</p></div></div><div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-cyan-700"><span>Xem danh mục thí nghiệm</span><i class="fa-solid fa-arrow-right"></i></div></button>
-<button onclick="openKHTN(true)" class="group text-left bg-white rounded-3xl border border-slate-200 hover:border-cyan-400 p-6 shadow-xs hover:shadow-lg transition-all duration-200 flex flex-col justify-between space-y-6"><div class="space-y-4"><div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shadow-md"><i class="fa-solid fa-screwdriver-wrench text-2xl"></i></div><div><div class="flex items-center justify-between gap-2"><h3 class="text-xl font-extrabold text-slate-900">Hướng dẫn sử dụng dụng cụ</h3><span class="px-2 py-1 rounded-full bg-cyan-50 text-cyan-700 text-[11px] font-bold" id="sub-guides-count">—</span></div><p class="text-xs text-slate-500 mt-2 leading-relaxed">Thực hành thước cặp, panme, đồng hồ đa năng và kính hiển vi.</p></div></div><div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-cyan-700"><span>Xem hướng dẫn</span><i class="fa-solid fa-arrow-right"></i></div></button>
-        <button onclick="openSubject('technology')" class="group text-left bg-white rounded-3xl border border-slate-200 p-6 shadow-xs flex flex-col justify-between space-y-6"><div class="space-y-4"><div class="w-14 h-14 rounded-2xl bg-violet-600 text-white flex items-center justify-center"><i class="fa-solid fa-microchip text-2xl"></i></div><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-xl font-extrabold">Công nghệ</h3><span id="sub-tech-count" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">—</span></div><p class="text-xs text-slate-500">Điện tử số, cổng logic và linh kiện điện tử.</p></div><div class="pt-4 border-t text-xs font-bold text-violet-700">Xem danh mục →</div></button><!-- BIOLOGY CARD -->
+        <button onclick="openKHTN()" class="group text-left bg-white rounded-3xl border border-slate-200 hover:border-cyan-400 p-6 shadow-xs hover:shadow-lg transition-all duration-200 flex flex-col justify-between space-y-6"><div class="space-y-4"><div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-600 to-blue-700 text-white flex items-center justify-center shadow-md"><i class="fa-solid fa-atom text-2xl"></i></div><div><div class="home-subject-heading"><h3 class="text-xl font-extrabold text-slate-900">Khoa học tự nhiên</h3><span class="px-2 py-1 rounded-full bg-cyan-50 text-cyan-700 text-[11px] font-bold" id="sub-khtn-count">—</span></div><p class="text-xs text-slate-500 mt-2 leading-relaxed">Thí nghiệm lớp 6–9 và mô hình thiên văn về Mặt Trời, Mặt Trăng, các mùa và bầu trời sao.</p></div></div><div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-cyan-700"><span>Xem thí nghiệm và mô hình</span><i class="fa-solid fa-arrow-right"></i></div></button>
+<button onclick="openKHTN(true)" class="group text-left bg-white rounded-3xl border border-slate-200 hover:border-cyan-400 p-6 shadow-xs hover:shadow-lg transition-all duration-200 flex flex-col justify-between space-y-6"><div class="space-y-4"><div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shadow-md"><i class="fa-solid fa-screwdriver-wrench text-2xl"></i></div><div><div class="home-subject-heading"><h3 class="text-xl font-extrabold text-slate-900">Hướng dẫn sử dụng dụng cụ</h3><span class="px-2 py-1 rounded-full bg-cyan-50 text-cyan-700 text-[11px] font-bold" id="sub-guides-count">—</span></div><p class="text-xs text-slate-500 mt-2 leading-relaxed">Thực hành thước cặp, panme, đồng hồ đa năng và kính hiển vi.</p></div></div><div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-cyan-700"><span>Xem hướng dẫn</span><i class="fa-solid fa-arrow-right"></i></div></button>
+        <button onclick="openSubject('technology')" class="group text-left bg-white rounded-3xl border border-slate-200 p-6 shadow-xs flex flex-col justify-between space-y-6"><div class="space-y-4"><div class="w-14 h-14 rounded-2xl bg-violet-600 text-white flex items-center justify-center"><i class="fa-solid fa-microchip text-2xl"></i></div><div class="home-subject-heading"><h3 class="text-xl font-extrabold">Công nghệ</h3><span id="sub-tech-count" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">—</span></div><p class="text-xs text-slate-500">Cổng logic, linh kiện, lắp ráp mạch điện, máy phát ba pha và mô hình động cơ.</p></div><div class="pt-4 border-t text-xs font-bold text-violet-700">Xem danh mục →</div></button><!-- BIOLOGY CARD -->
         <button onclick="openSubject('biology')" class="group text-left bg-white rounded-3xl border border-slate-200 hover:border-rose-400 p-6 shadow-xs hover:shadow-lg transition-all duration-200 flex flex-col justify-between space-y-6">
           <div class="space-y-4">
             <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center shadow-md group-hover:scale-105 transition">
               <i class="fa-solid fa-dna text-2xl"></i>
             </div>
             <div>
-              <div class="flex items-center justify-between">
+              <div class="home-subject-heading">
                 <h3 id="sub-bio-title" class="text-xl font-extrabold text-slate-900 group-hover:text-rose-600 transition">Sinh học</h3>
                 <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold" id="sub-bio-count">—</span>
               </div>
               <p id="sub-bio-desc" class="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                Mô phỏng tế bào động vật và thực vật 3D; xoay, phóng to và chọn bào quan để tìm hiểu cấu tạo, chức năng. Quan sát tế bào dưới kính hiển vi quang học, thẩm thấu qua màng tế bào, quang hợp &amp; hô hấp ở thực vật.
+                Mô hình tế bào, ADN và các quá trình phiên mã, dịch mã, tạo ADN tái tổ hợp.
               </p>
             </div>
           </div>
@@ -375,6 +388,19 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,s
           </div>
         </button>
       </div>
+      <aside class="home-visitors" aria-label="Thống kê truy cập">
+        <div class="home-visitor-row" title="Lượt mở website do Hits ghi nhận từ khi bật bộ đếm">
+          <span>Lượt truy cập</span>
+          <span class="home-visitor-value">
+            <span id="home-visits-unavailable" aria-label="Chưa có số liệu">—</span>
+            <img id="home-visits-image" alt="Lượt truy cập do Hits ghi nhận" referrerpolicy="no-referrer" decoding="async" hidden>
+          </span>
+        </div>
+        <div class="home-visitor-row" title="Số người đang hoạt động do whos.amung.us ước tính">
+          <span>Đang online</span>
+          <span class="home-visitor-value" id="home-online-value"><span aria-label="Chưa có số liệu">—</span></span>
+        </div>
+      </aside>
     </section>
 
     <!-- =================================================================== -->
@@ -2317,14 +2343,14 @@ function galleryEntries(topic){return topic.experiments.flatMap(exp=>exp.id==='c
                   <div class="p-4 space-y-1.5">
                     <div class="flex items-center justify-between gap-2">
                       <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-mono-num text-[10px] font-bold">${exp.code}</span>
-                      <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">${portal.subject === 'technology' ? 'Mô phỏng tương tác' : isCatalogModel(exp) ? 'Mô hình tương tác' : 'Thí nghiệm tương tác'}</span>
+                      <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">${isCatalogModel(exp) ? 'Mô hình tương tác' : portal.subject === 'technology' ? 'Bài thực hành' : 'Thí nghiệm tương tác'}</span>
                     </div>
                     <h4 class="text-sm font-extrabold text-slate-900 group-hover:text-blue-600 transition">${title}</h4>
                     <p class="text-xs text-slate-500 leading-relaxed">${desc}</p>
                   </div>
                 </div>
                 <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-600">
-                  <span>${portal.subject === 'technology' ? 'Mở mô phỏng' : isCatalogModel(exp) ? 'Mở mô hình' : 'Mở thí nghiệm'}</span>
+                  <span>${isCatalogModel(exp) ? 'Mở mô hình' : portal.subject === 'technology' ? 'Mở bài thực hành' : 'Mở thí nghiệm'}</span>
                   <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i>
                 </div>
               </button>
@@ -8363,6 +8389,37 @@ const khtnAdditionalLabs = [
       apparatus:'Bản đồ sao với điều khiển vĩ độ, hướng nhìn, ngày, giờ và vệt sao.',
       procedure:'Chọn Hà Nội, nhìn Bắc, bật vệt sao và ghi độ cao sao Bắc Cực. Đổi vĩ độ, hướng nhìn và giờ để so sánh.'
     }
+  },
+  {
+    id:'alphaScattering', name:'Tán xạ hạt α – Rutherford và Thomson', group:'Vật lý hạt nhân', grade:'Lớp 12',
+    subject:'physics', code:'VL12-TX', en:'Alpha scattering – Rutherford and Thomson',
+    description:'Bắn hạt α vào lá vàng, xoay đầu dò và so sánh góc lệch trong hai mô hình nguyên tử.',
+    controls:[
+      ['Động năng hạt α','energy',2,9,5,' MeV',0.1],
+      ['Cường độ chùm','rate',5,80,40,' hạt/s',5],
+      ['Góc quan sát','detector',0,180,24,'°',1],
+      ['Tham số va chạm b','impact',0,500,30,' fm',5]
+    ],
+    keywords:'tán xạ alpha rutherpord rutherford thomson geiger marsden lá vàng hạt nhân bánh mì nho',
+    theory:'Trong thí nghiệm Geiger–Marsden, phần lớn hạt α đi gần như thẳng qua lá vàng mỏng. Một số ít lệch góc lớn hoặc bật ngược, phù hợp với điện tích dương tập trung trong hạt nhân. Trong mô hình Thomson, điện tích dương được dàn đều trong nguyên tử nên góc lệch rất nhỏ.',
+    report:{
+      goal:'So sánh tán xạ hạt α và khả năng lệch góc lớn theo hai mô hình nguyên tử.',
+      apparatus:'Chùm hạt α mô phỏng, lá vàng, khe chuẩn trực, đầu dò màn ZnS và đồ thị phân bố góc.',
+      procedure:'Chạy chùm hạt ở mỗi mô hình với cùng động năng, ghi số hạt và góc lệch. Đổi góc đầu dò rồi so sánh số chớp sáng. Trong chế độ Cấp độ nguyên tử, đặt b nhỏ và so sánh quỹ đạo.'
+    }
+  },
+  {
+    id:'radioactiveDecay', name:'Định luật phóng xạ và định tuổi bằng carbon-14', group:'Vật lý hạt nhân', grade:'Lớp 12',
+    subject:'physics', code:'VL12-PR', en:'Radioactive decay and carbon-14 dating',
+    description:'Quan sát mẫu phân rã ngẫu nhiên, so sánh đồ thị bán rã và ước tính tuổi mẫu carbon-14.',
+    controls:[['Tốc độ mô phỏng','speed',0.05,2,0.25,' T/s',0.05],['Hoạt độ còn lại','activity',0.5,100,25,' %',0.5]],
+    keywords:'phân rã phóng xạ bán rã hạt nhân mẹ hạt nhân con radon carbon cacbon 14 14C định tuổi hoạt độ',
+    theory:'Thời điểm phân rã của từng hạt nhân là ngẫu nhiên. Với mẫu lớn, số hạt nhân mẹ giảm theo N = N₀·2^(−t/T) và hoạt độ H = (ln 2/T)·N. Trong mô hình carbon-14, khi mẫu ngừng trao đổi carbon với môi trường, tỉ phần hoạt độ còn lại cho tuổi t = −5.730·log₂(H/H₀) năm.',
+    report:{
+      goal:'Khảo sát định luật bán rã và sử dụng tỉ phần hoạt độ carbon-14 để ước tính tuổi mẫu.',
+      apparatus:'Mẫu hạt nhân mô phỏng, đồ thị số hạt còn lại và bộ tính tuổi carbon-14.',
+      procedure:'Chọn đồng vị và cỡ mẫu, bước từng chu kỳ rồi ghi N/N₀. So sánh với 2^(−t/T) và lặp lại với cỡ mẫu khác. Trong chế độ carbon-14, chọn tỉ phần hoạt độ và ghi tuổi tương ứng.'
+    }
   }
 ];
 const khtnArt = new Map([
@@ -8375,9 +8432,14 @@ const khtnArt = new Map([
   ['newtonCradle','assets/newton-cradle.webp'],
   ['pendulumResonance','assets/pendulum-resonance.webp'],
   ['seasons','assets/seasons.webp'],
-  ['starSky','assets/star-sky.webp']
+  ['starSky','assets/star-sky.webp'],
+  ['alphaScattering','assets/alpha-scattering.webp'],
+  ['radioactiveDecay','assets/radioactive-decay.webp']
 ]);
 const khtnMagnetTitle = 'Khảo sát từ trường – 6 nguồn';
+const khtnBuiltInModels = new Set([
+  'moonPhases','apparentSun','solarEclipse','lunarEclipse','tides','solarSystem','galaxy'
+]);
 const khtnMagnetPairReport = {
   goal:'So sánh từ trường trong khe khi hai cực cùng tên hoặc khác tên đối diện.',
   apparatus:'Hai thanh nam châm giống nhau có thể đảo cực, la bàn và ô đọc B mô phỏng.',
@@ -8397,7 +8459,9 @@ function khtnWithUnifiedStyle(html) {
     .replace('${guideMode?"Mở hướng dẫn":"Mở thí nghiệm"}', '${guideMode?"Mở hướng dẫn":d.kind==="model"?"Mở mô hình":"Mở thí nghiệm"}')
     .replace('${guideMode?"hướng dẫn":"thí nghiệm"}', '${guideMode?"hướng dẫn":groups.get(g).some(({d})=>d.kind==="model")?"nội dung":"thí nghiệm"}')
     .replace(/const \$=id=>document\.getElementById\(id\);let cur=null, vals=\{\},history=\[\];/,
-      binding => 'defs.push(...' + JSON.stringify(khtnAdditionalLabs) + ');\n' + binding);
+      binding => 'defs.push(...' + JSON.stringify(khtnAdditionalLabs) + ');\n' +
+        'for (const definition of defs) { if (' + JSON.stringify([...khtnBuiltInModels]) +
+        '.includes(definition.id)) definition.kind="model"; }\n' + binding);
   const withThumbnails = withLabs.replace(/const\s+galleryArt\s*=\s*(\{[^\n]+\});/, (match, json) => {
     const art = JSON.parse(json);
     for (const id of new Set([...Object.keys(art),...khtnArt.keys()])) {
@@ -8415,7 +8479,9 @@ function khtnWithUnifiedStyle(html) {
     'assets/khtn-magnetic-force.js?v=0.16.0',
     'assets/khtn-ac-labs.js?v=0.16.0',
     'assets/khtn-pendulums.js?v=0.17.0',
-    'assets/khtn-astronomy.js?v=0.17.0'
+    'assets/khtn-astronomy.js?v=0.17.0',
+    'assets/khtn-scattering.js?v=0.18.0',
+    'assets/khtn-decay.js?v=0.18.0'
   ];
   return withThumbnails + bridge + scripts.map(path =>
     '<script src="' + new URL(path,document.baseURI).href + '"></' + 'script>').join('');
@@ -8702,6 +8768,7 @@ function khtnCatalog() {
    key:group==='Dụng cụ đo và kỹ năng thực hành'?'guides':'khtn',
    id, title:id==='magnet'?khtnMagnetTitle:title,
    topic:['reflect','refract'].includes(id)?'Ánh sáng':group,
+   kind:khtnBuiltInModels.has(id)?'model':undefined,
    extra:id==='magnet'?grade+' hai thanh nam châm la bàn':grade, thumbImage:khtnThumbnail(id),
    thumb:art[id]?'<svg viewBox="0 0 240 130">'+art[id]+'</svg>':''
  }));
@@ -8737,25 +8804,25 @@ function updateSubjectCounts() {
  const badges = {technology:'tech', physics:'phys', chemistry:'chem', biology:'bio', khtn:'khtn', guides:'guides'};
  const rows = activeCatalog();
  const totals = {};
+ let labTotal = 0, modelTotal = 0;
  for (const [subject, badgeId] of Object.entries(badges)) {
    const entries = rows.filter(entry => entry.key === subject);
    const models = entries.filter(isCatalogModel).length;
-   const labs = entries.length - models;
+   const guides = subject === 'guides' ? entries.length : 0;
+   const labs = entries.length - models - guides;
    const parts = [];
-   if (subject === 'technology') parts.push(entries.length + ' mô phỏng');
-   else if (subject === 'guides') parts.push(entries.length + ' hướng dẫn');
+   if (subject === 'guides') parts.push(guides + ' hướng dẫn');
    else {
-     if (labs || !models) parts.push(labs + ' thí nghiệm');
+     if (labs || !models) parts.push(labs + (subject === 'technology' ? ' bài thực hành' : ' thí nghiệm'));
      if (models) parts.push(models + ' mô hình');
    }
    document.getElementById('sub-' + badgeId + '-count').textContent = parts.join(' · ');
    totals[subject] = {total:entries.length, labs, models};
-   if (subject === 'physics') {
-     const topics = new Set(entries.map(entry => entry.topic));
-     document.getElementById('sub-phys-desc').textContent =
-       labs + ' thí nghiệm thuộc ' + topics.size + ' chủ đề Vật lý, gồm mô phỏng 2D và 3D.';
-   }
+   labTotal += labs;
+   modelTotal += models;
  }
+ document.getElementById('t-hero-desc').textContent =
+   labTotal + ' thí nghiệm và bài thực hành · ' + modelTotal + ' mô hình · ' + totals.guides.total + ' hướng dẫn sử dụng dụng cụ';
  return totals;
 }
 window.addEventListener('load',updateSubjectCounts);
@@ -9508,6 +9575,7 @@ window.labReport = function(m) {
 <script src="assets/fluid-measurements.js?v=0.10.0"></script>
 <script src="assets/capacitor-scene.js?v=0.11.0"></script>
 <script src="assets/capacitor-lab.js?v=0.11.0"></script>
+<script src="assets/home-visitors.js?v=0.18.0"></script>
 <script>
 for (const lab of khtnAdditionalLabs.filter(entry => entry.subject)) {
   const topics = SUBJECT_CATALOG[lab.subject].topics;

@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## 0.18.0 — Vật lý hạt nhân và thống kê trang chủ
+
+- Tính số thí nghiệm, bài thực hành, mô hình và hướng dẫn từ danh mục đang hoạt động. Cập nhật mô tả từng môn theo nội dung hiện có.
+- Tính các nội dung thiên văn vào nhóm mô hình và hiển thị riêng số bài thực hành, mô hình của môn Công nghệ.
+- Thêm thí nghiệm Geiger–Marsden trong Vật lý 12 để so sánh tán xạ theo mô hình Rutherford và Thomson ở cấp bộ dụng cụ và cấp nguyên tử.
+- Thêm thí nghiệm phân rã phóng xạ và định tuổi bằng carbon-14.
+- Hiển thị ô lượt truy cập và số người đang online ở góc dưới bên phải trang chủ, sử dụng Hits và whos.amung.us.
+
 ## 0.17.0 — Con lắc và bầu trời
 
 - Chuyển bài lực từ và máy biến áp sang Vật lý 12. Xếp máy phát ba pha vào Công nghệ 12 và ghi rõ các bài quang học mở rộng ở Khoa học tự nhiên 9.

@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.14.0 — Đồng bộ giao diện từ trường hai thanh nam châm
+
+- Dùng chung nền tối, mạt sắt, đường sức và la bàn với các nguồn từ trường khác. Giữ thao tác đảo cực từng thanh và điều chỉnh khoảng cách.
+- Cập nhật ảnh thu nhỏ và ghi độ lớn từ trường mô phỏng tại la bàn trong báo cáo.
+
 ## 0.13.0 — Điều tiết mắt và kính hiệu chỉnh
 
 - Bổ sung mặt cắt mắt có chú thích, khoảng cách vật thay đổi được và bảng chữ thay đổi độ mờ theo ảnh trên võng mạc.

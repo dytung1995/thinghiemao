@@ -1,225 +1,154 @@
 (() => {
   'use strict';
 
-  const svg=document.getElementById('drawing'), lab=document.getElementById('lab');
-  const panel=document.getElementById('sliders'), readout=document.getElementById('readout');
-  const previous={draw:window.draw,back:window.back,capture:window.capture,controls:window.sourceControls};
-  const defaultLabel=svg.getAttribute('aria-label'), half=62, centerY=207;
-  const pairIndex=names.length;
+  const original = {field3, inside, sourceArt, magneticDrawing, bindMagnet, sourceControls, capture};
+  const pairIndex = names.length;
+  const centerX = 320;
+  const centerY = 210;
+  const barHalfWidth = 55;
+  const poleOffset = 45;
+  const flips = ['leftFlipped', 'rightFlipped'];
   names.push('Hai nam châm thẳng');
 
-  const style=document.createElement('style');
-  style.textContent=`
-    #lab[data-dual-magnets] #drawing { display:block;width:100%;height:auto;max-height:70dvh;border:1px solid #a8c1d3;border-radius:12px;background:#152e43;touch-action:none;cursor:crosshair; }
-    .dual-choices { display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 9px; }
-    #lab[data-dual-magnets] .dual-choices button { min-width:44px;min-height:44px;padding:6px 8px;background:#edf5fe;color:#214562;box-shadow:none;border:1px solid #bad1e6; }
-    #lab[data-dual-magnets] .dual-choices button[aria-pressed=true] { background:#2159a5;color:white;border-color:#2159a5; }
-    @media(min-width:850px){#lab[data-dual-magnets] .panel{grid-template-columns:minmax(0,1fr) minmax(256px,315px);gap:10px;}}
-  `;
-  document.head.append(style);
+  const selected = () => cur?.id === 'magnet' && source === pairIndex;
+  const barOffset = () => barHalfWidth + vals.pairGap / 2;
+  const facing = () => [vals.leftFlipped ? 'N' : 'S', vals.rightFlipped ? 'S' : 'N'];
 
-  const selected=()=>cur?.id==='magnet'&&source===pairIndex;
-  function pairState() {
-    vals.pairGap??=78;
-    vals.leftFlipped??=false;
-    vals.rightFlipped??=false;
-    vals.compass??=[320,centerY];
-    const offset=half+vals.pairGap/2;
-    const bars=[
-      {x:320-offset,nLeft:!vals.leftFlipped,name:'Thanh A'},
-      {x:320+offset,nLeft:!vals.rightFlipped,name:'Thanh B'}
-    ];
-    const poles=bars.flatMap(({x,nLeft})=>[
-      {x:x-half+7,q:nLeft?1:-1},
-      {x:x+half-7,q:nLeft?-1:1}
-    ]);
-    return {bars,poles};
-  }
+  window.field3 = function (x, y, z) {
+    if (!selected()) return original.field3(x, y, z);
 
-  function vector(poles,x,y) {
-    let horizontal=0,vertical=0;
-    for(const pole of poles){
-      const dx=x-pole.x,dy=y-centerY;
-      const weight=pole.q/(dx*dx+dy*dy+46)**1.5;
-      horizontal+=weight*dx;
-      vertical+=weight*dy;
+    const offset = barOffset();
+    const dy = y - centerY;
+    const transverseSquared = dy * dy + z * z + 36;
+    let horizontal = 0;
+    let weightSum = 0;
+    for (let i = 0; i < flips.length; i++) {
+      const barCenter = centerX + (i === 0 ? -offset : offset);
+      const polarity = vals[flips[i]] ? -1 : 1;
+      const north = x - (barCenter - polarity * poleOffset);
+      const south = x - (barCenter + polarity * poleOffset);
+      const northWeight = vals.strength / (north * north + transverseSquared) ** 1.5;
+      const southWeight = vals.strength / (south * south + transverseSquared) ** 1.5;
+      horizontal += northWeight * north - southWeight * south;
+      weightSum += northWeight - southWeight;
     }
-    return [horizontal,vertical];
-  }
+    return [horizontal, weightSum * dy, weightSum * z];
+  };
 
-  function outside(bars,x,y) {
-    return !bars.some(bar=>Math.abs(x-bar.x)<=half&&Math.abs(y-centerY)<=22);
-  }
+  window.inside = function (x, y) {
+    if (!selected()) return original.inside(x, y);
+    return Math.abs(y - centerY) < 19 &&
+      Math.abs(Math.abs(x - centerX) - barOffset()) < barHalfWidth;
+  };
 
-  function fieldLines({bars,poles}) {
-    function direction(x,y){
-      const [a,b]=vector(poles,x,y), length=Math.hypot(a,b);
-      return length<1e-10?null:[a/length,b/length];
-    }
-    function trace(x,y,sign) {
-      const path=[[x,y]];
-      let escaped=false;
-      for(let step=0;step<530;step++){
-        const d=direction(x,y);
-        if(!d)break;
-        const middle=direction(x+sign*d[0],y+sign*d[1]);
-        if(!middle)break;
-        x+=2*sign*middle[0]; y+=2*sign*middle[1];
-        escaped=x<6||x>634||y<12||y>408;
-        if(escaped||!outside(bars,x,y))break;
-        path.push([x,y]);
-      }
-      return {path,escaped};
-    }
-    let result='';
-    for(const pole of poles){
-      for(let k=0;k<14;k++){
-        const theta=k*Math.PI/7;
-        const x=pole.x+29*Math.cos(theta),y=centerY+29*Math.sin(theta);
-        if(!outside(bars,x,y))continue;
-        const {path,escaped}=trace(x,y,pole.q);
-        if(path.length<5)continue;
-        if(pole.q<0){
-          if(!escaped)continue;
-          path.reverse();
-        }
-        const points=path.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ');
-        result+=`<polyline class="dual-field-line" points="${points}" fill="none" stroke="#7ed7f4" opacity=".82" stroke-width="1.5"/>`;
-        for(const fraction of path.length>70?[.32,.68]:[.5]){
-          const i=Math.max(3,Math.min(path.length-1,Math.floor(path.length*fraction)));
-          result+=`<path d="M${path[i-3].join(' ')}L${path[i].join(' ')}" fill="none" stroke="#a5eaf8" stroke-width="1.4" marker-end="url(#dual-arrow)"/>`;
-        }
+  window.sourceArt = function () {
+    if (!selected()) return original.sourceArt();
+
+    return flips.map((key, i) => {
+      const x = centerX + (i === 0 ? -barOffset() : barOffset());
+      const poles = vals[key] ? ['S', 'N'] : ['N', 'S'];
+      const halves = poles.map((pole, j) => {
+        const fill = pole === 'N' ? 'red' : 'blue';
+        return `<rect x="${x + (j - 1) * barHalfWidth}" y="194" width="${barHalfWidth}"
+          height="32" rx="4" fill="url(#${fill})"/>${text(x + (j - .5) * barHalfWidth, 216, pole, 19, 'white')}`;
+      }).join('');
+      return `<g aria-label="Thanh ${i === 0 ? 'A' : 'B'}">${halves}
+        <text x="${x}" y="246" text-anchor="middle" font-size="12" fill="#d3e5ee"
+          stroke="#05080b" stroke-width="3" paint-order="stroke">Thanh ${i === 0 ? 'A' : 'B'}</text></g>`;
+    }).join('');
+  };
+
+  window.magneticDrawing = function () {
+    if (!selected()) return original.magneticDrawing();
+
+    const [left, right] = facing();
+    const throughGap = left !== right;
+    const countAroundPoles = vals.lines - Number(throughGap);
+    const seeds = [];
+    for (let i = 0; i < flips.length; i++) {
+      const outward = vals[flips[i]] ? 1 : -1;
+      const x = centerX + (i === 0 ? -barOffset() : barOffset()) + outward * poleOffset;
+      const count = i === 0 ? Math.ceil(countAroundPoles / 2) : Math.floor(countAroundPoles / 2);
+      const pairs = Math.ceil(count / 2);
+      for (let k = 0; k < count; k++) {
+        const spread = 1.6 - 1.05 * Math.floor(k / 2) / Math.max(1, pairs - 1);
+        const angle = (k % 2 === 0 ? -1 : 1) * spread;
+        seeds.push([x + outward * 36 * Math.cos(angle), centerY + 36 * Math.sin(angle)]);
       }
     }
-    return result;
-  }
+    if (throughGap) seeds.push([centerX, centerY]);
+    return original.magneticDrawing(seeds);
+  };
 
-  function bar({x,nLeft,name}) {
-    const left=nLeft?'N':'S', right=nLeft?'S':'N';
-    const fill=p=>p==='N'?'url(#dual-north)':'url(#dual-south)';
-    return `<g transform="translate(${x} ${centerY})">
-      <rect x="-${half}" y="-22" width="${2*half}" height="45" rx="7" fill="#142b3e" stroke="#97bbca" stroke-width="2"/>
-      <path d="M-${half-7} -20H0V20H-${half-7}Q-${half} 20 -${half} 13V-13Q-${half} -20 -${half-7} -20Z" fill="${fill(left)}"/>
-      <path d="M0 -20H${half-7}Q${half} -20 ${half} -13V13Q${half} 20 ${half-7} 20H0Z" fill="${fill(right)}"/>
-      <path d="M-${half-5} -17H${half-5}" stroke="#fff" stroke-opacity=".34"/>
-      <text x="-${half/2}" y="6" text-anchor="middle" fill="white" font-size="21" font-weight="700">${left}</text>
-      <text x="${half/2}" y="6" text-anchor="middle" fill="white" font-size="21" font-weight="700">${right}</text>
-      <text x="0" y="46" text-anchor="middle" fill="#edf9ff" font-size="16" font-weight="700" paint-order="stroke" stroke="#152e43" stroke-width="3">${name}</text>
-    </g>`;
-  }
+  window.bindMagnet = function () {
+    if (!selected()) return original.bindMagnet();
+    if (inside(...compassPos)) compassPos = [490, 302];
 
-  function updateCompass(state) {
-    const [x,y]=vals.compass, [u,v]=vector(state.poles,x,y);
-    const length=Math.hypot(u,v), degrees=Math.atan2(v,u)*180/Math.PI;
-    svg.querySelector('#dual-compass').setAttribute('transform',`translate(${x} ${y})`);
-    const needle=svg.querySelector('#dual-needle');
-    needle.setAttribute('transform',`rotate(${degrees})`);
-    needle.setAttribute('visibility',length<1e-10?'hidden':'visible');
-    const facing=[state.bars[0].nLeft?'S':'N',state.bars[1].nLeft?'N':'S'];
-    const same=facing[0]===facing[1];
-    readout.dataset.facing=facing.join('-');
-    const direction=length<1e-10?'Từ trường tổng hợp triệt tiêu tại vị trí la bàn.':
-      'Đầu Bắc của la bàn chỉ theo hướng từ trường tại vị trí đặt.';
-    readout.innerHTML=`<strong>Hai cực đối diện ${facing.join(' – ')}</strong><br>`+
-      (same?'Cùng tên. Đường sức uốn ra ngoài khe.':'Khác tên. Đường sức đi qua khe từ N đến S.')+
-      '<br>'+direction;
-  }
-
-  function mountControls() {
-    pairState();
-    panel.innerHTML=`<h4>Nguồn từ trường</h4><div class="dual-choices" role="group" aria-label="Nguồn từ trường">
-      ${names.map((name,i)=>`<button type="button" data-source-index="${i}" aria-pressed="${i===pairIndex}">${name}</button>`).join('')}
-      </div><h4>Hướng các cực</h4><div class="dual-choices" role="group" aria-label="Đổi cực từng thanh">
-      <button type="button" data-flip="leftFlipped">Đảo cực thanh A</button><button type="button" data-flip="rightFlipped">Đảo cực thanh B</button></div>
-      <label>Khoảng cách tương đối <b id="dual-gap-value"></b><input id="dual-gap" type="range" min="36" max="130" step="2" value="${vals.pairGap}"></label>`;
-    panel.querySelectorAll('[data-source-index]').forEach(button=>button.onclick=()=>{
-      source=+button.dataset.sourceIndex;
-      sourceControls();
-      draw();
+    original.bindMagnet({
+      dragAnywhere: true,
+      onReadout(fieldMt) {
+        const [left, right] = facing();
+        const same = left === right;
+        const nullField = fieldMt < .005;
+        $('magneedle').setAttribute('visibility', nullField ? 'hidden' : 'visible');
+        $('readout').insertAdjacentHTML('beforeend', `<br><strong>Hai cực đối diện ${left} – ${right}</strong><br>` +
+          (same ? 'Cùng tên. Đường sức uốn ra ngoài khe.' : 'Khác tên. Đường sức đi qua khe từ N đến S.') +
+          (nullField ? '<br>B gần bằng 0. La bàn không có hướng xác định.' : ''));
+      }
     });
-    panel.querySelectorAll('[data-flip]').forEach(button=>button.onclick=()=>{
-      vals[button.dataset.flip]=!vals[button.dataset.flip];
-      draw();
-    });
-    panel.querySelector('#dual-gap').oninput=event=>{
-      vals.pairGap=+event.target.value;
+    $('hint').textContent = 'Kéo la bàn hoặc chạm vào mặt cắt để đổi vị trí. Đảo cực từng thanh và so sánh đường sức trong khe.';
+  };
+
+  window.sourceControls = function () {
+    if (!selected()) return original.sourceControls();
+
+    spatial = false;
+    vals.pairGap ??= 78;
+    const pairControls = `<h4>Hướng các cực</h4><div style="display:flex;flex-wrap:wrap;gap:6px"
+      role="group" aria-label="Đổi cực từng thanh">
+      <button type="button" data-flip="leftFlipped">Đảo cực thanh A</button>
+      <button type="button" data-flip="rightFlipped">Đảo cực thanh B</button></div>
+      <label>Khoảng cách tương đối <b id="dual-gap-value">${vals.pairGap}</b>
+        <input id="dual-gap" type="range" min="36" max="130" step="2" value="${vals.pairGap}"
+          aria-label="Khoảng cách giữa hai thanh"></label>
+      <label>Cường độ tương đối <b id="dual-strength-value">${vals.strength}</b>
+        <input id="dual-strength" type="range" min="1" max="5" value="${vals.strength}"
+          aria-label="Cường độ tương đối"></label>`;
+    original.sourceControls(pairControls);
+    $('theory').textContent = 'Từ trường tổng hợp tuân theo nguyên lý chồng chất. Bên ngoài thanh, đường sức đi từ cực N tới cực S. Với hai thanh giống nhau, khi hai cực cùng tên đối diện, từ trường triệt tiêu tại trung điểm.';
+
+    for (const button of $('sliders').querySelectorAll('[data-flip]')) {
+      const key = button.dataset.flip;
+      button.setAttribute('aria-pressed', Boolean(vals[key]));
+      button.onclick = () => {
+        vals[key] = !vals[key];
+        button.setAttribute('aria-pressed', vals[key]);
+        draw();
+      };
+    }
+    $('dual-gap').oninput = event => {
+      vals.pairGap = Number(event.target.value);
+      $('dual-gap-value').textContent = vals.pairGap;
       draw();
     };
-    document.getElementById('theory').textContent='Từ trường tổng hợp tuân theo nguyên lý chồng chất. Bên ngoài thanh, đường sức đi từ cực N tới cực S. Với hai thanh giống nhau, khi hai cực cùng tên đối diện, hai từ trường có thể triệt tiêu tại trung điểm.';
-  }
-
-  window.sourceControls=function(){
-    if(!selected())return previous.controls.apply(this,arguments);
-    spatial=false;
-    mountControls();
+    $('dual-strength').oninput = event => {
+      vals.strength = Number(event.target.value);
+      $('dual-strength-value').textContent = vals.strength;
+      draw();
+    };
   };
 
-  function drawPair() {
-    const state=pairState();
-    if(!outside(state.bars,...vals.compass))vals.compass=[320,centerY];
-    if(!panel.querySelector('[data-flip]'))mountControls();
-    for(const button of panel.querySelectorAll('[data-flip]'))button.setAttribute('aria-pressed',vals[button.dataset.flip]);
-    panel.querySelector('#dual-gap-value').textContent=vals.pairGap;
-    svg.setAttribute('viewBox','0 0 640 420');
-    svg.setAttribute('aria-label','Đường sức và la bàn trong từ trường hai thanh nam châm');
-    svg.onpointerdown=svg.onpointermove=svg.onpointerup=svg.onpointercancel=svg.onwheel=null;
-    svg.innerHTML=`<defs>
-      <linearGradient id="dual-board" x2="0" y2="1"><stop stop-color="#152c41"/><stop offset="1" stop-color="#1a4451"/></linearGradient>
-      <linearGradient id="dual-north" x2="0" y2="1"><stop stop-color="#eb777a"/><stop offset="1" stop-color="#a82c46"/></linearGradient>
-      <linearGradient id="dual-south" x2="0" y2="1"><stop stop-color="#729ff4"/><stop offset="1" stop-color="#25529c"/></linearGradient>
-      <pattern id="dual-grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M0 18V0H18" fill="none" stroke="#94c5d5" stroke-opacity=".14"/></pattern>
-      <marker id="dual-arrow" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#a5eaf8"/></marker>
-      </defs><rect width="640" height="420" fill="url(#dual-board)"/><rect width="640" height="420" fill="url(#dual-grid)"/>
-      ${fieldLines(state)}${state.bars.map(bar).join('')}
-      <g id="dual-compass"><circle r="16" fill="#10263d" stroke="#cce4ed" stroke-width="2"/>
-        <g id="dual-needle"><path d="M-12 0L0 -4L11 0L0 4Z" fill="#4fa9dc"/><path d="M0 -4L11 0L0 4Z" fill="#f37c69"/></g></g>`;
-    updateCompass(state);
-    document.getElementById('hint').textContent='Chạm hoặc kéo trên mặt cắt để dời la bàn. Hai thanh giống nhau được minh họa bằng các đường sức trong mặt phẳng.';
-  }
-
-  let pointer=null;
-  function clean() {
-    if(!lab.hasAttribute('data-dual-magnets'))return;
-    lab.removeAttribute('data-dual-magnets');
-    delete readout.dataset.facing;
-    svg.setAttribute('viewBox','0 0 640 420');
-    svg.setAttribute('aria-label',defaultLabel);
-    pointer=null;
-  }
-
-  window.draw=function(){
-    if(!selected()){
-      clean();
-      return previous.draw.apply(this,arguments);
-    }
-    lab.dataset.dualMagnets='';
-    drawPair();
-  };
-  window.back=function(){clean();return previous.back.apply(this,arguments);};
-  window.capture=function(){
-    if(!selected())return previous.capture.apply(this,arguments);
-    const parts=[...readout.childNodes].map(node=>node.textContent.trim()).filter(Boolean);
-    history.push('Hai nam châm thẳng · khoảng cách tương đối '+vals.pairGap+' · '+parts.join(' · '));
+  window.capture = function () {
+    if (!selected()) return original.capture();
+    const reading = $('readout').innerText.split('\n').map(line => line.trim()).filter(Boolean);
+    history.push(`Hai nam châm thẳng · Khoảng cách tương đối ${vals.pairGap} · Cường độ tương đối ${vals.strength} · ${reading.join(' · ')}`);
     showHistory();
   };
 
-  function move(event){
-    const matrix=svg.getScreenCTM();
-    if(!matrix)return;
-    const p=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
-    const state=pairState();
-    if(p.x<18||p.x>622||p.y<18||p.y>402||!outside(state.bars,p.x,p.y))return;
-    vals.compass=[p.x,p.y];
-    updateCompass(state);
-  }
-  svg.addEventListener('pointerdown',event=>{
-    if(!selected()||!event.isPrimary||event.button!==0)return;
-    pointer=event.pointerId;
-    svg.setPointerCapture(pointer);
-    event.preventDefault();move(event);
-  });
-  svg.addEventListener('pointermove',event=>{if(selected()&&event.pointerId===pointer)move(event);});
-  for(const type of ['pointerup','pointercancel','lostpointercapture']){
-    svg.addEventListener(type,event=>{if(event.pointerId===pointer)pointer=null;});
-  }
+  const style = document.createElement('style');
+  style.textContent = `
+    #lab:has(#dual-gap) #sliders button { min-width:44px; min-height:44px; }
+    #lab #sliders [data-flip][aria-pressed=true] { background:#075e55; }
+  `;
+  document.head.append(style);
 })();

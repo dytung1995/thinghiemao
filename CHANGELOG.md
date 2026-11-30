@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.8.0 — Thí nghiệm định luật Bernoulli
+
+- Thêm ống Venturi với bình cấp nước, van điều tiết, năm cặp ống đo áp tĩnh và Pitot, đồng hồ và đồ thị áp suất dọc ống.
+- Cho phép thay đổi độ cao mặt nước, độ mở van và tiết diện họng, chọn vị trí đo và ghi kết quả vào báo cáo A4.
+
 ## 0.7.0 — Mô hình nhà máy điện
 
 - Thêm năm mô hình về thủy điện, nhiệt điện than, điện hạt nhân, điện mặt trời và điện gió trong danh mục Vật lý 12.

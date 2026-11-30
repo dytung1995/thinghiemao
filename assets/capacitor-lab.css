@@ -65,6 +65,9 @@
   box-shadow: 0 10px 23px #2345621a;
 }
 .cap-circuit { display: block; width: 100%; height: clamp(155px,35dvh,331px); background: #112a3e; }
+#capacitor-lab .circuit-stage { height: clamp(245px,54dvh,490px); }
+#capacitor-lab .circuit-view-options { padding: 6px 8px 0; }
+#capacitor-lab .circuit-warning { padding-inline: 8px; }
 .cap-readings {
   margin: 0;
   padding: 7px;
@@ -118,4 +121,5 @@
 @media (max-width: 560px) {
   .cap-header h2 { flex: 1 0 100%; order: 3; }
   .cap-circuit { height: clamp(152px,42vw,220px); }
+  #capacitor-lab .circuit-stage { height: clamp(220px,62vw,385px); }
 }

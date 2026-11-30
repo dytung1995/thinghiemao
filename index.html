@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="assets/bernoulli-lab.css?v=0.8.0">
   <link rel="stylesheet" href="assets/thermistor-lab.css?v=0.9.0">
   <link rel="stylesheet" href="assets/mechanics-labs.css?v=0.10.0">
-  <link rel="stylesheet" href="assets/capacitor-lab.css?v=0.11.0">
+  <link rel="stylesheet" href="assets/capacitor-lab.css?v=0.22.0">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
@@ -8500,7 +8500,7 @@ const khtnArt = new Map([
   ['radioactiveDecay','assets/radioactive-decay.webp'],
   ['chem-rate','assets/chem-rate.webp'],
   ['bio-photosynthesis','assets/bio-photosynthesis.webp'],
-  ['trackSpeed','assets/track-speed.webp?v=0.21.1']
+  ['trackSpeed','assets/track-speed.webp?v=0.22.0']
 ]);
 const khtnMagnetTitle = 'Khảo sát từ trường – 6 nguồn';
 const khtnBuiltInModels = new Set([
@@ -8549,7 +8549,8 @@ function khtnWithUnifiedStyle(html) {
     'assets/khtn-scattering.js?v=0.18.0',
     'assets/khtn-decay.js?v=0.18.0',
     'assets/khtn-comparison-labs.js?v=0.19.0',
-    'assets/khtn-track-speed.js?v=0.21.1'
+    'assets/khtn-track-speed-scene.js?v=0.22.0',
+    'assets/khtn-track-speed.js?v=0.22.0'
   ];
   return withThumbnails + bridge + scripts.map(path =>
     '<script src="' + new URL(path,document.baseURI).href + '"></' + 'script>').join('');
@@ -9628,7 +9629,7 @@ window.labReport = function(m) {
 };
 })();</script>
 
-<script src="assets/circuits-3d.js?v=0.4.2"></script>
+<script src="assets/circuits-3d.js?v=0.22.0"></script>
 <script src="assets/circuit-solver.js"></script>
 <script src="assets/circuit-builder.js?v=0.4.1"></script>
 <script src="assets/lenz-lab.js?v=0.5.0"></script>
@@ -9642,7 +9643,7 @@ window.labReport = function(m) {
 <script src="assets/fluid-measurement-scene.js?v=0.10.0"></script>
 <script src="assets/fluid-measurements.js?v=0.10.0"></script>
 <script src="assets/capacitor-scene.js?v=0.11.0"></script>
-<script src="assets/capacitor-lab.js?v=0.11.0"></script>
+<script src="assets/capacitor-lab.js?v=0.22.0"></script>
 <script src="assets/home-visitors.js?v=0.20.0"></script>
 <script>
 for (const lab of khtnAdditionalLabs.filter(entry => entry.subject)) {

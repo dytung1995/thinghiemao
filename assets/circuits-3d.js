@@ -262,15 +262,16 @@
   }
 
   function meter(b, x, z, name, options = {}) {
-    const {action, width = 2.45, color = '#a8ffcd'} = options;
+    const {action, width = 2.45, color = '#a8ffcd', positiveRight = false} = options;
+    const offset = width * .34 * (positiveRight ? -1 : 1);
     mark(b, plate(b, x, z, width, 1.72, b.palette.case, .46, .65), action);
     plate(b, x, z, width - .18, 1.57, b.palette.plastic, .82, .08);
     const title = text(b, x, z - .51, width - .31, .3, name, {y:.87});
     const screen = text(b, x, z-.015, width - .28, .58, '—', {color, background:'#071519', y:.875});
     return {
       title, screen,
-      red: terminal(b, x - width * .34, z + .64, 'red', .87, [0,1]),
-      black: terminal(b, x + width * .34, z + .64, 'black', .87, [0,1])
+      red: terminal(b, x - offset, z + .64, 'red', .87, [0,1]),
+      black: terminal(b, x + offset, z + .64, 'black', .87, [0,1])
     };
   }
 
@@ -295,9 +296,9 @@
   }
 
   function module(b, x, z, name, kind, options = {}) {
-    const {action, width = 2.38, read, reversed} = options;
-    mark(b, plate(b, x, z, width, 1.15, b.palette.plastic, .28, .26), action);
-    text(b,x,z+(read?-.43:.41),width-.15,.27,name,{y:.43});
+    const {action, width = 2.38, depth = 1.15, read, reversed} = options;
+    mark(b, plate(b, x, z, width, depth, b.palette.plastic, .28, .26), action);
+    text(b,x,z+(read?-depth/2+.145:.41),width-.15,.27,name,{y:.43});
     const reach = width * .39;
     axle(b, x, .55, z, .045, reach * 2, b.palette.steel);
     if (kind === 'coil') {
@@ -467,6 +468,72 @@
       volt.title.set('VÔN KẾ'+(s.target==='total'?'':' · '+s.target.toUpperCase()));
       volt.screen.set(round(s.volt)+' V');
     });
+  }
+
+  function capacitorBench(b, {mode}) {
+    const source = meter(b,-3.65,-2.38,'NGUỒN DC',{positiveRight:true});
+    source.screen.set('6,00 V');
+    const volt = meter(b,-3.45,1.86,'VÔN KẾ · U BỘ TỤ',{width:2.7});
+    const resistor = module(b,3.39,-2.25,'ĐIỆN TRỞ R','resistor',{depth:1.44,read:s=>s.resistance});
+    const capacitor = (x,z,index) => {
+      const subscript = index===1 ? '₁' : '₂';
+      return module(b,x,z,'TỤ ĐIỆN C'+subscript,'filter',{
+        width:2.66,depth:1.44,read:s=>s['capacity'+index]+' · '+s['voltage'+index]
+      });
+    };
+    const first = mode==='series' ? capacitor(.09,.11,1) : capacitor(3.14,-.06,1);
+    const second = mode==='single' ? null : capacitor(3.14,mode==='series'?.11:1.52,2);
+    const last = second || first;
+
+    plate(b,-.21,-2.36,1.93,2.12,b.palette.plastic,.31,.32);
+    text(b,-.2,-3.22,1.72,.25,'CÔNG TẮC',{y:.485});
+    text(b,-.57,-2.92,.79,.24,'NẠP',{y:.485,color:'#a62e43'});
+    text(b,-.57,-1.81,.79,.24,'XẢ',{y:.485});
+    const charge = terminal(b,-.65,-2.62,'red',.52,[-1,0]);
+    const discharge = terminal(b,-.65,-1.55,'black',.52,[0,1]);
+    const common = terminal(b,.57,-2.09,'brass',.52,[1,0]);
+    const arm = new T.Group();
+    arm.position.copy(common.point);
+    b.root.add(arm);
+    const length = charge.point.distanceTo(common.point);
+    const throwAngle = end=>Math.atan2(end.point.z-common.point.z,common.point.x-end.point.x);
+    box(arm,length,.07,.125,b.palette.brass,-length/2,0,0);
+    box(arm,.29,.21,.27,b.palette.black,-.75,.12,0);
+    register(b,s=>{
+      const contact=s.stage==='charge'?charge:s.stage==='discharge'?discharge:null;
+      arm.rotation.set(0,contact?throwAngle(contact):0,contact?0:-.31);
+      volt.screen.set(s.total);
+    });
+
+    const input = terminal(b,mode==='series'?-1.54:1.40,.08,'red',.23);
+    const ground = terminal(b,4.97,2.86,'black',.23);
+    line(b,source.red,charge,'red',[[-2.48,-1.12],[-2.22,-2.61],[-1.43,-2.66]]);
+    line(b,common,resistor.left,'red',[[1.35,-2.09],[1.61,-2.25]]);
+    // The series feed passes above the return lead where the two routes cross.
+    const feed = mode==='series' ?
+      [[-.44,-1.10,.52],[-.96,-1.10,.52],[-1.54,-1.10],[-1.54,-.82,.52],[-1.54,-.38,.52]] :
+      [[input.point.x,-1.10]];
+    line(b,resistor.right,input,'red',[[5.00,-2.19],[5.01,-1.10],...feed]);
+    line(b,input,first.left);
+    const returnLead = mode==='parallel' ? terminal(b,4.97,1.52,'black',.23) : ground;
+    line(b,last.right,returnLead,'black',[[4.97,last.right.point.z]]);
+    if (mode==='parallel') {
+      line(b,input,second.left,'red',[[1.39,1.52]]);
+      line(b,first.right,returnLead,'black',[[4.97,first.right.point.z]]);
+      line(b,returnLead,ground,'black');
+    } else if (mode==='series') {
+      line(b,first.right,second.left);
+    }
+    const negative = terminal(b,-5.02,.26,'black',.23);
+    line(b,source.black,negative,'black',[[-4.52,-1.07],[-5.03,-1.07]]);
+    line(b,discharge,negative,'black',[[-.65,-.59],[-4.67,-.60],[-5.02,-.37]]);
+    const returnCorner = terminal(b,-2.54,3.45,'black',.23);
+    line(b,negative,returnCorner,'black',[[-5.18,3.45]]);
+    line(b,returnCorner,ground,'black',[[4.98,3.45]]);
+    line(b,volt.red,input,'red',[[-4.36,3.06],[-1.84,3.03],[-1.62,.56],[input.point.x,.56]]);
+    line(b,volt.black,returnCorner,'black');
+    text(b,1.54,2.65,3.35,.43,
+      {single:'MỘT TỤ',parallel:'HAI TỤ SONG SONG',series:'HAI TỤ NỐI TIẾP'}[mode],{y:.17});
   }
 
   function rectifierBench(b) {
@@ -686,6 +753,14 @@
   };
 
   const topLevel = [
+    ['capacitor-lab',()=>{
+      const current=window.readCapacitorCircuit();
+      return {
+        id:'capacitor-'+current.mode, original:$('capacitor-lab').querySelector('.cap-circuit'),
+        build:capacitorBench,read:window.readCapacitorCircuit,
+        cameraScale:aspect=>Math.max(.76,1.17/aspect),actions:{}
+      };
+    }],
     ['diode-app',()=>diodeContext(false)],
     ['zener-app',()=>diodeContext(true)],
     ['rlc-app',()=>({
@@ -936,7 +1011,7 @@
       currentResize=size;
       renderer.r.setSize(width,height,false);
       const aspect=width/height;
-      const distance=Math.max(1,1.47/aspect);
+      const distance=Math.max(1,1.47/aspect)*(active.cameraScale?.(aspect) ?? 1);
       renderer.cam.aspect=aspect;
       renderer.cam.position.set(0,11.8*distance,11.1*distance);
       renderer.cam.lookAt(0,.44,0);

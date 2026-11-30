@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.22.0 — Bàn mạch RC và máng trượt 3D
+
+- Bố trí nguồn, công tắc nạp và xả, điện trở, tụ điện và vôn kế trên bàn mạch 3D dùng chung với các thí nghiệm điện. Thêm thu phóng và chế độ xem sơ đồ mạch.
+- Nâng cấp đồ họa xe lăn, máng trượt, cổng quang và đồng hồ hiện số với góc nhìn gần chính diện. Đồng bộ ảnh thu nhỏ của hai thí nghiệm.
+
 ## 0.21.1 — Góc nhìn máng trượt
 
 - Chỉnh góc nhìn thí nghiệm đo tốc độ gần chính diện hơn để dễ đọc độ nghiêng và thước dọc máng. Đồng bộ ảnh thu nhỏ.

@@ -11,11 +11,29 @@
   const trackLength = 140, releaseMark = 16, endMark = 136;
   const gateNames = ['A','B'], accents = ['#1679a3','#9c501a'];
   let run, frame = 0, previousTime = null, mounted = false;
+  let viewport, model;
+  const resize = new ResizeObserver(()=>{
+    if(mounted && run) renderModel();
+  });
 
   const style = document.createElement('style');
   style.textContent = `
     #lab[data-track-speed] .surface{padding:6px;min-width:0}
     #lab[data-track-speed] #drawing{display:block;width:100%;height:auto;max-height:77dvh;background:#ebf3fa}
+    .track-stage{position:relative;isolation:isolate;overflow:hidden;border-radius:12px;background:
+      linear-gradient(90deg,#8eacc619 1px,transparent 1px),
+      linear-gradient(#8eacc619 1px,transparent 1px),
+      radial-gradient(ellipse at 40% 8%,#fafcfe 12%,#e7eff8 67%,#d9e7f1);
+      background-size:24px 24px,24px 24px,100% 100%}
+    .track-stage-3d #drawing{visibility:hidden}
+    .track-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+    .track-stage-angle,.track-stage-status{position:absolute;pointer-events:none;color:#244660;
+      border:1px solid #c4d7e7;border-radius:8px;background:#f7fbfdea;padding:5px 10px;
+      box-shadow:0 2px 8px #304c6610;font:700 clamp(11px,1.3vw,15px) system-ui,sans-serif}
+    .track-stage-angle{top:8px;left:8px}
+    .track-stage-status{width:max-content;max-width:calc(100% - 20px);bottom:8px;left:50%;
+      transform:translateX(-50%);text-align:center}
+    .track-stage-status::after{content:" · " attr(data-distance);color:#336c84;white-space:nowrap}
     .track-actions{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 9px}
     .track-actions button,#lab[data-track-speed] .controls button{min-width:44px;min-height:44px}
     .track-actions button{padding:6px 9px;border:1px solid #bed2e6;background:#eef6ff;color:#244660}
@@ -67,6 +85,7 @@
     stop();
     run={phase:'ready',time:0,mark:releaseMark,a:acceleration(),crossings:[null,null],measurement:null,recorded:false};
     mountScene();
+    model?.configure({angle:vals.angle,positions:[vals.gateA,vals.gateB],gap:vals.gateB-vals.gateA});
     render();
   }
 
@@ -203,6 +222,11 @@
     return run.crossings[0]===null?0:Math.max(0,run.time-run.crossings[0]);
   }
 
+  function renderModel() {
+    model?.draw({mark:run.mark,clock:digits.format(displayTime())+' s',
+      phase:phaseLabel(),triggered:run.crossings.map(time=>time!==null)});
+  }
+
   function render() {
     const active=run.phase==='running';
     $('speed-cart').innerHTML=cart(run.mark);
@@ -219,6 +243,7 @@
     }).join('');
     $('speed-display').textContent=digits.format(displayTime())+' s';
     $('speed-status').textContent=phaseLabel();
+    renderModel();
     const complete=run.measurement!==null;
     const rows=[
       ['Khoảng cách AB',decimal.format(span())+' m'],
@@ -297,6 +322,10 @@
     if(!mounted)return;
     stop();
     mounted=false;
+    resize.disconnect();
+    model?.dispose();
+    model=null;
+    viewport.replaceWith(scene);
     record.disabled=false;
     lab.removeAttribute('data-track-speed');
     delete lab.dataset.labReportId;
@@ -313,6 +342,19 @@
       scene.setAttribute('viewBox','0 0 1120 652');
       scene.setAttribute('aria-label','Xe lăn trên máng nghiêng, hai cổng quang điện và đồng hồ đo thời gian');
       scene.onclick=scene.onpointerdown=scene.onpointermove=scene.onpointerup=scene.onpointercancel=scene.onwheel=null;
+      viewport=document.createElement('div');
+      viewport.className='track-stage';
+      scene.before(viewport);
+      viewport.append(scene);
+      try {
+        model=window.makeTrackSpeedScene?.(viewport);
+        if(model){
+          viewport.classList.add('track-stage-3d');
+          resize.observe(viewport);
+        }
+      } catch (error) {
+        console.warn('Không thể hiển thị máng trượt 3D',error);
+      }
       vals.playback=1;
       mountControls();
       $('hint').textContent='Dùng mép trước tấm chắn làm mốc. Đọc khoảng cách dọc máng và thời gian sau cổng B, rồi tính tốc độ trung bình. Quay chậm chỉ đổi tốc độ hiển thị.';

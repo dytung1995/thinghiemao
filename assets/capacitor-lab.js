@@ -19,7 +19,7 @@
     descVi:'Nạp và xả một tụ hoặc hai tụ mắc song song, nối tiếp. Thay đổi điện dung và điện trở, đo điện áp theo thời gian.',
     descEn:'Adjust R, C₁ and C₂ and compare the voltage traces of single, parallel and series capacitors.',
     keywords:'phóng điện hằng số thời gian mạch rc tụ điện điện dung',
-    thumbImage:'assets/capacitor-rc.webp',
+    thumbImage:'assets/capacitor-rc.webp?v=0.22.0',
     report:{
       goal:'So sánh điện áp khi nạp và xả ở ba cách mắc tụ. Kiểm tra ảnh hưởng của điện trở và điện dung tương đương đến hằng số thời gian.',
       apparatus:'Nguồn điện một chiều 6 V, công tắc chuyển mạch, điện trở R, hai tụ điện có điện dung điều chỉnh được và vôn kế mô phỏng.',
@@ -241,10 +241,16 @@
     action('discharge').disabled=stage==='discharge';
     action('pause').disabled=!active;
     action('record').disabled=!recordable;
-    painter({mode,stage,capacity1:quantity(config.c1,'µF',0),capacity2:quantity(config.c2,'µF',0),
-      resistance:quantity(config.r,'kΩ',1),voltage1:quantity(voltage*config.share1,'V'),voltage2:quantity(voltage*config.share2,'V')});
+    if (!circuit.classList.contains('circuit-diagram-hidden')) painter(window.readCapacitorCircuit());
     plot();
   }
+
+  window.readCapacitorCircuit=()=>({
+    mode,stage:active?.kind||'hold',total:quantity(voltage,'V'),
+    capacity1:quantity(config.c1,'µF',0),capacity2:quantity(config.c2,'µF',0),
+    resistance:quantity(config.r,'kΩ',1),
+    voltage1:quantity(voltage*config.share1,'V'),voltage2:quantity(voltage*config.share2,'V')
+  });
 
   function halt() {
     active=null;

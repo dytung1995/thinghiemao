@@ -1,0 +1,147 @@
+#projectile-lab {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  background: #eaf1f8;
+  color: #142b45;
+  font: 15px/1.42 Arial, sans-serif;
+}
+#projectile-lab[open] { display: flex; flex-direction: column; }
+#projectile-lab [hidden] { display: none !important; }
+#projectile-lab button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 7px 12px;
+  border: 1px solid #c4d5e8;
+  border-radius: 10px;
+  background: #f5f9fd;
+  color: #163759;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+#projectile-lab button:disabled { opacity: .45; cursor: default; }
+#projectile-lab button:focus-visible, #projectile-lab summary:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+#projectile-lab .projectile-primary { border-color: #2457d5; background: #2457d5; color: #fff; }
+#projectile-lab button[aria-pressed="true"] { border-color: #5d87d4; background: #e0edff; color: #173b86; }
+.projectile-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px 18px;
+  padding: 10px clamp(10px, 2.5vw, 32px);
+  background: #fff;
+  border-bottom: 1px solid #d5e1ef;
+}
+.projectile-header h2 { flex: 1; margin: 0; font-size: clamp(20px, 2.25vw, 29px); line-height: 1.15; }
+.projectile-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.projectile-layout {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  width: min(100%, 1500px);
+  margin: 0 auto;
+  padding: clamp(8px, 1.45vw, 22px);
+}
+.projectile-view {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #284e5d;
+  border-radius: 17px;
+  background: #0a242c;
+  color: #e8f7f8;
+  box-shadow: 0 14px 32px #173f5829;
+}
+.projectile-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 17px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #284e5d;
+  background: #0e2b35;
+  color: #d0e6eb;
+  font-size: 12px;
+}
+.projectile-legend span { white-space: nowrap; }
+.projectile-legend i {
+  display: inline-block;
+  width: 13px;
+  margin-right: 4px;
+  border-top: 2px solid currentColor;
+  vertical-align: middle;
+}
+.projectile-legend .projectile-expected { color: #c3e5e9; }
+.projectile-legend .projectile-expected i { border-top-style: dashed; }
+.projectile-legend .projectile-vx { color: #75e9f2; }
+.projectile-legend .projectile-vy { color: #ffa7bd; }
+.projectile-legend .projectile-velocity { color: #ffd783; }
+.projectile-stage { display: block; width: 100%; height: clamp(235px, 51dvh, 530px); }
+.projectile-meters {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0;
+  padding: clamp(7px, 1.1vw, 14px);
+  border-top: 1px solid #2b4c59;
+  background: #102b36;
+}
+.projectile-meters div {
+  min-width: 0;
+  padding: 4px 2px;
+  border: 1px solid #315463;
+  border-radius: 8px;
+  background: #0a2029;
+  text-align: center;
+}
+.projectile-meters dt { color: #bdd8df; font-size: clamp(11px, 1.35vw, 14px); }
+.projectile-meters dd {
+  margin: 1px 0 0;
+  font: 700 clamp(11px, 1.8vw, 22px)/1.25 Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.projectile-meters div:nth-last-child(2) dd { color: #75e9f2; }
+.projectile-meters div:last-child dd { color: #ffa7bd; }
+.projectile-controls { display: grid; gap: 10px; min-width: 0; }
+.projectile-panel { padding: 12px; border: 1px solid #d5e4f1; border-radius: 14px; background: white; }
+.projectile-panel h3 { margin: 0 0 8px; font-size: 16px; }
+.projectile-panel p { margin: 7px 0 0; color: #395671; }
+.projectile-range-title { display: flex; justify-content: space-between; gap: 5px; font-weight: 700; }
+#projectile-lab .touch-stepper { margin: 2px 0 8px; }
+.projectile-outcomes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 0 0 9px; text-align: center; }
+.projectile-outcomes div { min-width: 0; border-radius: 8px; background: #edf4ff; padding: 6px 1px; }
+.projectile-outcomes dt { color: #315377; font-size: 12px; }
+.projectile-outcomes dd { margin: 2px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.projectile-status { font-size: 13px; }
+.projectile-history { margin-top: 10px; overflow-x: auto; }
+.projectile-history table { width: 100%; border-collapse: collapse; color: #183652; text-align: center; font-size: 12px; }
+.projectile-history th, .projectile-history td { padding: 5px 2px; border-bottom: 1px solid #dae7f3; }
+.projectile-history td { font-variant-numeric: tabular-nums; }
+.projectile-theory { padding-top: 3px; padding-bottom: 3px; }
+.projectile-theory[open] { padding-bottom: 12px; }
+.projectile-theory summary { align-content: center; min-height: 44px; color: #183652; font-weight: 700; cursor: pointer; }
+@media (min-width: 820px) {
+  .projectile-layout { grid-template-columns: minmax(0, 1fr) minmax(285px, 330px); }
+}
+@media (min-width: 820px) and (min-height: 590px) {
+  #projectile-lab[open] { overflow: hidden; }
+  .projectile-layout { height: 100%; min-height: 0; }
+  .projectile-controls { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+}
+@media (max-width: 560px) {
+  .projectile-header h2 { flex: 1 0 100%; order: 3; }
+  .projectile-stage { height: clamp(235px, 36dvh, 315px); }
+  .projectile-meter-units { display: inline-block; }
+}

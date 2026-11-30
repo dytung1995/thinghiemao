@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.6.0 — Thí nghiệm quỹ đạo ném xiên
+
+- Thêm bài Vật lý 10 về quỹ đạo ném xiên với tốc độ ban đầu, góc ném và độ cao có thể điều chỉnh.
+- Quan sát bóng trên hệ trục tọa độ, tạm dừng để đọc các véc-tơ vận tốc và ghi thời gian bay, độ cao cực đại, tầm xa vào báo cáo A4.
+
 ## 0.5.0 — Thí nghiệm định luật Lenz
 
 - Thêm thí nghiệm Vật lý 12 với ba nam châm giống nhau rơi đồng thời qua ống đồng, nhôm và nhựa. Quan sát thiết bị 3D, thước và đồng hồ cho từng ống.

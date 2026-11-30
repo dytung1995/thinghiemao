@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.20.0 — Bố cục trang chủ
+
+- Xếp sáu thẻ danh mục thành hai hàng, mỗi hàng ba thẻ trên màn hình rộng.
+- Thu gọn thống kê lượt truy cập và đang online thành một thanh xanh đậm ở góc dưới bên phải.
+
 ## 0.19.0 — Tốc độ phản ứng và quang hợp
 
 - Hoàn thiện HH10-02 với hai mẫu phản ứng, cảm biến độ đục, đồ thị và thời gian đạt ngưỡng.

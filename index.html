@@ -186,7 +186,7 @@ header.sticky{background:rgba(255,255,255,.97)!important;border-color:var(--ui-b
 @media(max-width:640px){#canvas-2d-wrap{height:460px!important}body.cal-integrated #canvas-2d-wrap{height:auto!important}#lab-scene-header,#lab-scene-guide{padding:9px 10px}}
 </style><style id="lab-navigation-contrast">button.lab-nav-back{background:#2563eb!important;color:#fff!important;border:1px solid #1d4ed8!important;border-radius:10px!important;padding:9px 14px!important;font-weight:600!important;cursor:pointer!important}button.lab-nav-back:hover{background:#1d4ed8!important;color:#fff!important}button.lab-nav-back:focus-visible{outline:3px solid #93c5fd!important;outline-offset:2px!important}</style><style id="compact-portal">
 main{max-width:1700px!important}header.sticky>div{max-width:1700px!important}
-#view-subjects{padding-top:8px;padding-bottom:8px}#view-subjects>div.grid{max-width:none!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:20px!important}#view-subjects>div.grid>button{min-height:190px;padding:14px;gap:12px;border-radius:14px}#view-subjects>div.grid>button>*+*{margin-top:0!important}#view-subjects>div.grid>button>div:first-child>*+*{margin-top:10px!important}#view-subjects>div.grid>button h3{font-size:17px;line-height:1.25}#view-subjects>div.grid>button h3+span{white-space:normal;align-self:flex-start;font-size:10px}#view-subjects>div.grid>button h3{min-width:0}#view-subjects>div.grid>button div:has(>h3){flex-wrap:wrap;gap:5px}#view-subjects>div.grid>button .w-14{width:42px;height:42px}#view-subjects>div.grid>button>div:last-child{padding-top:9px}#view-subjects>div.grid>button p{font-size:12px;line-height:1.4}#t-hero-title{font-size:26px}#topics-container>div>div.grid{grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr))!important;gap:10px}#topics-container .lab-thumb{height:96px!important;aspect-ratio:auto!important}#topics-container .lab-thumb svg{width:100%;height:100%}#topics-container .p-4{padding:9px}#topics-container h4{font-size:13px;line-height:1.35}#topics-container .px-4.py-2\.5{padding:7px 9px}#topics-container .lab-thumb+div p{font-size:11px;line-height:1.4}#labSearch{width:min(1050px,94vw)}#labSearchResults{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:65vh}#labSearchResults button{padding:7px;gap:9px}#labSearchResults .labSearchThumb{width:82px}
+#view-subjects{padding-top:8px;padding-bottom:8px}#view-subjects>div.grid{max-width:none!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px!important}#view-subjects>div.grid>button{min-height:190px;padding:14px;gap:12px;border-radius:14px}#view-subjects>div.grid>button>*+*{margin-top:0!important}#view-subjects>div.grid>button>div:first-child>*+*{margin-top:10px!important}#view-subjects>div.grid>button h3{font-size:17px;line-height:1.25}#view-subjects>div.grid>button h3+span{white-space:normal;align-self:flex-start;font-size:10px}#view-subjects>div.grid>button h3{min-width:0}#view-subjects>div.grid>button div:has(>h3){flex-wrap:wrap;gap:5px}#view-subjects>div.grid>button .w-14{width:42px;height:42px}#view-subjects>div.grid>button>div:last-child{padding-top:9px}#view-subjects>div.grid>button p{font-size:12px;line-height:1.4}#t-hero-title{font-size:26px}#topics-container>div>div.grid{grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr))!important;gap:10px}#topics-container .lab-thumb{height:96px!important;aspect-ratio:auto!important}#topics-container .lab-thumb svg{width:100%;height:100%}#topics-container .p-4{padding:9px}#topics-container h4{font-size:13px;line-height:1.35}#topics-container .px-4.py-2\.5{padding:7px 9px}#topics-container .lab-thumb+div p{font-size:11px;line-height:1.4}#labSearch{width:min(1050px,94vw)}#labSearchResults{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:65vh}#labSearchResults button{padding:7px;gap:9px}#labSearchResults .labSearchThumb{width:82px}
 @media(max-width:1100px){#view-subjects>div.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){#view-subjects>div.grid{grid-template-columns:repeat(2,minmax(0,1fr))}#labSearchResults{grid-template-columns:1fr}}@media(max-width:420px){#view-subjects>div.grid{grid-template-columns:1fr}}
 </style><style id="touch-optimization">
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,summary,[role=button]{touch-action:manipulation}svg text{-webkit-user-select:none;user-select:none} 
@@ -195,17 +195,23 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,s
 </style>  <style>
     .circuit-thumbnail { display:block; width:100%; height:100%; object-fit:contain; background:#e4edf5; }
     .home-subject-heading { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
-    #view-subjects:has(.home-visitors) { padding-bottom:72px !important; }
+    #view-subjects:has(.home-visitors) { padding-bottom:62px !important; }
     .home-visitors {
-      position:fixed; right:max(10px,env(safe-area-inset-right)); bottom:max(10px,env(safe-area-inset-bottom));
-      z-index:20; display:grid; gap:3px; max-width:calc(100vw - 20px); padding:7px 9px;
-      border:1px solid #bdcee0; border-radius:11px; background:#f8fbff; color:#284763;
-      box-shadow:0 2px 8px #1736571a; font:600 11px/1.25 Arial,sans-serif;
+      position:fixed; right:max(12px,env(safe-area-inset-right)); bottom:max(12px,env(safe-area-inset-bottom));
+      z-index:20; display:flex; align-items:center; gap:9px; max-width:calc(100vw - 24px);
+      min-height:36px; padding:6px 10px; border:1px solid #2b7566; border-radius:12px;
+      background:#084d43; color:#f7fffc; box-shadow:0 4px 15px #0c463b2b;
+      font:700 13px/1.2 Arial,sans-serif; font-variant-numeric:tabular-nums;
     }
-    .home-visitor-row { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:17px; }
-    .home-visitor-value { min-width:42px; text-align:right; color:#174d75; }
-    .home-visitor-value img, .home-visitor-value iframe { display:block; max-width:100%; margin-left:auto; border:0; }
-    .home-visitor-value iframe { width:79px; height:17px; }
+    .home-visitor-row { display:flex; align-items:center; gap:6px; min-height:20px; }
+    .home-visitor-row + .home-visitor-row { border-inline-start:1px solid #ffffff51; padding-inline-start:9px; }
+    .home-visitor-label { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+    .home-online-dot { width:8px; height:8px; flex:0 0 8px; border-radius:50%; background:#54df94; }
+    .home-visitor-icon { width:15px; height:15px; flex:0 0 15px; }
+    .home-visitor-value { display:inline-flex; align-items:center; min-width:1ch; }
+    .home-visitor-value img, .home-visitor-value iframe { display:block; border:0; }
+    .home-visitor-value img { width:auto; height:20px; max-width:104px; }
+    .home-visitor-value iframe { width:79px; height:20px; pointer-events:none; }
     .home-visitor-value [hidden] { display:none; }
     .home-display-controls { position: absolute; top: 4px; right: 0; z-index: 2; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
     /* Keep the centered introduction clear of both controls, including the longer exit label. */
@@ -389,16 +395,20 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,s
         </button>
       </div>
       <aside class="home-visitors" aria-label="Thống kê truy cập">
-        <div class="home-visitor-row" title="Lượt mở website do Hits ghi nhận từ khi bật bộ đếm">
-          <span>Lượt truy cập</span>
+        <div class="home-visitor-row" title="Đang online · Ước tính từ whos.amung.us">
+          <span class="home-online-dot" aria-hidden="true"></span>
+          <span class="home-visitor-label">Đang online</span>
+          <span class="home-visitor-value" id="home-online-value"><span aria-label="Chưa có số liệu">—</span></span>
+        </div>
+        <div class="home-visitor-row" title="Lượt truy cập · Số lượt mở website do Hits ghi nhận">
+          <svg class="home-visitor-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M10 4.5c-4.25 0-7.58 3.12-8.87 5.07a.8.8 0 0 0 0 .86c1.29 1.95 4.62 5.07 8.87 5.07s7.58-3.12 8.87-5.07a.8.8 0 0 0 0-.86C17.58 7.62 14.25 4.5 10 4.5Zm0 8.6a3.1 3.1 0 1 1 0-6.2 3.1 3.1 0 0 1 0 6.2Zm0-1.7a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8Z"/>
+          </svg>
+          <span class="home-visitor-label">Lượt truy cập</span>
           <span class="home-visitor-value">
             <span id="home-visits-unavailable" aria-label="Chưa có số liệu">—</span>
             <img id="home-visits-image" alt="Lượt truy cập do Hits ghi nhận" referrerpolicy="no-referrer" decoding="async" hidden>
           </span>
-        </div>
-        <div class="home-visitor-row" title="Số người đang hoạt động do whos.amung.us ước tính">
-          <span>Đang online</span>
-          <span class="home-visitor-value" id="home-online-value"><span aria-label="Chưa có số liệu">—</span></span>
         </div>
       </aside>
     </section>
@@ -8927,7 +8937,7 @@ body:has(#view-workspace:not(.hidden)) #lab-portal-header{display:none!important
 #lab-unified{top:6px;right:8px}#lab-unified-toggle{min-height:44px!important}
 body:has(#view-workspace:not(.hidden)) #panel-sim>aside{padding-top:48px!important}
 </style><style id="lab-home-compact-v2">
-#view-subjects,#view-topics{position:relative}#view-subjects{padding-top:8px!important}.home-intro>span:has(#t-hero-badge){display:none!important}#t-hero-title{font-size:clamp(20px,2vw,30px)!important;margin:0!important}#t-hero-desc{margin:6px 0 0!important;line-height:1.4!important}#view-subjects>div.grid{margin-top:16px!important;gap:12px!important;max-width:none!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}#view-subjects>div.grid>button{padding:14px!important;min-height:160px!important;gap:8px!important}#view-subjects>div.grid>button>div:last-child{padding-top:8px!important;margin-top:8px!important}#view-topics>.labSearchLaunch{position:absolute;top:4px;right:0}.labSearchLaunch{display:inline-flex!important;align-items:center;justify-content:center;width:46px;height:46px;padding:0!important;background:#edf4ff!important;color:#2456a6!important;border:1px solid #c4d7f1!important;border-radius:12px!important;z-index:2;margin:0!important}.labSearchLaunch:hover{background:#dbeafe!important}.labSearchLaunch:focus-visible{outline:2px solid #2563eb;outline-offset:3px}#view-topics>div:first-of-type{padding-right:60px!important}@media(min-width:1500px){#view-subjects>div.grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}}@media(max-width:760px){#view-subjects>div.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.home-intro{text-align:left}}@media(max-width:400px){#view-subjects>div.grid{grid-template-columns:1fr!important}}
+#view-subjects,#view-topics{position:relative}#view-subjects{padding-top:8px!important}.home-intro>span:has(#t-hero-badge){display:none!important}#t-hero-title{font-size:clamp(20px,2vw,30px)!important;margin:0!important}#t-hero-desc{margin:6px 0 0!important;line-height:1.4!important}#view-subjects>div.grid{margin:16px auto 0!important;gap:12px!important;max-width:1320px!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}#view-subjects>div.grid>button{padding:14px!important;min-height:160px!important;gap:8px!important}#view-subjects>div.grid>button>div:last-child{padding-top:8px!important;margin-top:8px!important}#view-topics>.labSearchLaunch{position:absolute;top:4px;right:0}.labSearchLaunch{display:inline-flex!important;align-items:center;justify-content:center;width:46px;height:46px;padding:0!important;background:#edf4ff!important;color:#2456a6!important;border:1px solid #c4d7f1!important;border-radius:12px!important;z-index:2;margin:0!important}.labSearchLaunch:hover{background:#dbeafe!important}.labSearchLaunch:focus-visible{outline:2px solid #2563eb;outline-offset:3px}#view-topics>div:first-of-type{padding-right:60px!important}@media(max-width:760px){#view-subjects>div.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.home-intro{text-align:left}}@media(max-width:400px){#view-subjects>div.grid{grid-template-columns:1fr!important}}
 </style>
 </body></html><script>
 (()=>{const c=SUBJECT_CATALOG;const make=(vi,en,experiments)=>({topicVi:vi,topicEn:en,experiments});const split=(subject,sets)=>{const all=c[subject].topics.flatMap(t=>t.experiments),used=new Set();const topics=sets.map(([vi,en,ids])=>make(vi,en,ids.map(id=>all.find(e=>e.id===id)).filter(e=>e&&!used.has(e.id)&&(used.add(e.id),true)))).filter(t=>t.experiments.length);const rest=all.filter(e=>!used.has(e.id));if(rest.length)topics.push(make('Nội dung khác','Other content',rest));c[subject].topics=topics;};
@@ -9614,7 +9624,7 @@ window.labReport = function(m) {
 <script src="assets/fluid-measurements.js?v=0.10.0"></script>
 <script src="assets/capacitor-scene.js?v=0.11.0"></script>
 <script src="assets/capacitor-lab.js?v=0.11.0"></script>
-<script src="assets/home-visitors.js?v=0.18.0"></script>
+<script src="assets/home-visitors.js?v=0.20.0"></script>
 <script>
 for (const lab of khtnAdditionalLabs.filter(entry => entry.subject)) {
   const topics = SUBJECT_CATALOG[lab.subject].topics;

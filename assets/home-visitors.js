@@ -15,13 +15,15 @@
   });
   const badge = new URL('https://hits.sh/dytung1995.github.io/thinghiemao.svg');
   badge.searchParams.set('label',' ');
-  badge.searchParams.set('color','175e79');
+  badge.searchParams.set('color','084d43');
+  badge.searchParams.set('labelColor','084d43');
   badge.searchParams.set('style','flat-square');
   badge.searchParams.set('v',String(Date.now()));
   visits.src = badge.href;
 
   const online = document.createElement('iframe');
   online.title = 'Số người đang online do whos.amung.us ước tính';
+  online.tabIndex = -1;
   // Keep the third-party executable in an opaque-origin document.
   online.setAttribute('sandbox','allow-scripts');
   online.referrerPolicy = 'no-referrer';
@@ -29,8 +31,8 @@
     <meta charset="utf-8"><meta name="referrer" content="no-referrer">
     <style>
       html,body{margin:0;width:100%;height:100%;overflow:hidden}
-      body{display:flex;justify-content:flex-end;align-items:center;font:600 11px Arial;color:#174d75}
-      #value{max-width:100%} img,iframe{display:block;max-width:100%;max-height:17px}
+      body{display:flex;justify-content:flex-start;align-items:center;font:700 13px Arial;color:#f7fffc;font-variant-numeric:tabular-nums}
+      #value{max-width:100%} img,iframe{display:block;max-width:100%;max-height:20px}
     </style>
     <div id="value"><script id="_waupresence">
       var _wau = _wau || []; _wau.push(["small","b905d93de074","presence"]);

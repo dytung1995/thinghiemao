@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## 0.21.1 — Góc nhìn máng trượt
+
+- Chỉnh góc nhìn thí nghiệm đo tốc độ gần chính diện hơn để dễ đọc độ nghiêng và thước dọc máng. Đồng bộ ảnh thu nhỏ.
+
 ## 0.21.0 — Đo tốc độ bằng hai cổng quang điện
 
 - Thêm thí nghiệm Khoa học tự nhiên 7 với xe lăn, máng thay đổi độ nghiêng, hai cổng quang điện và đồng hồ hiện số. Ghi thời gian và tốc độ trung bình giữa hai cổng vào báo cáo.

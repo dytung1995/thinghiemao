@@ -38,7 +38,8 @@
     `<polygon points="${points.map(p=>p.map(n=>n.toFixed(2)).join(',')).join(' ')}" fill="${fill}" ${attrs}/>`;
 
   function floor(x,y,z=0) {
-    return [944+x+.55*y,511+.16*x+.42*y-z];
+    // Keep the length of the track in the image plane and show just enough depth to separate the sensors.
+    return [944+x+.20*y,511+.23*y-z];
   }
 
   function track(cm,side=0,height=0) {
@@ -100,7 +101,7 @@
       if(cm%20===0)ticks+=text(tickEnd[0],tickEnd[1]+13,String(cm),10,'#31536e');
     }
     const ax=track(vals.gateA,126), bx=track(vals.gateB,126);
-    const labelX=(ax[0]+bx[0])/2, labelY=(ax[1]+bx[1])/2+17;
+    const labelX=(ax[0]+bx[0])/2, labelY=(ax[1]+bx[1])/2+23;
     return block(0,trackLength,-63,63,-13,0,'url(#speed-rail)','#4b6e8d','#587e9c')+
       block(0,trackLength,-49,-40,0,5,'#cbdde8','#7c9db1','#a1bdce')+
       block(0,trackLength,40,49,0,5,'#cbdde8','#7c9db1','#a1bdce')+
@@ -126,12 +127,13 @@
   function gateUpright(index,near) {
     const position=gatePosition(index), y=near?63:-73;
     const label=gateNames[index];
-    const letter=track(position,y+3,60);
+    const [labelX,labelY]=track(position,-38,85);
     return block(position-2.9,position+2.9,y-8,y+8,-5,9,'#a7bfce','#526e88','#6b8ea6')+
       block(position-1.9,position+1.9,y-6,y+6,7,56,'#8caaba','#324a62','#48637a')+
       block(position-2.5,position+2.5,y-8,y+8,45,66,index===0?'#5fb1cf':'#e7ad84',accents[index],index===0?'#2a6d8d':'#aa693a')+
       circle(track(position,y+8,48),3.5,'#c6f2ff',`id="speed-sensor-${label}-${near?'near':'far'}"`)+
-      (near?text(letter[0],letter[1]-15,'Cổng '+label,17,accents[index]):'');
+      (near?rect(labelX-37,labelY-14,74,23,'#f6fbff','rx="6" stroke="#b9d2e2"')+
+        text(labelX,labelY+2,'Cổng '+label,15,accents[index]):'');
   }
 
   function timer() {
@@ -150,12 +152,12 @@
   function cart(mark) {
     const wheelCenters=[mark-12,mark-.2];
     const wheels=side=>wheelCenters.map(cm=>{
-      const [x,y]=track(cm,side,8.5);
+      const [x,y]=track(cm,side,10);
       const tilt=Math.atan2(track(cm+1)[1]-track(cm)[1],track(cm+1)[0]-track(cm)[0])*180/Math.PI;
       return `<g transform="translate(${x} ${y}) rotate(${tilt})">
-        <ellipse rx="12" ry="9" fill="#263849" stroke="#152837" stroke-width="1.6"/>
-        <ellipse rx="6" ry="4.6" fill="#a0b7c9" stroke="#d9e8f0" stroke-width=".7"/>
-        <ellipse rx="2.2" ry="1.8" fill="#506a7f"/>
+        <ellipse rx="10.7" ry="10" fill="#263849" stroke="#152837" stroke-width="1.6"/>
+        <ellipse rx="5.5" ry="5" fill="#a0b7c9" stroke="#d9e8f0" stroke-width=".7"/>
+        <circle r="2.1" fill="#506a7f"/>
       </g>`;
     }).join('');
     const [sx,sy]=track(mark-7,0,1);

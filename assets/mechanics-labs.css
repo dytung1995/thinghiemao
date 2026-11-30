@@ -1,0 +1,118 @@
+:is(#engine-lab,#fluid-measurement-lab) {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  background: #eaf1f8;
+  color: #15334f;
+  font: 15px/1.42 Arial,sans-serif;
+}
+:is(#engine-lab,#fluid-measurement-lab)[open] { display: flex; flex-direction: column; }
+:is(#engine-lab,#fluid-measurement-lab) [hidden] { display: none !important; }
+:is(#engine-lab,#fluid-measurement-lab) button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 7px 11px;
+  border: 1px solid #c4d6e8;
+  border-radius: 9px;
+  background: #f5f9fd;
+  color: #17395b;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+:is(#engine-lab,#fluid-measurement-lab) button:disabled { opacity: .45; cursor: default; }
+:is(#engine-lab,#fluid-measurement-lab) button:focus-visible, :is(#engine-lab,#fluid-measurement-lab) summary:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+:is(#engine-lab,#fluid-measurement-lab) .mech-primary { color: white; background: #2457d5; border-color: #2457d5; }
+:is(#engine-lab,#fluid-measurement-lab) [aria-pressed="true"] { color: #163b81; background: #e1edff; border-color: #6b92d6; }
+.mech-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px clamp(10px,2.5vw,32px);
+  border-bottom: 1px solid #d5e1ef;
+  background: white;
+}
+.mech-header h2 { flex: 1; min-width: min(210px,100%); margin: 0; font-size: clamp(19px,2.2vw,28px); line-height: 1.14; }
+.mech-options { display: flex; flex-wrap: wrap; gap: 6px; }
+.mech-layout {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  align-items: start;
+  gap: 12px;
+  width: min(100%,1430px);
+  margin: 0 auto;
+  padding: clamp(8px,1.5vw,20px);
+}
+.mech-view {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #34536b;
+  border-radius: 16px;
+  background: #11293c;
+  box-shadow: 0 12px 25px #23496522;
+}
+.mech-scene { display: block; width: 100%; height: clamp(250px,60dvh,575px); background: #13263b; }
+.mech-meters {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  margin: 0;
+  padding: 7px;
+  gap: 5px;
+  background: #142d42;
+  border-top: 1px solid #416279;
+  text-align: center;
+}
+.mech-meters div { min-width: 0; padding: 4px 3px; border: 1px solid #436480; border-radius: 8px; background: #0c2236; }
+.mech-meters dt { color: #d7e6f2; font-size: 12px; }
+.mech-meters dd { margin: 2px 0 0; color: #c6f2f9; font: 700 clamp(13px,1.6vw,22px)/1.2 Consolas,monospace; }
+.mech-aside { display: grid; gap: 10px; min-width: 0; }
+.mech-panel { padding: 10px 12px; min-width: 0; border: 1px solid #d7e4f1; border-radius: 13px; background: white; }
+.mech-panel h3 { margin: 0 0 6px; font-size: 16px; }
+.mech-panel p { margin: 6px 0 0; color: #36536e; }
+.mech-panel .mech-current { color: #214a74; font-weight: 700; }
+.mech-setting { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; font-weight: 700; }
+:is(#engine-lab,#fluid-measurement-lab) .touch-stepper { margin: 0 0 7px; }
+.engine-phase-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
+.mech-panel .mech-feedback { font-size: 13px; }
+.engine-valves { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; margin: 7px 0 0; }
+.engine-valves div { min-width: 0; padding: 4px 2px; text-align: center; border-radius: 7px; background: #eef4fa; font-size: 12px; }
+.engine-valves dd { margin: 2px 0 0; font-weight: 700; color: #34546e; }
+.engine-valves dd[data-open] { color: #076b52; }
+.mech-history { margin-top: 8px; overflow-x: auto; }
+.mech-history table { width: 100%; border-collapse: collapse; text-align: center; font-size: 12px; }
+.mech-history td, .mech-history th { padding: 5px 3px; border-bottom: 1px solid #dce9f4; }
+.mech-theory { padding-top: 3px; padding-bottom: 3px; }
+.mech-theory[open] { padding-bottom: 10px; }
+.mech-theory summary { align-content: center; min-height: 44px; cursor: pointer; font-weight: 700; }
+@media (min-width: 820px) {
+  .mech-layout { grid-template-columns: minmax(0,1fr) minmax(280px,330px); }
+}
+@media (min-width: 820px) and (min-height: 520px) {
+  :is(#engine-lab,#fluid-measurement-lab)[open] { overflow: hidden; }
+  .mech-layout { height: 100%; min-height: 0; grid-template-rows: minmax(0,1fr); }
+  .mech-view { display: flex; flex-direction: column; max-height: 100%; }
+  .mech-scene { min-height: 170px; }
+  .mech-meters { flex: none; }
+  .mech-aside { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+}
+@media (max-width: 555px) {
+  .mech-header h2 { flex: 1 0 100%; order: 3; }
+  .mech-scene { height: clamp(240px,63vw,330px); }
+}
+.fluid-options { padding-block: 3px; }
+.fluid-instructions { margin-block: 7px 3px; }
+.fluid-result { font-variant-numeric: tabular-nums; }
+#fluid-measurement-lab .mech-meters dd { font-size: clamp(13px,1.7vw,22px); }

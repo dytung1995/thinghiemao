@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 0.10.0 — Động cơ đốt trong và phép đo chất lỏng
+
+- Thêm hai mô hình cắt lớp động cơ xăng trong môn Công nghệ, với pít-tông, trục khuỷu và đường đi khí nạp, khí xả.
+- Hỗ trợ chạy chậm, chọn từng kỳ, điều chỉnh góc trục khuỷu và ghi quan sát vào báo cáo A4.
+- Thêm phép đo sức căng bề mặt nước bằng vòng kim loại và phép đo độ nhớt bằng bi rơi theo phương pháp Stokes.
+
 ## 0.9.0 — Điện trở nhiệt NTC và PTC
 
 - Thêm mô phỏng linh kiện điện tử cho phép đặt cùng nhiệt độ cho điện trở NTC và PTC gốm, đọc hai đồng hồ và so sánh đồ thị điện trở.

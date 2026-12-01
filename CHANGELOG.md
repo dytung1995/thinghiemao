@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.35.0 — Thí nghiệm tạo âm thanh
+
+- Thêm thí nghiệm Khoa học tự nhiên lớp 7 với âm thoa và thước thép kẹp bàn. Nghe âm phát ra, quan sát dao động và thử chạm để dừng dao động.
+- Thêm đồ thị li độ theo thời gian, điều chỉnh mức kích thích và chiều dài tự do của thước. Ghi kết quả vào báo cáo thực hành.
+
 ## 0.34.0 — Băng kép và công tắc tự ngắt khi nóng
 
 - Thêm thí nghiệm Khoa học tự nhiên lớp 8 quan sát băng kép đồng–thép cong khi hơ nóng và trở về gần thẳng khi nguội.

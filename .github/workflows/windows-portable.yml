@@ -1,0 +1,104 @@
+name: Build Windows portable EXE
+on:
+  push:
+    branches: [dev]
+    paths: ['.github/workflows/windows-portable.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare separate desktop package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path desktop-build -Force | Out-Null
+          Copy-Item index.html,version.json,assets desktop-build -Recurse
+          @'
+          {
+            "name": "phong-thi-nghiem-ao",
+            "version": "1.0.0",
+            "description": "Phong thi nghiem ao",
+            "author": "Hong Anh",
+            "main": "main.cjs",
+            "private": true,
+            "build": {
+              "appId": "vn.honganh.phongthinghiemao",
+              "productName": "PhongThiNghiemAo",
+              "artifactName": "PhongThiNghiemAo.${ext}",
+              "asar": true,
+              "files": [
+                "main.cjs",
+                "index.html",
+                "version.json",
+                "assets/**/*"
+              ],
+              "win": {
+                "target": "portable"
+              },
+              "directories": {
+                "output": "dist"
+              }
+            }
+          }
+          '@ | Set-Content desktop-build/package.json -Encoding utf8
+          @'
+          const { app, BrowserWindow, protocol, net, session } = require('electron');
+          const path = require('node:path');
+          const { pathToFileURL } = require('node:url');
+          const smoke = process.argv.includes('--offline-smoke');
+          protocol.registerSchemesAsPrivileged([{scheme:'lab',privileges:{standard:true,secure:true,supportFetchAPI:true,corsEnabled:true,stream:true}}]);
+          app.whenReady().then(async () => {
+            protocol.handle('lab', req => {
+              try {
+                const url = new URL(req.url);
+                if (url.hostname !== 'local') return new Response('Not found',{status:404});
+                const root = path.resolve(__dirname);
+                const file = path.resolve(root, '.' + decodeURIComponent(url.pathname));
+                if (!file.startsWith(root + path.sep)) return new Response('Forbidden',{status:403});
+                return net.fetch(pathToFileURL(file).href);
+              } catch { return new Response('Bad request',{status:400}); }
+            });
+            session.defaultSession.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*','ws://*/*','wss://*/*']},(details,callback)=>callback({cancel:true}));
+            const win = new BrowserWindow({width:1366,height:768,minWidth:800,minHeight:480,show:!smoke,autoHideMenuBar:true,webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true}});
+            win.removeMenu();
+            win.webContents.setWindowOpenHandler(()=>({action:'deny'}));
+            win.webContents.on('will-navigate',(event,url)=>{if(!url.startsWith('lab://local/')) event.preventDefault();});
+            if(smoke) setTimeout(()=>app.exit(2),30000);
+            try {
+              await win.loadURL('lab://local/index.html');
+              if(smoke){
+                await new Promise(resolve=>setTimeout(resolve,1500));
+                const result = await win.webContents.executeJavaScript('Boolean(document.body && document.body.innerText.trim().length > 0)');
+                app.exit(result?0:3);
+              } else win.maximize();
+            } catch(error){console.error(error);app.exit(1);}
+          });
+          app.on('window-all-closed',()=>app.quit());
+          '@ | Set-Content desktop-build/main.cjs -Encoding utf8
+      - name: Install packaging dependencies
+        working-directory: desktop-build
+        run: npm install --save-dev electron@latest electron-builder@latest
+      - name: Package EXE
+        working-directory: desktop-build
+        run: npx electron-builder --win portable --x64 --publish never
+      - name: Verify startup with external network blocked
+        working-directory: desktop-build
+        shell: pwsh
+        run: |
+          $process = Start-Process -FilePath ".\dist\win-unpacked\PhongThiNghiemAo.exe" -ArgumentList '--offline-smoke' -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Offline startup check failed: $($process.ExitCode)" }
+      - name: Upload portable EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: PhongThiNghiemAo-Windows-x64
+          path: desktop-build/dist/PhongThiNghiemAo.exe
+          if-no-files-found: error

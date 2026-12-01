@@ -460,7 +460,7 @@
       for (let i=1;i<parts.length;i++) line(b,parts[i-1][1].right,parts[i][1].left);
     }
     const endpoints = Object.fromEntries(parts.map(([k,p])=>[k,[p.left,p.right]]));
-    if (!isRLC) endpoints.total = [first.left,last.right];
+    endpoints.total = [first.left,last.right];
     voltageLeads(b,volt,endpoints);
     register(b, s => {
       source.screen.set(round(s.u,1)+' V');
@@ -826,6 +826,7 @@
     const doc=original.ownerDocument;
     addStyle(doc);
     const bar=doc.createElement('div'), stage=doc.createElement('div');
+    const schematic=window.circuitSchematic.create(doc);
     const warning=doc.createElement('p');
     warning.className='circuit-warning';
     warning.setAttribute('role','status');
@@ -835,14 +836,16 @@
     stage.setAttribute('aria-label','Mô hình thiết bị mạch điện 3D');
     stage.hidden=true;
     const zoom=createZoom(doc,()=>{lastFrame='';});
-    const record={original,bar,stage,zoom,warning,error:'',requested3D:true};
-    const buttons=['Thiết bị 3D','Sơ đồ mạch'].map((name,index)=>{
+    const record={original,bar,stage,schematic,zoom,warning,error:'',mode:'model'};
+    const pages=[['model','Thiết bị 3D'],['schematic','Sơ đồ mạch'],['flat','Mô phỏng 2D']];
+    const buttons=pages.map(([mode,name])=>{
       const button=doc.createElement('button');
       button.type='button';
+      button.dataset.circuitMode=mode;
       button.textContent=name;
       button.onclick=()=>{
-        record.requested3D=index===0;
-        if (record.requested3D && record.error) {
+        record.mode=mode;
+        if (mode==='model' && record.error) {
           disposeRenderer();
           record.error='';
         }
@@ -853,21 +856,36 @@
     });
     record.buttons=buttons;
     bar.append(zoom.group);
-    original.before(bar,warning,stage);
+    original.before(bar,warning,stage,schematic);
     views.set(original,record);
     return record;
   }
 
   function syncView(view) {
-    const is3D=view.requested3D && !view.error;
+    const id=schematicId(active.id);
+    const selected=view.mode==='model'&&view.error?'flat':view.mode;
+    const is3D=selected==='model', isSchematic=selected==='schematic';
     view.bar.hidden=false;
+    view.bar.dataset.circuitSheetFor=id;
     view.warning.textContent=view.error;
-    view.warning.hidden=!view.error;
+    view.warning.hidden=!view.error||view.mode!=='model';
     view.buttons[0].textContent=view.error?'Thử lại 3D':'Thiết bị 3D';
     view.stage.hidden=!is3D;
     view.zoom.group.hidden=!is3D;
-    view.original.classList.toggle('circuit-diagram-hidden',is3D);
-    view.buttons.forEach((button,index)=>button.setAttribute('aria-pressed',String(is3D===(index===0))));
+    view.schematic.hidden=!isSchematic;
+    view.original.classList.toggle('circuit-diagram-hidden',is3D||isSchematic);
+    view.buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.circuitMode===selected)));
+    if(isSchematic)displaySchematic();
+  }
+
+  function schematicId(id) {
+    return id.startsWith('logic-')?'logic':id.startsWith('capacitor-')?'capacitor':id;
+  }
+
+  function displaySchematic(){
+    const state=active.read();
+    if(!state)return;
+    window.circuitSchematic.render(viewer.schematic,schematicId(active.id),state);
   }
 
   function hit(event) {
@@ -937,7 +955,7 @@
         event.preventDefault();
         renderer.lost=true;
         renderer.affectedView=viewer;
-        if (viewer?.requested3D) {
+        if (viewer?.mode==='model') {
           showDiagram('Đồ họa 3D bị gián đoạn. Chọn Thử lại 3D để mở lại mô hình.');
         }
       });
@@ -978,6 +996,7 @@
     viewer.bar.hidden=true;
     viewer.warning.hidden=true;
     viewer.stage.hidden=true;
+    viewer.schematic.hidden=true;
     viewer.original.classList.remove('circuit-diagram-hidden');
     renderer?.r.domElement.remove();
     releaseBench();
@@ -1046,7 +1065,9 @@
           lastFrame='';
           currentResize='';
         }
-        if (viewer.requested3D && !viewer.error) {
+        if (viewer.mode==='schematic'){
+          displaySchematic();
+        } else if (viewer.mode==='model' && !viewer.error) {
           const state=active.read();
           if (state) {
             if (!bench) {
@@ -1062,7 +1083,7 @@
     } catch (error) {
       console.warn('Không thể hiển thị thiết bị mạch điện 3D',error);
       disposeRenderer();
-      showDiagram('Trình duyệt chưa mở được đồ họa WebGL. Đang hiển thị sơ đồ mạch.');
+      showDiagram('Trình duyệt chưa mở được đồ họa WebGL. Có thể dùng mô phỏng 2D hoặc sơ đồ mạch.');
     }
   }
 

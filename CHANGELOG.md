@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 0.24.0 — Sơ đồ mạch điện theo ký hiệu quy ước
+
+- Thêm chế độ sơ đồ dùng ký hiệu điện trở, cuộn dây, tụ điện, diode, nguồn, công tắc và đồng hồ đo trong các thí nghiệm mạch điện.
+- Sơ đồ cập nhật theo cách mắc, trạng thái công tắc và vị trí đo. Bài RLC cho phép đo cả đoạn mạch hoặc đo riêng R, L, C.
+- Bàn lắp ráp xuất sơ đồ từ các nút nối thực tế. Các mạch nhiều nhánh có thể được đọc theo nhãn nút chung.
+
 ## 0.23.1 — Đo oxygen với giả định nến tiêu thụ hết O₂
 
 - Đặt chế độ đốt nến lí tưởng làm mặc định. Đọc độ giảm thể tích khí sau khi nến tắt và khí nguội để thu được khoảng 20,9% O₂.

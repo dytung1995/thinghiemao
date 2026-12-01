@@ -161,6 +161,8 @@
     };
   }
 
+  window.readTransformerSchematic=()=>({u1:supply,u2:transformerModel().u2});
+
   function ironCore() {
     let laminations = '';
     for(let y=149;y<=461;y+=6){

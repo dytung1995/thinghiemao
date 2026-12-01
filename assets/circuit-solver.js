@@ -6,7 +6,7 @@
   const VOLTAGE_DROP = {diode:.7,led:1.85,npn:.7};
   const FORWARD_RESISTANCE = {diode:2,led:10,npn:25};
 
-  function makeNetwork(parts,wires,netOf) {
+  function linkNets(wires,netOf) {
     const roots = new Map();
     function root(pin) {
       const node=netOf(pin);
@@ -17,6 +17,11 @@
       return key;
     }
     for (const [a,b] of wires) roots.set(root(a),root(b));
+    return root;
+  }
+
+  function makeNetwork(parts,wires,netOf) {
+    const root=linkNets(wires,netOf);
     const sources=parts.filter(p=>SOURCE_TYPES.has(p.type));
     if (!sources.length) throw Error('Lắp nguồn DC hoặc AC trước khi chạy thử.');
     const ground=root(sources[0].pins[1]);
@@ -188,5 +193,5 @@
     return {step,dt:highestFrequency?1/(highestFrequency*48):.002};
   }
 
-  window.circuitSolver={create};
+  window.circuitSolver={create,linkNets};
 })();

@@ -141,6 +141,20 @@
   let results=null, history=[], samplesTrace=[], previousOverflow='';
   const netOf=id=>holes.get(id).bus;
   const locale=(v,digits=2)=>Number(v).toLocaleString('vi-VN',{minimumFractionDigits:digits,maximumFractionDigits:digits});
+  const schematic=window.circuitSchematic.attach(boardViewport,'breadboard',()=>{
+    const node=window.circuitSolver.linkNets(circuit.wires,netOf);
+    const labels=new Map();
+    function label(pin){
+      const root=node(pin);
+      if(!labels.has(root))labels.set(root,'N'+(labels.size+1));
+      return labels.get(root);
+    }
+    return {
+      parts:circuit.parts.map(({id,type,value,pins,closed})=>({id,type,value,closed,nodes:pins.map(label)})),
+      probe:circuit.probe.map(label)
+    };
+  },{label:'Breadboard',also:()=>[select('.builder-board-title')]});
+  select('.builder-board-title').before(schematic.bar);
 
   let boardZoom=1, pinchGap=0;
   const touchPointer=window.matchMedia('(any-pointer: coarse)');
@@ -417,6 +431,7 @@
 
   function render() {
     renderBoard();
+    schematic.update();
     renderPalette();
     renderItems();
     paintMeasurements();

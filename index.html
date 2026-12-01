@@ -8495,6 +8495,19 @@ const khtnAdditionalLabs = [
     }
   },
   {
+    id:'rootHydrotropism', name:'Tính hướng nước của rễ cây',
+    group:'Cảm ứng ở sinh vật', grade:'Lớp 7',
+    description:'So sánh rễ cây trong mùn cưa tưới đều và trong hộp có cốc giấy thấm nước ở một bên. Quan sát sau 3–5 ngày.',
+    controls:[],
+    keywords:'tính hướng nước rễ cây hướng ẩm cảm ứng thực vật cây non cốc giấy thấm nước mùn cưa hộp đối chứng bài 27',
+    theory:'Hướng nước là sự sinh trưởng có hướng của rễ trước sự khác nhau về độ ẩm. Hộp A được tưới đều nên độ ẩm gần đồng đều và rễ chính chủ yếu mọc xuống theo hướng trọng lực. Ở hộp B, nước thấm ra từ cốc giấy làm mùn cưa ở gần cốc ẩm hơn. Rễ có xu hướng cong về vùng ẩm. Hình dạng và tốc độ mọc trong mô phỏng dùng để minh họa.',
+    report:{
+      goal:'So sánh hướng mọc của rễ cây non ở nơi có độ ẩm tương đối đều và nơi có nguồn nước ở một bên.',
+      apparatus:'Hai cây non tương tự, hai hộp mùn cưa, nước tưới và một cốc giấy có thể thấm nước.',
+      procedure:'Trồng một cây vào mỗi hộp. Tưới đều hộp A. Ở hộp B, đặt cốc giấy một bên và chỉ thêm nước vào cốc. Duy trì cách cấp nước này mỗi ngày. Sau 3–5 ngày, gạt mùn cưa, nhấc thẳng hai cây và ghi hướng mọc của rễ.'
+    }
+  },
+  {
     id:'beanPhototropism', name:'Tính hướng sáng của cây đậu',
     group:'Cảm ứng ở sinh vật', grade:'Lớp 7',
     description:'Đặt hai cây đậu giống nhau vào hai hộp có cửa sổ ở bên hông và phía trên. So sánh hướng vươn của ngọn sau hai ngày.',
@@ -8593,6 +8606,7 @@ const khtnArt = new Map([
   ['chem-rate','assets/chem-rate.webp'],
   ['bio-photosynthesis','assets/bio-photosynthesis.webp'],
   ['oxygenInAir','assets/oxygen-in-air.webp?v=0.23.1'],
+  ['rootHydrotropism','assets/root-hydrotropism.webp?v=0.30.0'],
   ['beanPhototropism','assets/bean-phototropism.webp?v=0.29.0'],
   ['leafTranspirationBalance','assets/leaf-transpiration-balance.webp?v=0.28.0'],
   ['celeryWaterTransport','assets/celery-water-transport.webp?v=0.27.0'],
@@ -8649,6 +8663,8 @@ function khtnWithUnifiedStyle(html) {
     'assets/khtn-decay.js?v=0.18.0',
     'assets/khtn-comparison-labs.js?v=0.19.0',
     'assets/khtn-oxygen-in-air.js?v=0.23.1',
+    'assets/khtn-root-hydrotropism-scene.js?v=0.30.0',
+    'assets/khtn-root-hydrotropism.js?v=0.30.0',
     'assets/khtn-bean-phototropism-scene.js?v=0.29.0',
     'assets/khtn-bean-phototropism.js?v=0.29.0',
     'assets/khtn-leaf-transpiration-scene.js?v=0.28.0',

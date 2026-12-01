@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.30.0 — Tính hướng nước của rễ cây
+
+- Thêm thí nghiệm Khoa học tự nhiên lớp 7 so sánh hộp mùn cưa tưới đều với hộp có nguồn nước từ cốc giấy đặt bên cạnh cây. Tua nhanh tới 5 ngày rồi gạt mùn cưa và nhấc cây để quan sát rễ.
+- Đồng bộ danh mục, ảnh thu nhỏ, tìm kiếm, bộ đếm và bảng quan sát trong báo cáo thực hành.
+
 ## 0.29.0 — Tính hướng sáng của cây đậu
 
 - Thêm thí nghiệm Khoa học tự nhiên lớp 7 với hai hộp có cửa sổ bên hông và phía trên. So sánh hướng ngọn cây ở cùng thời điểm từ lúc đóng hộp đến sau hai ngày.

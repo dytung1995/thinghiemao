@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.28.0 — Thoát hơi nước qua lá
+
+- Thêm thí nghiệm Khoa học tự nhiên lớp 7 với hai bình tam giác trên cân đĩa. Bỏ lá ở bình đối chứng, phủ dầu, chỉnh cân thăng bằng rồi theo dõi tới 60 phút.
+- Đồng bộ ảnh thu nhỏ, danh mục, tìm kiếm và bảng số liệu trong báo cáo thực hành.
+
 ## 0.27.0 — Vận chuyển nước ở cuống cần tây
 
 - Thêm thí nghiệm Khoa học tự nhiên lớp 7 với hai cốc nước màu đỏ và xanh, thời gian quan sát tới 60 phút và chế độ kính lúp cho ba vị trí lát cắt.

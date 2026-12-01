@@ -8495,6 +8495,19 @@ const khtnAdditionalLabs = [
     }
   },
   {
+    id:'leafTranspirationBalance', name:'Chứng minh lá thoát hơi nước',
+    group:'Trao đổi chất và chuyển hóa năng lượng ở sinh vật', grade:'Lớp 7',
+    description:'So sánh cây còn lá và cây đã bỏ lá trong hai bình phủ dầu. Cân bằng lúc đầu rồi quan sát hai đĩa cân sau một giờ.',
+    controls:[],
+    keywords:'thoát hơi nước qua lá cây còn lá cây bỏ lá cân đĩa cân thăng bằng bình tam giác lớp dầu ăn khí khổng bài 25',
+    theory:'Phần lớn nước thoát ra qua khí khổng ở lá. Lớp dầu trên mặt nước trong hai bình hạn chế nước bốc hơi trực tiếp khỏi bình. Khi cân đã thăng bằng và các điều kiện khác giống nhau, bình A chứa cây còn lá giảm khối lượng nhanh hơn nên đĩa A nâng lên. Đĩa B chứa cây đã bỏ lá hạ xuống. Các mức giảm khối lượng trong mô phỏng dùng để minh họa.',
+    report:{
+      goal:'Dùng cân đĩa và bình đối chứng để chứng minh lá là nơi thoát hơi nước chủ yếu.',
+      apparatus:'Hai cây có rễ và thân tương tự, hai bình tam giác đựng nước, dầu ăn, cân đĩa và quả cân bù.',
+      procedure:'Giữ lá của cây ở bình A, bỏ hết lá cây ở bình B. Phủ một lớp dầu lên mặt nước ở cả hai bình. Chỉnh cân thăng bằng, ghi mốc ban đầu. Tua nhanh tới 60 phút và ghi mức giảm khối lượng, chiều lệch của cân.'
+    }
+  },
+  {
     id:'celeryWaterTransport', name:'Chứng minh cuống lá vận chuyển nước',
     group:'Trao đổi chất và chuyển hóa năng lượng ở sinh vật', grade:'Lớp 7',
     description:'Cắm cuống cần tây vào nước màu đỏ và xanh. Theo dõi vệt màu trong cuống, gân lá và quan sát bó mạch trên lát cắt ngang.',
@@ -8567,6 +8580,7 @@ const khtnArt = new Map([
   ['chem-rate','assets/chem-rate.webp'],
   ['bio-photosynthesis','assets/bio-photosynthesis.webp'],
   ['oxygenInAir','assets/oxygen-in-air.webp?v=0.23.1'],
+  ['leafTranspirationBalance','assets/leaf-transpiration-balance.webp?v=0.28.0'],
   ['celeryWaterTransport','assets/celery-water-transport.webp?v=0.27.0'],
   ['seedRespiration','assets/seed-respiration.webp?v=0.26.0'],
   ['waterDrag','assets/water-drag.webp?v=0.25.0'],
@@ -8621,6 +8635,8 @@ function khtnWithUnifiedStyle(html) {
     'assets/khtn-decay.js?v=0.18.0',
     'assets/khtn-comparison-labs.js?v=0.19.0',
     'assets/khtn-oxygen-in-air.js?v=0.23.1',
+    'assets/khtn-leaf-transpiration-scene.js?v=0.28.0',
+    'assets/khtn-leaf-transpiration.js?v=0.28.0',
     'assets/khtn-celery-transport-scene.js?v=0.27.0',
     'assets/khtn-celery-transport.js?v=0.27.0',
     'assets/khtn-seed-respiration-scene.js?v=0.26.0',

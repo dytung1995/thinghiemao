@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.25.0 — Lực cản của nước
+
+- Thêm thí nghiệm Khoa học tự nhiên lớp 6 với tấm cản di chuyển trong hộp rỗng hoặc hộp có nước. Điều chỉnh mực nước, ghi số chỉ lực kế khi tấm chuyển động ổn định và so sánh ở cùng tốc độ.
+- Thêm ảnh thu nhỏ, mục tìm kiếm và bảng số liệu trong báo cáo thực hành.
+
 ## 0.24.0 — Sơ đồ mạch điện theo ký hiệu quy ước
 
 - Thêm chế độ sơ đồ dùng ký hiệu điện trở, cuộn dây, tụ điện, diode, nguồn, công tắc và đồng hồ đo trong các thí nghiệm mạch điện.

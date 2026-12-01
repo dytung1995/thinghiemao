@@ -8495,6 +8495,19 @@ const khtnAdditionalLabs = [
     }
   },
   {
+    id:'waterDrag', name:'Chứng minh lực cản của nước',
+    group:'Lực và chuyển động', grade:'Lớp 6',
+    description:'Kéo tấm cản với cùng tốc độ trong hộp rỗng và hộp có nước. Đổi mực nước, ghi số chỉ lực kế và so sánh.',
+    controls:[],
+    keywords:'lực cản nước lực cản chất lỏng lực kế tấm cản mực nước hộp đựng nước chuyển động ổn định bài 28 cánh diều',
+    theory:'Khi tấm cản chuyển động đều, lực kéo cân bằng tổng lực cản theo phương chuyển động. Đo F₀ với hộp rỗng để lấy lực cản nền của bộ dụng cụ. Ở cùng tốc độ, F − F₀ ước lượng phần lực cản tăng thêm do nước. Mô phỏng giữ nguyên dạng và hướng tấm, dùng F_c = ½ρC_dAv² với ρ = 1000 kg/m³ và C_d = 1,18. A là diện tích mặt tấm ngập nước. Bỏ qua ảnh hưởng của thành hộp và sóng phản xạ.',
+    report:{
+      goal:'Chứng minh nước cản chuyển động của tấm cản và khảo sát ảnh hưởng của mực nước tới số chỉ lực kế ở cùng tốc độ.',
+      apparatus:'Hộp trong suốt có vạch chia, tấm cản gắn xe trượt, dây kéo, hai ròng rọc, lực kế và bộ ổn định chuyển động.',
+      procedure:'Chọn Hộp rỗng, chạy đến đoạn chuyển động ổn định và ghi F₀. Chọn Có nước, đặt mực nước rồi chạy lại ở cùng tốc độ và ghi F. Tính F − F₀. Lặp lại với mực nước khác để so sánh.'
+    }
+  },
+  {
     id:'trackSpeed', name:'Đo tốc độ xe lăn bằng hai cổng quang điện',
     group:'Tốc độ', grade:'Lớp 7',
     description:'Thả xe trên máng thay đổi độ nghiêng. Đo khoảng cách và thời gian giữa hai cổng quang điện.',
@@ -8528,6 +8541,7 @@ const khtnArt = new Map([
   ['chem-rate','assets/chem-rate.webp'],
   ['bio-photosynthesis','assets/bio-photosynthesis.webp'],
   ['oxygenInAir','assets/oxygen-in-air.webp?v=0.23.1'],
+  ['waterDrag','assets/water-drag.webp?v=0.25.0'],
   ['trackSpeed','assets/track-speed.webp?v=0.22.0']
 ]);
 const khtnMagnetTitle = 'Khảo sát từ trường – 6 nguồn';
@@ -8579,6 +8593,8 @@ function khtnWithUnifiedStyle(html) {
     'assets/khtn-decay.js?v=0.18.0',
     'assets/khtn-comparison-labs.js?v=0.19.0',
     'assets/khtn-oxygen-in-air.js?v=0.23.1',
+    'assets/khtn-water-drag-scene.js?v=0.25.0',
+    'assets/khtn-water-drag.js?v=0.25.0',
     'assets/khtn-track-speed-scene.js?v=0.22.0',
     'assets/khtn-track-speed.js?v=0.22.0'
   ];
@@ -9540,7 +9556,7 @@ const reportRecords = {
  'cb-app':'#cb-rows', 'diode-app':'#diode-rows', 'zener-app':'#zener-rows',
  'rlc-app':'#rlc-rows', peDialog:'#peTable', youngPage:'#youngTable',
  rampPage:'#rampHistory', consPage:'#consHistory', titDialog:'#titRows',
- 'es-overlay':'#es-log', 'khtn-lab':'#records ol', 'circuit-builder':'#builder-measurements'
+ 'es-overlay':'#es-log', 'khtn-lab':'#records table, #records ol', 'circuit-builder':'#builder-measurements'
 };
 const reportProcedures = {
  projectile:'Đặt tốc độ ban đầu, góc ném và độ cao. Ném bóng, quan sát các thành phần vận tốc và ghi kết quả sau khi bóng chạm đất. Giữ nguyên tốc độ và độ cao, thay đổi góc ném để so sánh tầm xa.',

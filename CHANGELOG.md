@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.34.0 — Băng kép và công tắc tự ngắt khi nóng
+
+- Thêm thí nghiệm Khoa học tự nhiên lớp 8 quan sát băng kép đồng–thép cong khi hơ nóng và trở về gần thẳng khi nguội.
+- Thêm chế độ mạch tự ngắt, sơ đồ đồng bộ với tiếp điểm K và ghi trạng thái đèn vào báo cáo thực hành.
+
 ## 0.33.0 — So sánh sự nở vì nhiệt và danh mục THPT
 
 - Thêm thí nghiệm Khoa học tự nhiên lớp 8 với ba bình rượu, nước và dầu trong cùng khay nước nóng. Đánh dấu mực ban đầu và ghi độ dâng của từng cột khi đạt cùng nhiệt độ.

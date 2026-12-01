@@ -137,6 +137,12 @@
     return sheet('Sơ đồ mạch mạ đồng lên inox',drawing,s.on?'K đóng · Có dòng điện qua dung dịch':'K mở · Mạch hở',650,293);
   }
 
+  function bimetalThermostat(id,s) {
+    const circuit=path('M120 82V230M530 82V230')+
+      h('dc',320,120,82,'Pin')+h('lamp',320,530,82,'Đèn')+key(120,530,230,s.on,'K · Băng kép');
+    return sheet('Sơ đồ mạch tự ngắt dùng băng kép',circuit,s.on?'K đóng · Đèn sáng':'K mở · Đèn tắt',650,283);
+  }
+
   function rectifier(id,s) {
     if(s.mode===2){
       const a=[110,166],b=[410,166],p=[260,62],n=[260,270];
@@ -318,7 +324,7 @@
 
   const recipes={
     ohm:resistorLab,series:resistorLab,parallel:resistorLab,rlc:resistorLab,
-    diode:diodeLab,zener:diodeLab,capacitor:chargeLab,rectifierLab:rectifier,logic:logicLab,copperPlating,
+    diode:diodeLab,zener:diodeLab,capacitor:chargeLab,rectifierLab:rectifier,logic:logicLab,copperPlating,bimetalThermostat,
     battery:batteryLab,conductTest:conductLab,transformer,generatorThreePhase:threePhase,thermistor:thermometer,photoelectric,breadboard:builder,
     wireResistance:(id,s)=>basicLoop('Sơ đồ đo điện trở dây dẫn',h('resistor',142,508,94,'Dây điện trở'),
       h('ohm',142,508,254),described(fmt(s.length,'cm'),s.reading)),

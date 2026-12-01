@@ -8295,6 +8295,10 @@ function readExtraCircuitSchematic() {
   const v=vals,id=cur.id;
   switch(id){
     case 'generatorAC': case 'generatorDC': return {id,state:{}};
+    case 'bimetalThermostat': {
+      const lab=$('lab');
+      return lab.hasAttribute('data-bimetal-application')?{id,state:{on:lab.hasAttribute('data-bimetal-closed')}}:null;
+    }
     case 'copperPlating': return {id,state:{on:$('lab').hasAttribute('data-copper-plating-running')}};
     case 'magneticForce': return {id,state:{on:v.closed,direction:v.direction,amps:v.closed?v.current:0}};
     case 'transformer': {
@@ -8484,6 +8488,18 @@ const khtnAdditionalLabs = [
     }
   },
   {
+    id:'bimetalThermostat', name:'Băng kép và công tắc tự ngắt khi nóng', group:'Nhiệt học', grade:'Lớp 8',
+    description:'Hơ nóng băng kép đồng–thép và quan sát đầu băng cong về phía thép. Dùng tiếp điểm K để tự ngắt đèn khi nóng.',
+    controls:[],
+    keywords:'băng kép thanh lưỡng kim bimetal đồng thép sự nở vì nhiệt chất rắn công tắc nhiệt rơ le rơ-le thermostat tiếp điểm đèn cồn hình 26.5',
+    theory:'Băng kép gồm hai lớp kim loại gắn chặt. Đồng nở dài nhiều hơn thép khi cùng tăng nhiệt độ, nên nằm ở phía ngoài của cung và băng cong về phía thép. Trong mạch mô phỏng, đầu băng ép nhẹ vào tiếp điểm K khi nguội. Khi nhiệt độ vượt 60 °C, đầu băng tách khỏi K, mạch hở và đèn tắt. Khi nguội xuống 60 °C hoặc thấp hơn, K đóng lại. Ngưỡng 60 °C là giá trị minh họa của mô hình.',
+    report:{
+      goal:'Quan sát băng kép đồng–thép khi nóng lên và nguội đi, rồi giải thích cách băng kép đóng, ngắt một mạch điện.',
+      apparatus:'Băng kép đồng–thép, kẹp giữ một đầu, đèn cồn, pin, dây nối, bóng đèn đỏ và tiếp điểm K.',
+      procedure:'Ở chế độ Quan sát băng kép, ghi trạng thái ban đầu rồi bật đèn cồn và quan sát hướng cong. Tắt đèn cồn cho băng nguội. Chọn Mạch tự ngắt rồi hơ nóng và để nguội một lần nữa. Ghi nhiệt độ, trạng thái tiếp điểm K và bóng đèn ở các thời điểm quan sát được.'
+    }
+  },
+  {
     id:'liquidExpansionComparison', name:'So sánh sự nở vì nhiệt của rượu, nước và dầu', group:'Nhiệt học', grade:'Lớp 8',
     description:'Đánh dấu mực ban đầu bằng nhau, cho ba bình vào cùng khay nước nóng rồi đo độ dâng của từng cột.',
     controls:[],
@@ -8644,6 +8660,7 @@ const khtnArt = new Map([
   ['radioactiveDecay','assets/radioactive-decay.webp'],
   ['chem-rate','assets/chem-rate.webp'],
   ['bio-photosynthesis','assets/bio-photosynthesis.webp'],
+  ['bimetalThermostat','assets/bimetal-thermostat.webp?v=0.34.0'],
   ['liquidExpansionComparison','assets/liquid-expansion-comparison.webp?v=0.33.0'],
   ['copperPlating','assets/copper-plating.webp?v=0.32.0'],
   ['massConservation','assets/mass-conservation.webp?v=0.31.0'],
@@ -8704,6 +8721,8 @@ function khtnWithUnifiedStyle(html) {
     'assets/khtn-scattering.js?v=0.18.0',
     'assets/khtn-decay.js?v=0.18.0',
     'assets/khtn-comparison-labs.js?v=0.19.0',
+    'assets/khtn-bimetal-scene.js?v=0.34.0',
+    'assets/khtn-bimetal.js?v=0.34.0',
     'assets/khtn-liquid-expansion-scene.js?v=0.33.0',
     'assets/khtn-liquid-expansion.js?v=0.33.0',
     'assets/khtn-copper-plating-scene.js?v=0.32.0',
@@ -9803,7 +9822,7 @@ window.labReport = function(m) {
 };
 })();</script>
 
-<script src="assets/circuit-schematic.js?v=0.32.0"></script>
+<script src="assets/circuit-schematic.js?v=0.34.0"></script>
 <script src="assets/circuits-3d.js?v=0.24.0"></script>
 <script src="assets/circuit-solver.js?v=0.24.0"></script>
 <script src="assets/circuit-builder.js?v=0.24.0"></script>

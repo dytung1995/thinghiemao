@@ -16,6 +16,7 @@
     coil:[32,()=>path('M-32 0q8 -23 16 0q8 -23 16 0q8 -23 16 0q8 -23 16 0')],
     capacitor:[8,()=>path('M-8 -14V14M8 -14V14')],
     dc:[8,()=>path('M-8 -17V17M8 -10V10')],
+    dcPair:[21,()=>path('M-21 -17V17M-9 -10V10M-9 0H9M9 -17V17M21 -10V10')],
     ac:[18,()=>'<circle r="18"/>'+path('M-12 0q6 -12 12 0t12 0')],
     generator:[18,()=>meter('G')],
     lamp:[18,()=>'<circle r="18"/>'+path('M-12 -12L12 12M12 -12L-12 12')],
@@ -43,7 +44,7 @@
       symbol=symbol.replace('<text ','<text transform="rotate('+(-angle)+')" ');
     }
     const ux=(c-a)/(half*2),uy=(d-b)/(half*2);
-    const poles=kind==='dc'||kind==='generator'?
+    const poles=['dc','dcPair','generator'].includes(kind)?
       label(x-28*ux+17*uy,y-28*uy-17*ux+6,'+')+label(x+28*ux+17*uy,y+28*uy-17*ux+6,'−'):'';
     return `<g data-symbol="${kind}" transform="translate(${x} ${y}) rotate(${angle})">${path(`M${-half} 0H${-size}M${size} 0H${half}`)}${symbol}</g>${poles}${label(lx,ly,name,anchor)}`;
   }
@@ -125,6 +126,15 @@
       described({single:'Một tụ',series:'Hai tụ nối tiếp',parallel:'Hai tụ song song'}[mode],
         {charge:'Đang nạp',discharge:'Đang xả',hold:'Ngắt mạch'}[s.stage],s.resistance,'U bộ tụ = '+s.total),
       690,350);
+  }
+
+  function copperPlating(id,s) {
+    const drawing=path('M105 259V78M273 78H330V130M462 130V78H555V259')+key(105,273,78,s.on)+
+      h('dcPair',105,555,259,'Hai pin nối tiếp · 3 V',{label:[330,230]})+
+      path('M287 130V202Q287 215 300 215H492Q505 215 505 202V130M320 130H340V179H320ZM452 130H472V179H452Z')+
+      '<path d="M287 146H320M340 146H452M472 146H505" stroke-dasharray="5 5"/>'+
+      label(330,61,'Đồng (+)')+label(462,61,'Inox (−)')+label(396,201,'CuSO₄');
+    return sheet('Sơ đồ mạch mạ đồng lên inox',drawing,s.on?'K đóng · Có dòng điện qua dung dịch':'K mở · Mạch hở',650,293);
   }
 
   function rectifier(id,s) {
@@ -308,7 +318,7 @@
 
   const recipes={
     ohm:resistorLab,series:resistorLab,parallel:resistorLab,rlc:resistorLab,
-    diode:diodeLab,zener:diodeLab,capacitor:chargeLab,rectifierLab:rectifier,logic:logicLab,
+    diode:diodeLab,zener:diodeLab,capacitor:chargeLab,rectifierLab:rectifier,logic:logicLab,copperPlating,
     battery:batteryLab,conductTest:conductLab,transformer,generatorThreePhase:threePhase,thermistor:thermometer,photoelectric,breadboard:builder,
     wireResistance:(id,s)=>basicLoop('Sơ đồ đo điện trở dây dẫn',h('resistor',142,508,94,'Dây điện trở'),
       h('ohm',142,508,254),described(fmt(s.length,'cm'),s.reading)),

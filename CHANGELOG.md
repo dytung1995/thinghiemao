@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.32.0 — Tác dụng hóa học của dòng điện
+
+- Thêm thí nghiệm Khoa học tự nhiên lớp 8 dùng hai pin, công tắc, thanh đồng, thanh inox và dung dịch CuSO₄. Quan sát lớp đồng đỏ nâu bám lên phần inox ngập trong dung dịch khi đóng mạch.
+- Thêm sơ đồ mạch đồng bộ với công tắc, điều khiển thời gian và ghi quan sát vào báo cáo thực hành.
+
 ## 0.31.0 — Định luật bảo toàn khối lượng
 
 - Thêm thí nghiệm Khoa học tự nhiên lớp 8 với cân điện tử, bình kín chứa BaCl₂ và ống nhỏ giọt chứa Na₂SO₄. Quan sát quá trình tạo kết tủa BaSO₄ trắng và so sánh khối lượng trước, sau phản ứng.

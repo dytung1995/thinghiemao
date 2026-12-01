@@ -8294,6 +8294,7 @@ function readExtraCircuitSchematic() {
   const v=vals,id=cur.id;
   switch(id){
     case 'generatorAC': case 'generatorDC': return {id,state:{}};
+    case 'copperPlating': return {id,state:{on:$('lab').hasAttribute('data-copper-plating-running')}};
     case 'magneticForce': return {id,state:{on:v.closed,direction:v.direction,amps:v.closed?v.current:0}};
     case 'transformer': {
       const values=window.readTransformerSchematic();
@@ -8482,6 +8483,18 @@ const khtnAdditionalLabs = [
     }
   },
   {
+    id:'copperPlating', name:'Tác dụng hóa học của dòng điện', group:'Điện và mạch điện', grade:'Lớp 8',
+    description:'Đóng công tắc và quan sát lớp đồng đỏ nâu bám lên thanh inox trong dung dịch copper(II) sulfate.',
+    controls:[],
+    keywords:'hóa học hoá học của dòng điện điện phân mạ đồng đồng sunfat đồng sulfat copper sulfate CuSO4 thanh inox thép không gỉ anode cathode cực dương cực âm hai pin 22.5',
+    theory:'Trong dung dịch CuSO₄, dòng điện một chiều làm ion Cu²⁺ nhận electron ở thanh inox nối cực âm (Cu²⁺ + 2e⁻ → Cu). Đồng kim loại màu đỏ nâu bám lên phần inox ngập trong dung dịch. Ở thanh đồng nối cực dương, đồng nhường electron và đi vào dung dịch (Cu → Cu²⁺ + 2e⁻). Mô phỏng minh họa màu sắc và sự thay đổi bề mặt theo thời gian.',
+    report:{
+      goal:'Quan sát sự thay đổi màu của thanh inox trong dung dịch CuSO₄ khi có dòng điện một chiều và nhận biết tác dụng hóa học của dòng điện.',
+      apparatus:'Hai pin 1,5 V mắc nối tiếp và đế pin, dây dẫn, công tắc, cốc dung dịch copper(II) sulfate, thanh đồng và thanh inox.',
+      procedure:'Cắm hai thanh vào dung dịch, nối thanh đồng với cực dương và thanh inox với cực âm của bộ pin. Ghi màu thanh inox trước khi đóng mạch. Đóng công tắc, quan sát hai thanh trong vài phút rồi ghi lại màu thanh inox. Mở công tắc và đối chiếu các quan sát.'
+    }
+  },
+  {
     id:'massConservation', name:'Định luật bảo toàn khối lượng', group:'Phản ứng hóa học', grade:'Lớp 8',
     description:'Cân bình kín trước và sau khi trộn Na₂SO₄ với BaCl₂. Quan sát kết tủa trắng và so sánh hai số chỉ.',
     controls:[],
@@ -8617,6 +8630,7 @@ const khtnArt = new Map([
   ['radioactiveDecay','assets/radioactive-decay.webp'],
   ['chem-rate','assets/chem-rate.webp'],
   ['bio-photosynthesis','assets/bio-photosynthesis.webp'],
+  ['copperPlating','assets/copper-plating.webp?v=0.32.0'],
   ['massConservation','assets/mass-conservation.webp?v=0.31.0'],
   ['oxygenInAir','assets/oxygen-in-air.webp?v=0.23.1'],
   ['rootHydrotropism','assets/root-hydrotropism.webp?v=0.30.0'],
@@ -8675,6 +8689,8 @@ function khtnWithUnifiedStyle(html) {
     'assets/khtn-scattering.js?v=0.18.0',
     'assets/khtn-decay.js?v=0.18.0',
     'assets/khtn-comparison-labs.js?v=0.19.0',
+    'assets/khtn-copper-plating-scene.js?v=0.32.0',
+    'assets/khtn-copper-plating.js?v=0.32.0',
     'assets/khtn-mass-conservation-scene.js?v=0.31.0',
     'assets/khtn-mass-conservation.js?v=0.31.0',
     'assets/khtn-oxygen-in-air.js?v=0.23.1',
@@ -9770,7 +9786,7 @@ window.labReport = function(m) {
 };
 })();</script>
 
-<script src="assets/circuit-schematic.js?v=0.24.0"></script>
+<script src="assets/circuit-schematic.js?v=0.32.0"></script>
 <script src="assets/circuits-3d.js?v=0.24.0"></script>
 <script src="assets/circuit-solver.js?v=0.24.0"></script>
 <script src="assets/circuit-builder.js?v=0.24.0"></script>

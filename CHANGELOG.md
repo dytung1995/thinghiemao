@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.29.0 — Tính hướng sáng của cây đậu
+
+- Thêm thí nghiệm Khoa học tự nhiên lớp 7 với hai hộp có cửa sổ bên hông và phía trên. So sánh hướng ngọn cây ở cùng thời điểm từ lúc đóng hộp đến sau hai ngày.
+- Đồng bộ ảnh thu nhỏ, tìm kiếm, bộ đếm và bảng quan sát trong báo cáo thực hành.
+
 ## 0.28.0 — Thoát hơi nước qua lá
 
 - Thêm thí nghiệm Khoa học tự nhiên lớp 7 với hai bình tam giác trên cân đĩa. Bỏ lá ở bình đối chứng, phủ dầu, chỉnh cân thăng bằng rồi theo dõi tới 60 phút.

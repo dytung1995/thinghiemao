@@ -8495,6 +8495,19 @@ const khtnAdditionalLabs = [
     }
   },
   {
+    id:'beanPhototropism', name:'Tính hướng sáng của cây đậu',
+    group:'Cảm ứng ở sinh vật', grade:'Lớp 7',
+    description:'Đặt hai cây đậu giống nhau vào hai hộp có cửa sổ ở bên hông và phía trên. So sánh hướng vươn của ngọn sau hai ngày.',
+    controls:[],
+    keywords:'tính hướng sáng thực vật cây đậu cảm ứng hộp các tông cửa sổ bên hông chiếu sáng trên ngọn cong hai ngày bài 27',
+    theory:'Ngọn cây có tính hướng sáng dương. Khi ánh sáng chiếu từ một phía, phần thân non ở phía ít sáng kéo dài nhanh hơn nên ngọn cong về phía cửa sổ. Cây nhận ánh sáng từ phía trên vươn lên gần thẳng đứng trong mô hình. Góc nghiêng trên màn hình là góc giữa tiếp tuyến tại ngọn và phương thẳng đứng, dùng để minh họa.',
+    report:{
+      goal:'So sánh hướng sinh trưởng của ngọn cây đậu khi nhận ánh sáng từ bên hông hoặc từ phía trên.',
+      apparatus:'Hai chậu cây đậu cùng độ tuổi, hai hộp bìa các tông, cửa sổ bên hông ở hộp A và cửa sổ trên nóc ở hộp B.',
+      procedure:'Ươm hai cây đậu và giữ ẩm tương tự trong một tuần. Đặt hai chậu vào hộp A và B, đóng hộp rồi chiếu sáng qua các cửa sổ. Ghi hướng ngọn ở mốc ban đầu. Tua nhanh đến 48 giờ, mở hộp quan sát và so sánh hai cây.'
+    }
+  },
+  {
     id:'leafTranspirationBalance', name:'Chứng minh lá thoát hơi nước',
     group:'Trao đổi chất và chuyển hóa năng lượng ở sinh vật', grade:'Lớp 7',
     description:'So sánh cây còn lá và cây đã bỏ lá trong hai bình phủ dầu. Cân bằng lúc đầu rồi quan sát hai đĩa cân sau một giờ.',
@@ -8580,6 +8593,7 @@ const khtnArt = new Map([
   ['chem-rate','assets/chem-rate.webp'],
   ['bio-photosynthesis','assets/bio-photosynthesis.webp'],
   ['oxygenInAir','assets/oxygen-in-air.webp?v=0.23.1'],
+  ['beanPhototropism','assets/bean-phototropism.webp?v=0.29.0'],
   ['leafTranspirationBalance','assets/leaf-transpiration-balance.webp?v=0.28.0'],
   ['celeryWaterTransport','assets/celery-water-transport.webp?v=0.27.0'],
   ['seedRespiration','assets/seed-respiration.webp?v=0.26.0'],
@@ -8635,6 +8649,8 @@ function khtnWithUnifiedStyle(html) {
     'assets/khtn-decay.js?v=0.18.0',
     'assets/khtn-comparison-labs.js?v=0.19.0',
     'assets/khtn-oxygen-in-air.js?v=0.23.1',
+    'assets/khtn-bean-phototropism-scene.js?v=0.29.0',
+    'assets/khtn-bean-phototropism.js?v=0.29.0',
     'assets/khtn-leaf-transpiration-scene.js?v=0.28.0',
     'assets/khtn-leaf-transpiration.js?v=0.28.0',
     'assets/khtn-celery-transport-scene.js?v=0.27.0',

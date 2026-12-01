@@ -18,5 +18,5 @@
 16. Kiểm tra cú pháp JavaScript và kiểm thử chức năng trước khi phát hành.
 17. Cập nhật `CHANGELOG.md` và `version.json` sau mỗi phiên bản, đảm bảo số phiên bản nhất quán.
 18. Chỉ phát triển trên nhánh `dev`.
-19. Chỉ hợp nhất vào nhánh `main` khi được người dùng phê duyệt.
+19. Chỉ hợp nhất vào nhánh `main` khi được người dùng phê duyệt. Yêu cầu thêm thí nghiệm mới được xem là phê duyệt phát hành trên website sau khi kiểm thử đạt. Sau mỗi lần thêm thí nghiệm, tự động cập nhật GitHub Pages và xác minh triển khai thành công. Nếu người dùng yêu cầu xem trước hoặc hoãn phát hành, thực hiện theo yêu cầu đó.
 20. Giữ nguyên địa chỉ GitHub Pages hiện có của dự án.

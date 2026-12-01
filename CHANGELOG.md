@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.26.0 — Hô hấp ở hạt nảy mầm
+
+- Thêm thí nghiệm Khoa học tự nhiên lớp 7 với hai bình hạt đậu 50 g. Xử lí bình đối chứng bằng nước sôi, ủ hai bình kín rồi so sánh ngọn nến trong cùng thời gian quan sát.
+- Đồng bộ ảnh thu nhỏ, danh mục, tìm kiếm và báo cáo. Ghi quy trình tự động phát hành sau khi kiểm thử mỗi thí nghiệm mới.
+
 ## 0.25.0 — Lực cản của nước
 
 - Thêm thí nghiệm Khoa học tự nhiên lớp 6 với tấm cản di chuyển trong hộp rỗng hoặc hộp có nước. Điều chỉnh mực nước, ghi số chỉ lực kế khi tấm chuyển động ổn định và so sánh ở cùng tốc độ.

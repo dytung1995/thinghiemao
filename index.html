@@ -8495,6 +8495,19 @@ const khtnAdditionalLabs = [
     }
   },
   {
+    id:'seedRespiration', name:'Hạt nảy mầm tiêu thụ oxygen khi hô hấp',
+    group:'Trao đổi chất và chuyển hóa năng lượng ở sinh vật', grade:'Lớp 7',
+    description:'Ủ hai bình chứa 50 g hạt đậu, một mẫu sống và một mẫu đã xử lí bằng nước sôi. Đưa nến vào từng bình để so sánh.',
+    controls:[],
+    keywords:'hô hấp tế bào oxygen oxy oxi O2 hạt đậu hạt nảy mầm nến bình đối chứng nước sôi hô hấp thực vật',
+    theory:'Hạt đậu nảy mầm hô hấp, tiêu thụ O₂ và thải CO₂. Hạt đã được làm chết bằng nước sôi không còn hô hấp. Sau khi ủ hai bình kín đủ lâu trong cùng điều kiện, ngọn nến trong bình chứa hạt sống tắt sớm hơn vì khí trong bình kém duy trì sự cháy. Ngọn nến cho dấu hiệu định tính về sự thay đổi thành phần khí. Thời gian tắt trong mô phỏng dùng để minh họa.',
+    report:{
+      goal:'Dùng bình đối chứng để tìm bằng chứng hạt đậu nảy mầm tiêu thụ oxygen khi hô hấp.',
+      apparatus:'Hai bình thủy tinh có nắp kín, hai phần hạt đậu nảy mầm 50 g, nước sôi để xử lí mẫu đối chứng, hai nến và hai que kim loại có giá nến.',
+      procedure:'Cho hai phần hạt bằng nhau vào bình A và B. Trong mô phỏng, xử lí hạt ở bình B bằng nước sôi, chắt nước và để nguội. Đậy kín cả hai bình, ủ ở nhiệt độ phòng 90–120 phút. Mở hai nắp, đưa nhanh hai nến đang cháy vào và ghi hiện tượng. Đối chiếu kết quả ở cùng thời gian quan sát.'
+    }
+  },
+  {
     id:'waterDrag', name:'Chứng minh lực cản của nước',
     group:'Lực và chuyển động', grade:'Lớp 6',
     description:'Kéo tấm cản với cùng tốc độ trong hộp rỗng và hộp có nước. Đổi mực nước, ghi số chỉ lực kế và so sánh.',
@@ -8541,6 +8554,7 @@ const khtnArt = new Map([
   ['chem-rate','assets/chem-rate.webp'],
   ['bio-photosynthesis','assets/bio-photosynthesis.webp'],
   ['oxygenInAir','assets/oxygen-in-air.webp?v=0.23.1'],
+  ['seedRespiration','assets/seed-respiration.webp?v=0.26.0'],
   ['waterDrag','assets/water-drag.webp?v=0.25.0'],
   ['trackSpeed','assets/track-speed.webp?v=0.22.0']
 ]);
@@ -8593,6 +8607,8 @@ function khtnWithUnifiedStyle(html) {
     'assets/khtn-decay.js?v=0.18.0',
     'assets/khtn-comparison-labs.js?v=0.19.0',
     'assets/khtn-oxygen-in-air.js?v=0.23.1',
+    'assets/khtn-seed-respiration-scene.js?v=0.26.0',
+    'assets/khtn-seed-respiration.js?v=0.26.0',
     'assets/khtn-water-drag-scene.js?v=0.25.0',
     'assets/khtn-water-drag.js?v=0.25.0',
     'assets/khtn-track-speed-scene.js?v=0.22.0',

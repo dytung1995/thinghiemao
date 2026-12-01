@@ -8482,6 +8482,18 @@ const khtnAdditionalLabs = [
     }
   },
   {
+    id:'massConservation', name:'Định luật bảo toàn khối lượng', group:'Phản ứng hóa học', grade:'Lớp 8',
+    description:'Cân bình kín trước và sau khi trộn Na₂SO₄ với BaCl₂. Quan sát kết tủa trắng và so sánh hai số chỉ.',
+    controls:[],
+    keywords:'bảo toàn khối lượng cân điện tử kết tủa trắng barium chloride bari clorua sodium sulfate natri sunfat BaCl2 Na2SO4 BaSO4 bình tam giác ống hút nhỏ giọt',
+    theory:'Na₂SO₄(aq) + BaCl₂(aq) → BaSO₄(s)↓ + 2NaCl(aq). Kết tủa BaSO₄ màu trắng xuất hiện khi hai dung dịch tiếp xúc. Cân đo cả bình, nút, ống nhỏ giọt và các chất bên trong. Vì toàn bộ hệ được giữ kín và vẫn nằm trên đĩa cân, khối lượng toàn hệ trước và sau phản ứng bằng nhau trong mô phỏng lí tưởng.',
+    report:{
+      goal:'Kiểm chứng định luật bảo toàn khối lượng bằng cách cân hệ kín trước và sau khi tạo kết tủa trắng.',
+      apparatus:'Cân điện tử, bình tam giác 100 mL, ống đong, nút kín gắn ống nhỏ giọt có bóng cao su, 10 mL dung dịch BaCl₂ và dung dịch Na₂SO₄.',
+      procedure:'Đặt bình chứa 10 mL dung dịch BaCl₂ với ống nhỏ giọt nạp Na₂SO₄ lên cân và ghi mₐ. Bóp bóng cao su cho dung dịch chảy hết vào bình. Quan sát kết tủa trắng, chờ cân ổn định rồi ghi mᵦ. So sánh mᵦ với mₐ.'
+    }
+  },
+  {
     id:'oxygenInAir', name:'Xác định phần trăm thể tích oxygen trong không khí',
     group:'Oxygen và không khí', grade:'Lớp 6',
     description:'Đo thể tích khí trước và sau khi nến cháy trong cốc úp, với giả định lí tưởng nến tiêu thụ hết oxygen.',
@@ -8605,6 +8617,7 @@ const khtnArt = new Map([
   ['radioactiveDecay','assets/radioactive-decay.webp'],
   ['chem-rate','assets/chem-rate.webp'],
   ['bio-photosynthesis','assets/bio-photosynthesis.webp'],
+  ['massConservation','assets/mass-conservation.webp?v=0.31.0'],
   ['oxygenInAir','assets/oxygen-in-air.webp?v=0.23.1'],
   ['rootHydrotropism','assets/root-hydrotropism.webp?v=0.30.0'],
   ['beanPhototropism','assets/bean-phototropism.webp?v=0.29.0'],
@@ -8662,6 +8675,8 @@ function khtnWithUnifiedStyle(html) {
     'assets/khtn-scattering.js?v=0.18.0',
     'assets/khtn-decay.js?v=0.18.0',
     'assets/khtn-comparison-labs.js?v=0.19.0',
+    'assets/khtn-mass-conservation-scene.js?v=0.31.0',
+    'assets/khtn-mass-conservation.js?v=0.31.0',
     'assets/khtn-oxygen-in-air.js?v=0.23.1',
     'assets/khtn-root-hydrotropism-scene.js?v=0.30.0',
     'assets/khtn-root-hydrotropism.js?v=0.30.0',

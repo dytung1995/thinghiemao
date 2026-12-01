@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.31.0 — Định luật bảo toàn khối lượng
+
+- Thêm thí nghiệm Khoa học tự nhiên lớp 8 với cân điện tử, bình kín chứa BaCl₂ và ống nhỏ giọt chứa Na₂SO₄. Quan sát quá trình tạo kết tủa BaSO₄ trắng và so sánh khối lượng trước, sau phản ứng.
+- Đồng bộ ảnh thu nhỏ, tìm kiếm, bộ đếm và bảng kết quả báo cáo thực hành.
+
 ## 0.30.0 — Tính hướng nước của rễ cây
 
 - Thêm thí nghiệm Khoa học tự nhiên lớp 7 so sánh hộp mùn cưa tưới đều với hộp có nguồn nước từ cốc giấy đặt bên cạnh cây. Tua nhanh tới 5 ngày rồi gạt mùn cưa và nhấc cây để quan sát rễ.

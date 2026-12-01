@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.27.0 — Vận chuyển nước ở cuống cần tây
+
+- Thêm thí nghiệm Khoa học tự nhiên lớp 7 với hai cốc nước màu đỏ và xanh, thời gian quan sát tới 60 phút và chế độ kính lúp cho ba vị trí lát cắt.
+- Đồng bộ ảnh thu nhỏ, tìm kiếm, bộ đếm và bảng quan sát trong báo cáo.
+
 ## 0.26.0 — Hô hấp ở hạt nảy mầm
 
 - Thêm thí nghiệm Khoa học tự nhiên lớp 7 với hai bình hạt đậu 50 g. Xử lí bình đối chứng bằng nước sôi, ủ hai bình kín rồi so sánh ngọn nến trong cùng thời gian quan sát.

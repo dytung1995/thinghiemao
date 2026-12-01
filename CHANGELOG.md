@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.33.0 — So sánh sự nở vì nhiệt và danh mục THPT
+
+- Thêm thí nghiệm Khoa học tự nhiên lớp 8 với ba bình rượu, nước và dầu trong cùng khay nước nóng. Đánh dấu mực ban đầu và ghi độ dâng của từng cột khi đạt cùng nhiệt độ.
+- Bổ sung liên kết đến các thí nghiệm Khoa học tự nhiên phù hợp trong danh mục Vật lý, Hóa học và Sinh học THPT. Bộ đếm trang chủ tính một lần cho mỗi mô phỏng dùng chung.
+
 ## 0.32.0 — Tác dụng hóa học của dòng điện
 
 - Thêm thí nghiệm Khoa học tự nhiên lớp 8 dùng hai pin, công tắc, thanh đồng, thanh inox và dung dịch CuSO₄. Quan sát lớp đồng đỏ nâu bám lên phần inox ngập trong dung dịch khi đóng mạch.

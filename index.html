@@ -2431,8 +2431,9 @@ function galleryEntries(topic){return topic.experiments.flatMap(exp=>exp.id==='c
     }
 
     function openExperiment(expId) {
-      if (khtnAdditionalLabs.some(lab => lab.id === expId && lab.subject)) {
-        openKHTN(false, expId, true);
+      const shared = khtnHighSchoolLabs.get(expId);
+      if (shared || khtnAdditionalLabs.some(lab => lab.id === expId && lab.subject)) {
+        openKHTN(false, shared?.sharedLabId || expId, true);
         return;
       }
       if(expId==='capacitor-rc'){window.openCapacitorLab();return;}
@@ -8483,6 +8484,18 @@ const khtnAdditionalLabs = [
     }
   },
   {
+    id:'liquidExpansionComparison', name:'So sánh sự nở vì nhiệt của rượu, nước và dầu', group:'Nhiệt học', grade:'Lớp 8',
+    description:'Đánh dấu mực ban đầu bằng nhau, cho ba bình vào cùng khay nước nóng rồi đo độ dâng của từng cột.',
+    controls:[],
+    keywords:'sự nở vì nhiệt chất lỏng dãn nở giãn nở rượu etanol ethanol nước dầu thực vật làm nóng khay ống thủy tinh nhiệt kế hình 26.3',
+    theory:'Trong khoảng từ 20 °C đến 70 °C, cả ba chất lỏng nở ra khi nóng lên. Với các ống có cùng tiết diện S, độ dâng Δh = (V − V₀)/S. Mô phỏng dùng 100 mL mỗi chất ở 20 °C và ống đường kính trong 6 mm, bỏ qua sự nở của bình và ống. Rượu được mô hình hóa bằng ethanol, dầu bằng dầu thực vật điển hình. Độ nở của nước được tính từ khối lượng riêng theo nhiệt độ.',
+    report:{
+      goal:'So sánh độ nở vì nhiệt của rượu, nước và dầu khi cùng tăng nhiệt độ.',
+      apparatus:'Ba bình giống nhau chứa 100 mL rượu, nước và dầu ở 20 °C, ba ống thủy tinh cùng đường kính trong 6 mm, khay nước nóng và thước đọc độ dâng.',
+      procedure:'Đánh dấu mực ban đầu ngang nhau. Chọn nhiệt độ và rót nước nóng vào khay chung. Chờ ba bình đạt cùng nhiệt độ, đọc độ dâng của từng cột rồi ghi kết quả. Đặt lại và lặp ở nhiệt độ khác.'
+    }
+  },
+  {
     id:'copperPlating', name:'Tác dụng hóa học của dòng điện', group:'Điện và mạch điện', grade:'Lớp 8',
     description:'Đóng công tắc và quan sát lớp đồng đỏ nâu bám lên thanh inox trong dung dịch copper(II) sulfate.',
     controls:[],
@@ -8615,6 +8628,7 @@ const khtnAdditionalLabs = [
     }
   }
 ];
+const khtnHighSchoolLabs = new Map();
 const khtnArt = new Map([
   ...['reflect','refract','totalReflection','additiveColor'].map(id => [id,'assets/optics/' + id + '.webp']),
   ['eyeRefraction','assets/optics/eyeRefraction.webp?v=0.13.0'],
@@ -8630,6 +8644,7 @@ const khtnArt = new Map([
   ['radioactiveDecay','assets/radioactive-decay.webp'],
   ['chem-rate','assets/chem-rate.webp'],
   ['bio-photosynthesis','assets/bio-photosynthesis.webp'],
+  ['liquidExpansionComparison','assets/liquid-expansion-comparison.webp?v=0.33.0'],
   ['copperPlating','assets/copper-plating.webp?v=0.32.0'],
   ['massConservation','assets/mass-conservation.webp?v=0.31.0'],
   ['oxygenInAir','assets/oxygen-in-air.webp?v=0.23.1'],
@@ -8689,6 +8704,8 @@ function khtnWithUnifiedStyle(html) {
     'assets/khtn-scattering.js?v=0.18.0',
     'assets/khtn-decay.js?v=0.18.0',
     'assets/khtn-comparison-labs.js?v=0.19.0',
+    'assets/khtn-liquid-expansion-scene.js?v=0.33.0',
+    'assets/khtn-liquid-expansion.js?v=0.33.0',
     'assets/khtn-copper-plating-scene.js?v=0.32.0',
     'assets/khtn-copper-plating.js?v=0.32.0',
     'assets/khtn-mass-conservation-scene.js?v=0.31.0',
@@ -8992,7 +9009,7 @@ function khtnCatalog() {
  const fields = /\{\s*["']?id["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?name["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?group["']?\s*:\s*['"]([^'"]+)['"]\s*,\s*["']?grade["']?\s*:\s*['"]([^'"]+)['"]/g;
  const builtIn = Array.from(block[1].matchAll(fields),([,id,title,group,grade])=>({
    key:group==='Dụng cụ đo và kỹ năng thực hành'?'guides':'khtn',
-   id, title:id==='magnet'?khtnMagnetTitle:title,
+   id, grade, title:id==='magnet'?khtnMagnetTitle:title,
    topic:['reflect','refract'].includes(id)?'Ánh sáng':group,
    kind:khtnBuiltInModels.has(id)?'model':undefined,
    extra:id==='magnet'?grade+' hai thanh nam châm la bàn':grade, thumbImage:khtnThumbnail(id),
@@ -9000,7 +9017,7 @@ function khtnCatalog() {
  }));
  const additional = khtnAdditionalLabs.filter(lab=>!lab.subject).map(lab=>({
    key:'khtn',id:lab.id,title:lab.name,topic:lab.group,
-   grade:lab.grade,kind:lab.kind,extra:lab.grade+' '+lab.keywords,thumbImage:khtnThumbnail(lab.id),thumb:''
+   grade:lab.grade,kind:lab.kind,desc:lab.description,extra:lab.grade+' '+lab.keywords,thumbImage:khtnThumbnail(lab.id),thumb:''
  }));
  return [...builtIn,...additional];
 }
@@ -9030,7 +9047,6 @@ function updateSubjectCounts() {
  const badges = {technology:'tech', physics:'phys', chemistry:'chem', biology:'bio', khtn:'khtn', guides:'guides'};
  const rows = activeCatalog();
  const totals = {};
- let labTotal = 0, modelTotal = 0;
  for (const [subject, badgeId] of Object.entries(badges)) {
    const entries = rows.filter(entry => entry.key === subject);
    const models = entries.filter(isCatalogModel).length;
@@ -9044,9 +9060,10 @@ function updateSubjectCounts() {
    }
    document.getElementById('sub-' + badgeId + '-count').textContent = parts.join(' · ');
    totals[subject] = {total:entries.length, labs, models};
-   labTotal += labs;
-   modelTotal += models;
  }
+ const unique = rows.filter(entry => !entry.sharedLabId && entry.key !== 'guides');
+ const modelTotal = unique.filter(isCatalogModel).length;
+ const labTotal = unique.length - modelTotal;
  document.getElementById('t-hero-desc').textContent =
    labTotal + ' thí nghiệm và bài thực hành · ' + modelTotal + ' mô hình · ' + totals.guides.total + ' hướng dẫn sử dụng dụng cụ';
  return totals;
@@ -9824,3 +9841,4 @@ for (const lab of khtnAdditionalLabs.filter(entry => entry.subject)) {
   topic.experiments.push(entry);
 }
 </script>
+<script src="assets/khtn-high-school-catalog.js?v=0.33.0"></script>

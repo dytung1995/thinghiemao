@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.23.0 — Oxygen trong không khí
+
+- Thêm thí nghiệm Khoa học tự nhiên lớp 6 với nến, cốc úp và khay dung dịch kiềm loãng. Đọc thể tích khí ở hai mốc và so sánh với mô hình lí tưởng loại hết oxygen.
+- Đồng bộ ảnh thu nhỏ, tìm kiếm, bộ đếm và báo cáo phép đo.
+
 ## 0.22.0 — Bàn mạch RC và máng trượt 3D
 
 - Bố trí nguồn, công tắc nạp và xả, điện trở, tụ điện và vôn kế trên bàn mạch 3D dùng chung với các thí nghiệm điện. Thêm thu phóng và chế độ xem sơ đồ mạch.

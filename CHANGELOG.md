@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.23.1 — Đo oxygen với giả định nến tiêu thụ hết O₂
+
+- Đặt chế độ đốt nến lí tưởng làm mặc định. Đọc độ giảm thể tích khí sau khi nến tắt và khí nguội để thu được khoảng 20,9% O₂.
+- Cho phép đối chiếu với mô phỏng nến tắt khi trong cốc vẫn còn oxygen. Đồng bộ mô tả bài học, ảnh thu nhỏ và báo cáo.
+
 ## 0.23.0 — Oxygen trong không khí
 
 - Thêm thí nghiệm Khoa học tự nhiên lớp 6 với nến, cốc úp và khay dung dịch kiềm loãng. Đọc thể tích khí ở hai mốc và so sánh với mô hình lí tưởng loại hết oxygen.

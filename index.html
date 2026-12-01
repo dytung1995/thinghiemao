@@ -8470,14 +8470,14 @@ const khtnAdditionalLabs = [
   {
     id:'oxygenInAir', name:'Xác định phần trăm thể tích oxygen trong không khí',
     group:'Oxygen và không khí', grade:'Lớp 6',
-    description:'Đánh dấu mực dung dịch dưới cốc úp trước và sau khi nến tắt. So sánh với trường hợp loại hết oxygen.',
+    description:'Đo thể tích khí trước và sau khi nến cháy trong cốc úp, với giả định lí tưởng nến tiêu thụ hết oxygen.',
     controls:[],
     keywords:'oxi ôxi oxy oxygen khí O2 phần trăm thể tích thành phần không khí nến cháy cốc úp dung dịch kiềm loãng',
-    theory:'Ở cùng nhiệt độ và áp suất, phần trăm thể tích khí mất đi bằng 100 × (V₀ − V₁)/V₀. Dung dịch kiềm loãng hấp thụ khí CO₂ sinh ra khi nến cháy. Mô phỏng giả định CO₂ được hấp thụ hết và hơi nước do nến tạo thành ngưng tụ sau khi nguội. Nến tắt khi nồng độ O₂ giảm dưới mức duy trì ngọn lửa, nên độ giảm thể tích chỉ cho biết phần O₂ đã tiêu thụ trong mô hình. Hàm lượng O₂ của không khí khô vào khoảng 20,9%, như trường hợp lí tưởng khi loại hết O₂ khỏi mẫu.',
+    theory:'Mô hình lí tưởng giả định nến tiêu thụ hết O₂ trong cốc. Dung dịch kiềm loãng hấp thụ CO₂ sinh ra, còn hơi nước do nến tạo thành được coi là ngưng tụ sau khi khí nguội. Khi so sánh ở cùng nhiệt độ và coi chênh lệch áp suất là nhỏ, tỉ lệ thể tích O₂ được tính bằng 100 × (V₀ − V₁)/V₀, xấp xỉ 20,9% trong không khí khô. Trong thực tế, ngọn nến tắt khi nồng độ O₂ xuống dưới mức duy trì ngọn lửa và khí trong cốc vẫn còn O₂.',
     report:{
-      goal:'Đọc thể tích khí trước và sau khi nến cháy trong cốc úp. Giải thích chênh lệch với phần trăm oxygen trong không khí khô.',
+      goal:'Ước lượng phần trăm thể tích oxygen trong không khí từ hai mốc thể tích khí, với giả định nến tiêu thụ hết oxygen.',
       apparatus:'Cốc thủy tinh úp có vạch chia, nến trên phao, khay dung dịch kiềm loãng và hai mốc đánh dấu mực dung dịch.',
-      procedure:'Đánh dấu thể tích V₀ trước khi thắp nến. Quan sát đến khi nến tắt và khí nguội, rồi đánh dấu V₁. Ghi phép đo và tính 100 × (V₀ − V₁)/V₀. Lặp lại trong chế độ lí tưởng loại hết O₂ để đối chiếu.'
+      procedure:'Đánh dấu thể tích V₀ trước khi thắp nến ở chế độ lí tưởng. Chờ nến tắt và khí nguội rồi đánh dấu V₁. Ghi hai thể tích và tính 100 × (V₀ − V₁)/V₀. Đối chiếu với chế độ mô phỏng nến thực tế.'
     }
   },
   {
@@ -8513,7 +8513,7 @@ const khtnArt = new Map([
   ['radioactiveDecay','assets/radioactive-decay.webp'],
   ['chem-rate','assets/chem-rate.webp'],
   ['bio-photosynthesis','assets/bio-photosynthesis.webp'],
-  ['oxygenInAir','assets/oxygen-in-air.webp?v=0.23.0'],
+  ['oxygenInAir','assets/oxygen-in-air.webp?v=0.23.1'],
   ['trackSpeed','assets/track-speed.webp?v=0.22.0']
 ]);
 const khtnMagnetTitle = 'Khảo sát từ trường – 6 nguồn';
@@ -8563,7 +8563,7 @@ function khtnWithUnifiedStyle(html) {
     'assets/khtn-scattering.js?v=0.18.0',
     'assets/khtn-decay.js?v=0.18.0',
     'assets/khtn-comparison-labs.js?v=0.19.0',
-    'assets/khtn-oxygen-in-air.js?v=0.23.0',
+    'assets/khtn-oxygen-in-air.js?v=0.23.1',
     'assets/khtn-track-speed-scene.js?v=0.22.0',
     'assets/khtn-track-speed.js?v=0.22.0'
   ];

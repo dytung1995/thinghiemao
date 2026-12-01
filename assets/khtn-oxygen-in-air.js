@@ -18,8 +18,18 @@
   const startY=volumeLine(initialVolume);
   const roundVolume=value=>Math.round(value*10)/10;
   const modes={
-    candle:{name:'Nến trong cốc',removed:consumedWithCandle,start:'Thắp nến'},
-    ideal:{name:'Loại hết O₂ (lí tưởng)',removed:oxygenFraction,start:'Loại O₂ khỏi mẫu'}
+    ideal:{
+      name:'Nến (lí tưởng)',
+      removed:oxygenFraction,
+      result:'Tỉ lệ thể tích O₂',
+      explanation:'Giả định nến tiêu thụ hết O₂. Sau khi khí nguội và CO₂ được hấp thụ, phần thể tích giảm xấp xỉ phần O₂ trong không khí ban đầu.'
+    },
+    candle:{
+      name:'Nến (thực tế)',
+      removed:consumedWithCandle,
+      result:'Tỉ lệ O₂ đã tiêu thụ',
+      explanation:'Mô hình ước lượng nến tắt khi trong cốc vẫn còn O₂. Độ giảm thể tích cho biết phần O₂ đã tiêu thụ.'
+    }
   };
   let mode,phase,reading,recorded,frame,firstFrame,liquidRise;
   let mounted=false;
@@ -163,7 +173,7 @@
   }
 
   function updateControls() {
-    const active=['burning','cooling','removing'].includes(phase);
+    const active=phase==='burning'||phase==='cooling';
     const next={ready:'first',marked:'run',settled:'last'}[phase];
     for(const button of controls.querySelectorAll('[data-o2-action]')) {
       const action=button.dataset.o2Action;
@@ -173,7 +183,6 @@
       if(isNext)button.setAttribute('aria-current','step');
       else button.removeAttribute('aria-current');
     }
-    controls.querySelector('[data-o2-action=run]').textContent='2. '+modes[mode].start;
     for(const button of controls.querySelectorAll('[data-o2-mode]')) {
       button.disabled=active;
       button.setAttribute('aria-pressed',String(button.dataset.o2Mode===mode));
@@ -181,10 +190,9 @@
 
     const statuses={
       ready:'Đánh dấu mực dung dịch trong cốc để lấy thể tích khí ban đầu.',
-      marked:mode==='candle'?'Đã có mốc V₀. Thắp nến và quan sát mực dung dịch.':'Đã có mốc V₀. Bắt đầu loại hết O₂ khỏi mẫu giả định.',
+      marked:'Đã có mốc V₀. Thắp nến và quan sát mực dung dịch.',
       burning:'Nến đang cháy. Dung dịch kiềm hấp thụ CO₂ sinh ra.',
       cooling:'Nến đã tắt. Chờ khí nguội và mực dung dịch ổn định.',
-      removing:'Mô hình đang loại hết O₂ và giữ nguyên các khí còn lại.',
       settled:'Mực dung dịch đã ổn định. Đánh dấu mốc cuối để đọc V₁.',
       measured:'Đã đọc hai mốc. Có thể ghi kết quả vào báo cáo.'
     };
@@ -194,14 +202,12 @@
       ['Thể tích ban đầu V₀',phase==='ready'?'—':initialVolume+' mL'],
       ['Thể tích sau V₁',reading?number.format(reading.after)+' mL':'—'],
       ['Thể tích giảm ΔV',reading?number.format(reading.delta)+' mL':'—'],
-      [mode==='candle'?'Tỉ lệ O₂ đã tiêu thụ':'Tỉ lệ thể tích O₂',reading?number.format(reading.percent)+'%':'—']
+      [modes[mode].result,reading?number.format(reading.percent)+'%':'—']
     ];
     readout.innerHTML=`<dl class="oxygen-results">${rows.map(([name,value],i)=>
       `<div${i===3?' class="oxygen-percent"':''}><dt>${name}</dt><dd data-o2-reading="${i}">${value}</dd></div>`).join('')}</dl>
       <p class="oxygen-formula">Tỉ lệ thể tích = (V₀ − V₁) / V₀ × 100%</p>
-      <p class="oxygen-explanation">${mode==='candle'
-        ?'Nến tắt khi lượng O₂ còn lại không đủ để duy trì ngọn lửa. Dùng chế độ lí tưởng để đối chiếu với khoảng 20,9% O₂ trong không khí khô.'
-        :'Giả định chỉ O₂ được loại khỏi mẫu. So sánh hai thể tích tại cùng nhiệt độ và áp suất.'}</p>`;
+      <p class="oxygen-explanation">${modes[mode].explanation}</p>`;
     record.disabled=!reading||recorded;
   }
 
@@ -213,7 +219,6 @@
     reading=null;
     recorded=false;
     liquidRise=0;
-    ui.candle.setAttribute('visibility',mode==='candle'?'visible':'hidden');
     ui['first-mark'].setAttribute('visibility','hidden');
     ui['last-mark'].setAttribute('visibility','hidden');
     drawLiquid(0);
@@ -224,26 +229,20 @@
     if(!mounted||cur?.id!==id)return;
     firstFrame??=now;
     const time=now-firstFrame;
-    const candle=mode==='candle';
     const burn=3900,cool=2000;
-    const end=candle?burn+cool:3800;
     const targetRise=startY-volumeLine(initialVolume*(1-modes[mode].removed));
-    const progress=Math.min(1,time/end);
-    let fire=0,smoke=0;
-    if(candle){
-      const burnProgress=Math.min(1,time/burn);
-      const cooled=Math.max(0,Math.min(1,(time-burn)/cool));
-      if(time<burn)fire=1-.66*burnProgress**2;
-      else{
-        if(phase!=='cooling'){phase='cooling';updateControls();}
-        smoke=.5*(1-cooled);
-      }
-      liquidRise=targetRise*(.58*burnProgress+.42*(1-(1-cooled)**2));
-    }else{
-      liquidRise=targetRise*(progress*progress*(3-2*progress));
+    const burnProgress=Math.min(1,time/burn);
+    const cooled=Math.max(0,Math.min(1,(time-burn)/cool));
+    const burning=time<burn;
+    if(!burning&&phase==='burning'){
+      phase='cooling';
+      updateControls();
     }
+    const fire=burning?1-.66*burnProgress**2:0;
+    const smoke=burning?0:.5*(1-cooled);
+    liquidRise=targetRise*(.58*burnProgress+.42*(1-(1-cooled)**2));
     drawLiquid(liquidRise,fire,smoke,reducedMotion.matches?0:Math.sin(time/87)*4);
-    if(progress<1){
+    if(cooled<1){
       frame=requestAnimationFrame(animate);
     }else{
       phase='settled';
@@ -266,7 +265,7 @@
         break;
       case 'run':
         if(phase!=='marked')return;
-        phase=mode==='candle'?'burning':'removing';
+        phase='burning';
         frame=requestAnimationFrame(animate);
         break;
       case 'last': {
@@ -318,8 +317,8 @@
     buildScene();
     controls.innerHTML=`<div class="oxygen-controls">
       <div class="oxygen-mode" role="group" aria-label="Chế độ thí nghiệm">
-        <button type="button" data-o2-mode="candle">${modes.candle.name}</button>
         <button type="button" data-o2-mode="ideal">${modes.ideal.name}</button>
+        <button type="button" data-o2-mode="candle">${modes.candle.name}</button>
       </div>
       <div class="oxygen-steps" role="group" aria-label="Các bước đo">
         <button type="button" data-o2-action="first">1. Đánh dấu mực ban đầu</button>
@@ -331,7 +330,7 @@
     </div>`;
     controls.querySelector('.oxygen-controls').addEventListener('click',handleControl);
     $('hint').textContent='Đọc thể tích phần khí phía trên mặt dung dịch. Mực dung dịch dâng lên khi thể tích khí giảm.';
-    reset('candle');
+    reset('ideal');
   };
   window.back=function(){clean();return previous.back.apply(this,arguments);};
   window.resetData=function(){
@@ -344,9 +343,8 @@
   window.capture=function(){
     if(cur?.id!==id)return previous.capture.apply(this,arguments);
     if(!reading||recorded)return;
-    const result=mode==='candle'?'O₂ đã tiêu thụ':'O₂ trong mẫu lí tưởng';
     history.push(modes[mode].name+' · V₀ = '+initialVolume+' mL · V₁ = '+number.format(reading.after)+
-      ' mL · ΔV = '+number.format(reading.delta)+' mL · '+result+' = '+number.format(reading.percent)+'%');
+      ' mL · ΔV = '+number.format(reading.delta)+' mL · '+modes[mode].result+' = '+number.format(reading.percent)+'%');
     recorded=true;
     showHistory();
     updateControls();
